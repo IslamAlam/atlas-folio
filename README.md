@@ -123,9 +123,16 @@ together.
 `https://example.com` and `''` in `astro.config.mjs`; change that default or set the variables in
 your CI.
 
-The included `wrangler.jsonc` deploys `dist/` to Cloudflare Workers as static assets, with no
+**GitHub Pages:** `.github/workflows/pages.yml` builds and deploys on every push to `main`. Open
+Settings → Pages and set "Source" to "GitHub Actions". The workflow reads the site URL and base path
+from your Pages settings, so project pages (`<user>.github.io/<repo>`) and custom domains work
+without editing `astro.config.mjs`.
+
+**Cloudflare Workers:** the included `wrangler.jsonc` deploys `dist/` as static assets, with no
 Cloudflare adapter (the site is fully static). Run `yarn build && yarn wrangler deploy`, or connect
-the repo in the Cloudflare dashboard. Any static host works, since `dist/` is plain files.
+the repo in the Cloudflare dashboard. If you use Cloudflare only, delete `pages.yml`.
+
+Any other static host works too, since `dist/` is plain files.
 
 ---
 

@@ -73,6 +73,13 @@ Rules:
 - use `ASTRO_BASE=` for root deployments
 - if you accidentally set `ASTRO_BASE=/`, the config normalizes it back to `''`
 
+### GitHub Pages
+
+`.github/workflows/pages.yml` builds with `yarn build` and deploys `dist/` on every push to `main`.
+Enable it under Settings → Pages → Source: "GitHub Actions". It sets `ASTRO_SITE` and `ASTRO_BASE`
+from the Pages settings (`actions/configure-pages`), so a project page gets `/<repo>` as its base
+path automatically. GitHub Pages on a private repo needs a paid GitHub plan.
+
 ### Cloudflare Workers
 
 Production is a static-assets-only Worker configured by `wrangler.jsonc` (no Cloudflare adapter).
