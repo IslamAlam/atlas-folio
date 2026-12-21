@@ -48,7 +48,9 @@ const canonicalURL = new URL(`${site.base}/blog/${post.id}/`, site.url).toString
 // A root-relative cover ('/assets/...') lives under the base path, like every other asset.
 const ogImagePath = post.data.image
   ? new URL(
-      post.data.image.startsWith('/') ? `${site.base}${post.data.image}` : post.data.image,
+      post.data.image.startsWith('/') && !post.data.image.startsWith('//')
+        ? `${site.base}${post.data.image}`
+        : post.data.image,
       site.url,
     ).toString()
   : new URL(`${site.base}/og/blog/${post.id}.png`, site.url).toString();
