@@ -145,6 +145,19 @@ const alumni = all
               </p>
               <p class="text-xs" style="color: var(--global-text-color-light);">
                 {person.data.role}
+                {person.data.github && (
+                  <>
+                    {' · '}
+                    <a
+                      href={`https://github.com/${person.data.github}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style="color: var(--global-text-color-light);"
+                    >
+                      GitHub
+                    </a>
+                  </>
+                )}
               </p>
             </div>
           </div>

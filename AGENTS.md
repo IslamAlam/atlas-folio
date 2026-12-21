@@ -3,7 +3,8 @@
 Guidelines for AI agents (Claude Code, Codex, Copilot Workspace, etc.) working on this repo.
 
 This is the atlas-folio theme, a fork of the [as-folio](https://github.com/dadangnh/as-folio)
-template. All content in this repo is demo content and must stay generic. For the full architecture deep-dive and a table of
+template. All content in this repo is demo content and must stay generic (the maintainer's own
+credit card and project are the one exception). For the full architecture deep-dive and a table of
 known pitfalls (Tailwind cascade-layer gotchas, the CV PDF's isomorphic photo-embedding
 design, the Cloudflare deploy config, etc.), **read [CLAUDE.md](CLAUDE.md) first** — this
 file only covers what's needed to get oriented quickly.
