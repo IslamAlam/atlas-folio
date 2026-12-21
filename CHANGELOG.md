@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.0.2](https://github.com/IslamAlam/atlas-folio/compare/v1.0.1...v1.0.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** add @astrojs/markdown-remark for MDX 8 ([d47681b](https://github.com/IslamAlam/atlas-folio/commit/d47681b8447cc28198def6b5afaee50781c4bec4))
+* **deps:** use js-yaml's named exports for v5 ([6267df8](https://github.com/IslamAlam/atlas-folio/commit/6267df851b5ae87a93b0c8a9fc46b7b098b5e53c))
+
+
+### Miscellaneous
+
+* **deps-dev:** Bump @testing-library/jest-dom from 7.0.0 to 8.0.0 ([4e45a21](https://github.com/IslamAlam/atlas-folio/commit/4e45a213710a1b953aaf8d8a4be4237db252fca8))
+* **deps:** Bump @astrojs/mdx from 7.0.7 to 8.2.0 ([b8c3298](https://github.com/IslamAlam/atlas-folio/commit/b8c3298b774ad73e0616ee8d5307483ce75cbf15))
+* **deps:** Bump actions/upload-artifact from 6 to 7 ([4a5d349](https://github.com/IslamAlam/atlas-folio/commit/4a5d349fb3a5a881a8fe641537210c42ef2cb906))
+* **deps:** Bump js-yaml from 4.2.0 to 5.6.0 ([288b0ef](https://github.com/IslamAlam/atlas-folio/commit/288b0efee412452bec1ea33fc9ffa8648634172c))
+* **deps:** Bump the minor-and-patch group across 1 directory with 7 updates ([10a757f](https://github.com/IslamAlam/atlas-folio/commit/10a757f15fc6a9efcce4f7f5d659d3aa18d7e505))
+* **deps:** Bump the minor-and-patch group across 1 directory with 7 updates ([5b4bca1](https://github.com/IslamAlam/atlas-folio/commit/5b4bca160204c945d1d5a73ee0103e92ce6f29d7))
+
 ## [1.0.1](https://github.com/IslamAlam/atlas-folio/compare/v1.0.0...v1.0.1) (2026-12-21)
 
 
