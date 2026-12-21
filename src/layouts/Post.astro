@@ -45,8 +45,12 @@ const related = post.data.relatedPosts ? relatedPosts(post, allPosts) : [];
 const canonicalURL = new URL(`${site.base}/blog/${post.id}/`, site.url).toString();
 
 // Generated OG image (falls back to static og.image if post has its own cover)
+// A root-relative cover ('/assets/...') lives under the base path, like every other asset.
 const ogImagePath = post.data.image
-  ? new URL(post.data.image, site.url).toString()
+  ? new URL(
+      post.data.image.startsWith('/') ? `${site.base}${post.data.image}` : post.data.image,
+      site.url,
+    ).toString()
   : new URL(`${site.base}/og/blog/${post.id}.png`, site.url).toString();
 
 const jsonLd = {
