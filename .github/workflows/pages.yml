@@ -1,0 +1,68 @@
+name: Deploy to GitHub Pages
+
+# Builds the site and publishes it with GitHub Pages. To use it, open
+# Settings → Pages and set "Source" to "GitHub Actions". The site URL and base
+# path come from your Pages settings, so this works for user pages
+# (<user>.github.io), project pages (<user>.github.io/<repo>) and custom domains.
+# Delete this file if you deploy somewhere else, such as Cloudflare (wrangler.jsonc).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Enable Corepack
+        run: |
+          YARN_VERSION=$(node -p "require('./package.json').packageManager.split('@')[1]")
+          corepack enable && corepack prepare "yarn@${YARN_VERSION}" --activate
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Read Pages settings
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build
+        # `yarn build` runs astro build and the Pagefind search index.
+        run: yarn build
+        env:
+          ASTRO_SITE: ${{ steps.pages.outputs.origin }}
+          ASTRO_BASE: ${{ steps.pages.outputs.base_path }}
+          # Public GitHub data for the /repositories/ page (see src/utils/github.ts).
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
