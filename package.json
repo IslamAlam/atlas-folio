@@ -1,7 +1,7 @@
 {
   "name": "atlas-folio",
   "description": "Astro theme for academic websites: BibTeX publications, in-browser CV PDF, photo gallery timeline and travel map. A fork of as-folio.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": "Islam Mansour",
   "homepage": "https://github.com/IslamAlam/atlas-folio",
   "repository": {
