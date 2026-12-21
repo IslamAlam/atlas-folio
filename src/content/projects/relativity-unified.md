@@ -5,7 +5,7 @@ img: /assets/img/1.jpg
 img_alt: Visualization of spacetime curvature around a massive object
 importance: 5
 category: theory
-github: dadangnh/as-folio
+github: IslamAlam/atlas-folio
 related_publications:
   - einstein1905
   - einstein1916
