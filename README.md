@@ -8,25 +8,31 @@ atlas-folio is a fork of [as-folio](https://github.com/dadangnh/as-folio) by
 [al-folio](https://github.com/alshedivat/al-folio) Jekyll theme. It split from as-folio 2.0.1 and is
 developed on its own since then. It is the engine behind [imansour.net](https://imansour.net).
 
-[![Astro](https://img.shields.io/badge/Astro-6-FF5D01?logo=astro&logoColor=white)](https://astro.build)
+**[Live demo](https://imansour.net/atlas-folio/)** · **[Use this template](https://github.com/IslamAlam/atlas-folio/generate)** · [Customization guide](CUSTOMIZE.md)
+
+[![Astro](https://img.shields.io/badge/Astro-7-FF5D01?logo=astro&logoColor=white)](https://astro.build)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/IslamAlam/atlas-folio/actions/workflows/ci.yml/badge.svg)](https://github.com/IslamAlam/atlas-folio/actions/workflows/ci.yml)
+
+[![The demo site's home page in the Classic theme (light) and the Ocean theme (dark)](.github/assets/screenshot.jpg)](https://imansour.net/atlas-folio/)
 
 ---
 
 ## What's different from as-folio
 
-| Feature               | atlas-folio                                                                                                                                    | as-folio 2.0.1             |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| Travel map            | `/travel/`: Leaflet map with clustered city markers, country outlines and flags. Can be built from a Google Timeline export (city level only). | No                         |
-| Gallery with timeline | `/gallery/`: albums grouped by year, optimized thumbnails, PhotoSwipe lightbox that loads full size only on open                               | No                         |
-| CV PDF                | Built in the visitor's browser from `cv.yml` with pdf-lib, round photo included. Always matches the CV page, nothing to regenerate.            | Static PDF you upload      |
-| Content checks        | `yarn check:content` validates `papers.bib` fields and keys, preview and PDF file names and news file names. Runs on pre-commit and in CI.     | No                         |
-| Contact page          | `/contact/`: an accessible list of every configured social link, from the same source as the icon row                                          | No                         |
-| Site OG image         | A default `/og/site.png` made from name, job title and affiliation                                                                             | Per-post images only       |
-| Publications          | Preview thumbnails with a naming convention, thesis examiners, open-access PDF links                                                           | Thumbnails, no conventions |
-| Deploy                | Cloudflare Workers static assets (`wrangler.jsonc`), security headers in `public/_headers`                                                     | GitHub Pages and others    |
+| Feature               | atlas-folio                                                                                                                                                                       | as-folio 2.0.1             |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Color themes          | Six full color themes (Classic, Ocean, Forest, Paper, Slate, Plum), each with light and dark variants, picked from the navbar and remembered. Contrast is tested against WCAG AA. | Accent color only          |
+| Travel map            | `/travel/`: Leaflet map with clustered city markers, country outlines and flags. Can be built from a Google Timeline export (city level only).                                    | No                         |
+| Gallery with timeline | `/gallery/`: albums grouped by year, optimized thumbnails, PhotoSwipe lightbox that loads full size only on open                                                                  | No                         |
+| CV PDF                | Built in the visitor's browser from `cv.yml` with pdf-lib, round photo included. Always matches the CV page, nothing to regenerate.                                               | Static PDF you upload      |
+| Content checks        | `yarn check:content` validates `papers.bib` fields and keys, preview and PDF file names and news file names. Runs on pre-commit and in CI.                                        | No                         |
+| Contact page          | `/contact/`: an accessible list of every configured social link, from the same source as the icon row                                                                             | No                         |
+| Site OG image         | A default `/og/site.png` made from name, job title and affiliation                                                                                                                | Per-post images only       |
+| Publications          | Preview thumbnails with a naming convention, thesis examiners, open-access PDF links                                                                                              | Thumbnails, no conventions |
+| Deploy                | Cloudflare Workers static assets (`wrangler.jsonc`), security headers in `public/_headers`                                                                                        | GitHub Pages and others    |
 
 Everything else from as-folio is still here: blog with MDX and KaTeX, projects, teaching, people,
 books, News, Pagefind search, dark mode, JSON-LD, RSS, sitemap, Giscus or Disqus comments, and a
@@ -40,7 +46,8 @@ single typed config file.
 # Prerequisites: Node 24+, Corepack enabled
 corepack enable
 
-# Click "Use this template" on GitHub, then clone your copy
+# Click "Use this template" on GitHub (or open
+# https://github.com/IslamAlam/atlas-folio/generate), then clone your copy
 git clone https://github.com/<you>/<your-site>.git
 cd <your-site>
 
@@ -67,8 +74,8 @@ your own as described below.
 
 ## Make it yours
 
-1. **`src/config/site.ts`**: name, job title, affiliation, socials, navbar, analytics and feature
-   flags. Every option has a JSDoc comment.
+1. **`src/config/site.ts`**: name, job title, affiliation, socials, navbar, analytics, color
+   themes and feature flags. Every option has a JSDoc comment.
 2. **`src/data/about.mdx`** and **`about-short.mdx`**: the full bio for `/about/` and the short one
    on the home page.
 3. **`src/data/papers.bib`**: your publications. The header comment lists every supported field.
@@ -140,7 +147,7 @@ Any other static host works too, since `dist/` is plain files.
 
 | Layer           | Technology                                                                               |
 | --------------- | ---------------------------------------------------------------------------------------- |
-| Framework       | [Astro 6](https://astro.build)                                                           |
+| Framework       | [Astro 7](https://astro.build)                                                           |
 | CSS             | [Tailwind CSS v4](https://tailwindcss.com)                                               |
 | Types           | TypeScript (strict)                                                                      |
 | Math            | KaTeX via remark-math + rehype-katex                                                     |

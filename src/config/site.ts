@@ -361,7 +361,7 @@ export const site = {
      */
     calendarId: '' as string,
     /** Timezone for the Google Calendar embed (e.g., 'America/New_York'). */
-    timezone: 'Europe/Berlin' as string,
+    timezone: 'America/New_York' as string,
   },
 
   // ─── Publications ─────────────────────────────────────────────────────────
