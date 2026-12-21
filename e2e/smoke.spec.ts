@@ -79,6 +79,31 @@ test('light mode preference persists after navigation', async ({ page }) => {
 
 // ── Navigation ────────────────────────────────────────────────────────────────
 
+test('palette picker switches the color theme and remembers it', async ({ page }) => {
+  await page.goto('/');
+  const html = page.locator('html');
+  const before = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+  await page.locator('[data-palette-button]:visible').click();
+  const menu = page.locator('[data-palette-menu]:visible');
+  await expect(menu).toBeVisible();
+  await menu.locator('[data-palette-option="ocean"]').click();
+
+  await expect(html).toHaveAttribute('data-palette', 'ocean');
+  await expect(menu).toBeHidden();
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe(
+    before,
+  );
+
+  // Restored by the inline script on the next page, alongside dark mode
+  await page.goto('/blog/');
+  await expect(html).toHaveAttribute('data-palette', 'ocean');
+  await expect(page.locator('[data-palette-option="ocean"]').first()).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+});
+
 test('navbar links are present on homepage', async ({ page }) => {
   await page.goto('/');
   const nav = page.locator('nav');
