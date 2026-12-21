@@ -1,0 +1,20 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "paths": {
+      "@components/*": ["./src/components/*"],
+      "@layouts/*": ["./src/layouts/*"],
+      "@styles/*": ["./src/styles/*"],
+      "@assets/*": ["./src/assets/*"],
+      "@config/*": ["./src/config/*"],
+      "@utils/*": ["./src/utils/*"],
+      "@content/*": ["./src/content/*"],
+      "@data/*": ["./src/data/*"]
+    }
+  },
+  // The base astro/tsconfigs config includes everything under the project root except
+  // dist/ (and allowJs is on), which pulls public/assets/js/distillpub/template.v2.js
+  // (a large vendored D3.js/Distill bundle, not our code) into tsc — enough to exhaust
+  // the heap in CI. It's a static asset served as-is; it was never meant to be checked.
+  "exclude": ["dist", "public", "node_modules"]
+}

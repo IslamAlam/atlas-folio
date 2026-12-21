@@ -1,0 +1,160 @@
+---
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { withBase } from '@utils/base';
+import { getRenderCVData } from '@utils/cv-data';
+import { getSocialLinks } from '@utils/socialLinks';
+import { Icon } from 'astro-icon/components';
+
+const links = getSocialLinks();
+
+const hasPdfTrigger = links.some((l) => l.generatesPdf);
+const cvData = hasPdfTrigger ? getRenderCVData() : null;
+const cvPhotoUrl = hasPdfTrigger && site.author.avatar ? withBase(site.author.avatar) : undefined;
+---
+
+<Page title="Contact" description={`Get in touch with ${site.author.name}`}>
+  <div class="post">
+    <header class="post-header">
+      <h1 class="post-title">Contact</h1>
+      <p class="post-description">Get in touch.</p>
+    </header>
+
+    <article>
+      <p class="contact-intro">
+        I'm happy to talk if I can help with your research, or for anything else — feel free to
+        reach out through any of the channels below.
+      </p>
+
+      {links.length > 0 && (
+        <ul class="contact-links">
+          {links.map((link) => {
+            const isMail = link.href.startsWith('mailto:');
+            return (
+              <li>
+                <a
+                  href={link.href}
+                  class="contact-card"
+                  aria-label={link.text}
+                  target={isMail ? undefined : '_blank'}
+                  rel={isMail ? undefined : 'noopener noreferrer'}
+                  data-cv-pdf-trigger={link.generatesPdf ? '' : undefined}
+                >
+                  <Icon name={link.icon} width={22} height={22} class="contact-link-icon" />
+                  <span class="contact-card-text">
+                    <span class="contact-card-label">{link.label}</span>
+                    {isMail && (
+                      <span class="contact-card-detail">
+                        {link.href.slice('mailto:'.length).split('?')[0]}
+                      </span>
+                    )}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {site.author.moreInfo && <div class="contact-address" set:html={site.author.moreInfo} />}
+    </article>
+  </div>
+</Page>
+
+{cvData && (
+  <>
+    <script define:vars={{ cvData, cvPhotoUrl }}>
+      window.__cvData = cvData;
+      window.__cvPhotoUrl = cvPhotoUrl;
+    </script>
+    <script>
+      import { initCVPdfTriggers } from '@utils/cv-pdf-client';
+      initCVPdfTriggers();
+      document.addEventListener('astro:page-load', initCVPdfTriggers);
+    </script>
+  </>
+)}
+
+<style>
+  .post {
+    padding-top: 0;
+  }
+
+  .post-description {
+    color: var(--global-text-color-light);
+    font-size: 0.95rem;
+  }
+
+  .contact-intro {
+    max-width: 65ch;
+    margin: 1.5rem 0 2rem;
+    color: var(--global-text-color);
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+
+  /* Card grid rather than a long list of bold underlined sentences: the label
+     says where each link goes, the full descriptive sentence stays available
+     to screen readers as the link's aria-label. */
+  .contact-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .contact-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 8px;
+    color: var(--global-text-color);
+    text-decoration: none;
+    transition:
+      border-color 0.15s,
+      color 0.15s;
+  }
+
+  .contact-card:hover {
+    border-color: var(--global-theme-color);
+    color: var(--global-theme-color);
+  }
+
+  .contact-link-icon {
+    flex-shrink: 0;
+  }
+
+  .contact-card-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .contact-card-label {
+    font-weight: 600;
+  }
+
+  .contact-card-detail {
+    font-size: 0.85rem;
+    color: var(--global-text-color-light);
+    overflow-wrap: anywhere;
+  }
+
+  .contact-address {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--global-divider-color);
+    color: var(--global-text-color-light);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .contact-address :global(p) {
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,262 @@
+---
+/**
+ * Persistent identity sidebar — photo, name, affiliation, bio, and a
+ * primary subset of social icons, shown identically on every page via
+ * Base.astro.
+ *
+ * All content is sourced from site.ts (single source of truth) — nothing
+ * here is hardcoded, so editing site.ts is the only thing needed to update
+ * this everywhere it renders.
+ *
+ * <slot /> renders extra content below the identity block, inside the same
+ * sticky rail — used by the CV page for its section TOC (see cv.astro).
+ *
+ * `isHome` hides the name in the compact mobile strip on the homepage, where
+ * the page's own <h1> repeats it directly below. Below 768px the strip only
+ * renders on the homepage: on every other page it pushed the page's own
+ * title ~250px down while repeating the navbar's name, and the same links
+ * stay one tap away via the menu's Contact page.
+ */
+import { site } from '@config/site';
+import { withBase } from '@utils/base';
+import { getSocialLinks } from '@utils/socialLinks';
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  isHome?: boolean;
+}
+
+const { isHome = false } = Astro.props;
+
+const avatarUrl = withBase(site.author.avatar);
+const primaryLinks = getSocialLinks().filter((l) => l.primary);
+
+// The Contact page collects every follow/contact link in one place — surface
+// it as an extra icon right after ORCID rather than folding it into
+// getSocialLinks() (it isn't an external social profile, just an internal
+// page link).
+const contactLink = {
+  href: withBase('/contact/'),
+  label: 'Contact',
+  icon: 'fa-solid:address-card',
+  text: `Contact ${site.author.name}`,
+};
+const orcidIndex = primaryLinks.findIndex((l) => l.icon === 'academicons:orcid');
+const socialItems =
+  orcidIndex === -1
+    ? [...primaryLinks, contactLink]
+    : [
+        ...primaryLinks.slice(0, orcidIndex + 1),
+        contactLink,
+        ...primaryLinks.slice(orcidIndex + 1),
+      ];
+---
+
+<aside class:list={['identity-rail', { 'is-home': isHome }]} aria-label="About the author">
+  <div class="identity-rail-inner">
+    <img
+      src={avatarUrl}
+      alt={site.author.name}
+      width="120"
+      height="120"
+      class="identity-avatar"
+      loading="eager"
+      fetchpriority="high"
+    />
+
+    <div class="identity-meta">
+      <p class="identity-name">{site.author.name}</p>
+
+      {site.author.affiliation && (
+        <div class="identity-affiliation">
+          <Icon name="tabler:building" width={14} height={14} class="identity-affiliation-icon" />
+          <span>{site.author.affiliation}</span>
+        </div>
+      )}
+
+      {site.author.location && (
+        <div class="identity-affiliation">
+          <Icon name="tabler:map-pin" width={14} height={14} class="identity-affiliation-icon" />
+          <span>{site.author.location}</span>
+        </div>
+      )}
+    </div>
+
+    {site.description && <p class="identity-bio">{site.description}</p>}
+
+    {socialItems.length > 0 && (
+      <div class="identity-social">
+        {socialItems.map((link) => {
+          const isExternal = !link.href.startsWith('mailto:') && !link.href.startsWith('/');
+          return (
+            <a
+              href={link.href}
+              aria-label={link.label}
+              title={link.label}
+              target={isExternal ? '_blank' : undefined}
+              rel={isExternal ? 'noopener noreferrer' : undefined}
+              class="identity-social-link"
+            >
+              <Icon name={link.icon} width={18} height={18} />
+            </a>
+          );
+        })}
+      </div>
+    )}
+
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .identity-rail {
+    flex-shrink: 0;
+  }
+
+  .identity-rail-inner {
+    position: sticky;
+    top: calc(var(--navbar-height) + 1.5rem);
+    max-height: calc(100vh - var(--navbar-height) - 3rem);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    /* overflow-y: auto forces overflow-x to auto too (per spec, once one
+       axis isn't visible the other can't stay visible either), so this
+       element clips anything painted outside its own box — including the
+       avatar's box-shadow. The avatar sits flush against this container's
+       top-left corner with zero gap, so the shadow's blur had no room to
+       render on those two sides and was cut off flat right at the edge,
+       while the bottom/right had plenty of surrounding content to bleed
+       into and looked fine. Padding gives the shadow room on every side —
+       a small, uniform inset, not worth cancelling out with a negative
+       margin (which fights unpredictably with position: sticky's own
+       offset math). */
+    padding: 0.75rem;
+  }
+
+  .identity-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--global-bg-color);
+    /* Blur-only, no x/y offset — an offset shadow (e.g. 0 4px 10px) reinforces
+       the ring at the bottom/right while leaving the top/left almost
+       shadow-less, which reads as the ring being unevenly thick around its
+       circumference even though the border itself is a uniform 3px. */
+    box-shadow:
+      0 0 0 1px var(--global-divider-color),
+      0 0 10px rgba(0, 0, 0, 0.15);
+  }
+
+  .identity-name {
+    margin: 0.85rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--global-text-color);
+  }
+
+  .identity-affiliation {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+    color: var(--global-text-color-light);
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .identity-affiliation-icon {
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+  }
+
+  .identity-bio {
+    margin: 0.85rem 0 0;
+    color: var(--global-text-color-light);
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  .identity-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1rem;
+  }
+
+  .identity-social-link {
+    color: var(--global-text-color);
+    transition: color 0.15s;
+  }
+
+  .identity-social-link:hover {
+    color: var(--global-theme-color);
+  }
+
+  /* ── ≥1280px: full rail ─────────────────────────────────────────── */
+  @media (min-width: 1280px) {
+    .identity-rail {
+      width: 240px;
+    }
+  }
+
+  /* ── 768–1279px: narrower rail, bio dropped ────────────────────── */
+  @media (min-width: 768px) and (max-width: 1279.98px) {
+    .identity-rail {
+      width: 190px;
+    }
+    .identity-avatar {
+      width: 88px;
+      height: 88px;
+    }
+    .identity-bio {
+      display: none;
+    }
+  }
+
+  /* ── <768px: compact strip, not sticky ───────────────────────────
+     Avatar on the left, name/affiliation/location stacked beside it, and
+     the social icons on their own full-width row underneath. */
+  @media (max-width: 767.98px) {
+    .identity-rail:not(.is-home) {
+      display: none;
+    }
+    .identity-rail-inner {
+      position: static;
+      max-height: none;
+      overflow: visible;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .identity-avatar {
+      width: 48px;
+      height: 48px;
+      border-width: 2px;
+    }
+    .identity-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .identity-name {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .is-home .identity-name {
+      display: none;
+    }
+    .identity-affiliation {
+      margin-top: 0.15rem;
+    }
+    .identity-bio {
+      display: none;
+    }
+    .identity-social {
+      flex-basis: 100%;
+      margin-top: 0.25rem;
+    }
+  }
+</style>

@@ -1,0 +1,20 @@
+---
+import Base from './Base.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+}
+
+const { title, description, image, noindex } = Astro.props;
+---
+
+<Base title={title} description={description} image={image} noindex={noindex}>
+  <slot name="head" slot="head" />
+  <slot name="sidebar-extra" slot="sidebar-extra" />
+  <div class="page-container py-8">
+    <slot />
+  </div>
+</Base>

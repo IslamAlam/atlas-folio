@@ -1,0 +1,86 @@
+---
+import BibSearch from '@components/publications/BibSearch.tsx';
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import type { CoauthorMap } from '@utils/authors';
+import { withBase } from '@utils/base';
+import { getDateSortKey, getYear, parseBibtex } from '@utils/bibtex';
+import yaml from 'js-yaml';
+
+import citationsRaw from '../../data/citations.yml?raw';
+import coauthorsRaw from '../../data/coauthors.yml?raw';
+import bibRaw from '../../data/papers.bib?raw';
+
+const entries = parseBibtex(bibRaw)
+  .map((entry, i) => ({ entry, index: i }))
+  .sort((a, b) => {
+    // Newest year first
+    const yearCmp = getYear(b.entry) - getYear(a.entry);
+    if (yearCmp !== 0) return yearCmp;
+
+    // Within a year, newest exact date/month first
+    const dateA = getDateSortKey(a.entry);
+    const dateB = getDateSortKey(b.entry);
+    if (dateA && dateB && dateA !== dateB) return dateB.localeCompare(dateA);
+    if (dateA && !dateB) return -1;
+    if (!dateA && dateB) return 1;
+
+    // No date info — keep the original order from the bib file (stable sort)
+    return a.index - b.index;
+  })
+  .map(({ entry }) => entry);
+
+const coauthors = (yaml.load(coauthorsRaw) ?? {}) as CoauthorMap;
+const citations = (yaml.load(citationsRaw) ?? {}) as Record<string, number>;
+
+const showAltmetric = site.publications.badges.altmetric;
+const showDimensions = site.publications.badges.dimensions;
+const maxAuthorLimit = site.publications.maxAuthorLimit;
+const showThumbnails = site.publications.thumbnails;
+const authorLastName = site.publications.authorLastName ?? site.author.name.split(' ').pop() ?? '';
+const { labels } = site.publications;
+const previewDir = withBase(site.publications.previewDir);
+const pdfDir = withBase(site.publications.pdfDir);
+const scholarUserId = site.socials.scholar_userid ?? '';
+const badges = site.publications.badges;
+---
+
+<Page title="Publications" description={`Publications by ${site.author.name}`}>
+  <!--
+    No Highwire Press citation_* meta tags here — those are per-work
+    metadata (one paper's title/authors/DOI/etc.) and only make sense on
+    that paper's own detail page. Emitting one set per entry into this
+    single shared <head>, as an earlier version did, produced a page with
+    N sets of citation_* tags all mixed together — Google Scholar has no
+    way to know which title belongs with which DOI, so it reads as one
+    bogus stitched-together record. See [key].astro for the correct,
+    self-consistent per-page version.
+  -->
+  <div class="post">
+    <header class="post-header">
+      <h1 class="post-title">Publications</h1>
+    </header>
+
+    <article>
+      <BibSearch
+        client:load
+        entries={entries}
+        maxAuthorLimit={maxAuthorLimit}
+        showThumbnails={showThumbnails}
+        authorLastName={authorLastName}
+        previewDir={previewDir}
+        pdfDir={pdfDir}
+        labels={labels}
+        detailBase={site.base}
+        coauthors={coauthors}
+        citations={citations}
+        scholarUserId={scholarUserId}
+        badges={badges}
+      />
+    </article>
+  </div>
+</Page>
+
+{showAltmetric && <script is:inline src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js" />}
+
+{showDimensions && <script is:inline async src="https://badge.dimensions.ai/badge.js" />}

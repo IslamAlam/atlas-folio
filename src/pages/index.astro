@@ -1,0 +1,299 @@
+---
+import SocialLinks from '@components/SocialLinks.astro';
+import { site } from '@config/site';
+import Base from '@layouts/Base.astro';
+import { withBase } from '@utils/base';
+import { getAuthors, getBoolField, getTitle, getVenue, getYear, parseBibtex } from '@utils/bibtex';
+import { getCollection, render } from 'astro:content';
+
+import AboutShort from '../data/about-short.mdx';
+import bibRaw from '../data/papers.bib?raw';
+
+// Announcements
+const allAnnouncements = site.announcements.enabled
+  ? (await getCollection('announcements'))
+      .filter((e) => !e.data.hidden)
+      .sort((a, b) => {
+        if (a.data.pinned !== b.data.pinned) return a.data.pinned ? -1 : 1;
+        return b.data.date.getTime() - a.data.date.getTime();
+      })
+      .slice(0, site.announcements.limit)
+  : [];
+
+// Latest posts
+const allPosts = site.latestPosts.enabled
+  ? (await getCollection('posts'))
+      .filter((p) => !p.data.hidden)
+      .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+      .slice(0, site.latestPosts.limit)
+  : [];
+
+const formatDate = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+// News items are dated to the month (many only have a month, not a day). UTC so a
+// date like 2026-05-01 never slips into the previous month in a western time zone.
+const formatNewsDate = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
+
+// Selected publications
+const selectedPapers = site.selectedPapers.enabled
+  ? parseBibtex(bibRaw).filter((e) => getBoolField(e, 'selected'))
+  : [];
+const previewDir = withBase(site.publications.previewDir);
+
+// Pre-render announcement content
+const renderedAnnouncements = await Promise.all(
+  allAnnouncements.map(async (item) => ({ item, rendered: await render(item) })),
+);
+---
+
+<Base isHome={true}>
+  <div class="post page-container py-8">
+    <header class="post-header">
+      <h1
+        class="post-title"
+        style="font-family: var(--font-sans); color: var(--global-text-color);"
+      >
+        {(site.title as string) === 'blank' ? site.author.name : site.title}
+      </h1>
+      {site.author.subtitle && (
+        <p
+          class="desc"
+          style="color: var(--global-text-color-light);"
+          set:html={site.author.subtitle}
+        />
+      )}
+      {site.author.researchSummary && <p class="research-summary">{site.author.researchSummary}</p>}
+    </header>
+
+    <article>
+      <!-- Short bio (about-short.mdx). The full narrative (about.mdx) lives on
+           /about/ so News and Selected Publications sit near the top. -->
+      <div class="prose">
+        <AboutShort />
+      </div>
+      <p class="full-story-link">
+        <a href={`${site.base}/about/`}>
+          How a childhood love of the sky led here: read the full story &rarr;
+        </a>
+      </p>
+
+      <!-- Social icons -->
+      {site.socials && (
+        <div class="social mt-6">
+          <div class="contact-icons">
+            <SocialLinks />
+          </div>
+        </div>
+      )}
+
+      <!-- Announcements / News -->
+      {site.announcements.enabled && allAnnouncements.length > 0 && (
+        <section class="mt-8">
+          <h2 class="home-section-heading">
+            <a href={`${site.base}/news/`} style="color: inherit; text-decoration: none;">
+              News
+            </a>
+          </h2>
+          <div class={site.announcements.scrollable ? 'scrollable-list' : ''}>
+            <table style="width: 100%; border-collapse: collapse;">
+              <tbody>
+                {renderedAnnouncements.map(({ item, rendered: { Content } }) => (
+                  <tr style="border-bottom: 1px solid var(--global-divider-color);">
+                    <td style="padding: 0.5rem 1rem 0.5rem 0; white-space: nowrap; vertical-align: top; color: var(--global-text-color-light); font-size: 0.8rem;">
+                      {formatNewsDate(item.data.date)}
+                    </td>
+                    <td style="padding: 0.5rem 0; font-size: 0.9rem; color: var(--global-text-color);">
+                      <Content />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      <!-- Selected publications -->
+      {site.selectedPapers.enabled && selectedPapers.length > 0 && (
+        <section class="mt-8">
+          <h2 class="home-section-heading">
+            <a href={`${site.base}/publications/`} style="color: inherit; text-decoration: none;">
+              Selected Publications
+            </a>
+          </h2>
+          <ol class="m-0 list-none p-0">
+            {selectedPapers.map((entry) => {
+              const title = getTitle(entry);
+              const authors = getAuthors(entry);
+              const venue = getVenue(entry);
+              const year = getYear(entry);
+              const abbr = entry.fields.abbr;
+              const url =
+                entry.fields.html ??
+                (entry.fields.doi ? `https://doi.org/${entry.fields.doi}` : '');
+              const award = entry.fields.award;
+              const preview = entry.fields.preview;
+              const previewSrc = preview
+                ? preview.includes('://')
+                  ? preview
+                  : `${previewDir}${preview}`
+                : '';
+              return (
+                <li class:list={['selected-pub mb-4 text-sm', { 'has-preview': preview }]}>
+                  {preview && (
+                    <img
+                      class="selected-pub-preview"
+                      src={previewSrc}
+                      alt=""
+                      width="640"
+                      height="400"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                  <div>
+                    {abbr && <span class="badge-abbr mr-2">{abbr}</span>}
+                    {url ? (
+                      <a
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style="color: var(--global-text-color); font-weight: 600; text-decoration: none;"
+                      >
+                        {title}
+                      </a>
+                    ) : (
+                      <strong style="color: var(--global-text-color);">{title}</strong>
+                    )}
+                    <br />
+                    <span style="color: var(--global-text-color-light);">{authors}</span>
+                    {(venue || year) && (
+                      <>
+                        {' · '}
+                        <em style="color: var(--global-text-color-light);">
+                          {[venue, year || ''].filter(Boolean).join(', ')}
+                        </em>
+                      </>
+                    )}
+                    {award && (
+                      <span class="badge-abbr ml-2" style="background-color: #f59e0b;">
+                        {entry.fields.award_name ?? '🏆'}
+                      </span>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          <p class="mt-2 text-sm">
+            <a
+              href={`${site.base}/publications/`}
+              style="color: var(--global-theme-color); text-decoration: none;"
+            >
+              Full publication list &rarr;
+            </a>
+          </p>
+        </section>
+      )}
+      <!-- Latest posts -->
+      {site.latestPosts.enabled && allPosts.length > 0 && (
+        <section class="mt-8">
+          <h2 class="home-section-heading">
+            <a href={`${site.base}/blog/`} style="color: inherit; text-decoration: none;">
+              Latest Posts
+            </a>
+          </h2>
+          <div class={site.latestPosts.scrollable ? 'scrollable-list' : ''}>
+            <table style="width: 100%; border-collapse: collapse;">
+              <tbody>
+                {allPosts.map((post) => (
+                  <tr style="border-bottom: 1px solid var(--global-divider-color);">
+                    <td style="padding: 0.5rem 1rem 0.5rem 0; white-space: nowrap; vertical-align: top; color: var(--global-text-color-light); font-size: 0.8rem;">
+                      {formatDate(post.data.date)}
+                    </td>
+                    <td style="padding: 0.5rem 0; font-size: 0.9rem;">
+                      <a
+                        href={`${site.base}/blog/${post.id}/`}
+                        style="color: var(--global-theme-color); text-decoration: none;"
+                      >
+                        {post.data.title}
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+    </article>
+  </div>
+</Base>
+
+<style>
+  .selected-pub {
+    line-height: 1.6;
+  }
+  .selected-pub.has-preview {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  .selected-pub-preview {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    /* Portrait previews (the thesis cover) keep their top, where the title is */
+    object-position: center top;
+    border-radius: 4px;
+    border: 1px solid var(--global-divider-color);
+  }
+  @media (max-width: 575.98px) {
+    .selected-pub.has-preview {
+      grid-template-columns: 96px 1fr;
+      gap: 0.75rem;
+    }
+  }
+  .post-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .desc {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+  }
+  .research-summary {
+    font-size: 1.2rem;
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--global-text-color);
+    border-left: 3px solid var(--global-theme-color);
+    padding-left: 0.9rem;
+    margin: 0 0 1.5rem;
+  }
+  .full-story-link {
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+  }
+  .full-story-link a {
+    color: var(--global-theme-color);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .full-story-link a:hover {
+    text-decoration: underline;
+  }
+  /* Tailwind's preflight strips default heading size/weight, so these need
+     explicit styling — otherwise they render as plain body text. */
+  .home-section-heading {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--global-text-color);
+    border-bottom: 1px solid var(--global-divider-color);
+    padding-bottom: 0.3rem;
+  }
+</style>

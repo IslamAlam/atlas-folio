@@ -1,0 +1,44 @@
+# Build output
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Testing
+test-results/
+playwright-report/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Raw Google Timeline / location history exports — never commit this. It's
+# precise, dated location history (home, workplace, daily routine visits).
+# scripts/process_timeline.py reads it and writes only a privacy-safe,
+# city/country-level summary to src/data/.
+Timeline.json
+Timeline*.json

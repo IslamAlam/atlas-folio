@@ -1,0 +1,38 @@
+[
+  {
+    "countryCode": "CZ",
+    "country": "Czechia"
+  },
+  {
+    "countryCode": "FR",
+    "country": "France"
+  },
+  {
+    "countryCode": "DE",
+    "country": "Germany"
+  },
+  {
+    "countryCode": "IT",
+    "country": "Italy"
+  },
+  {
+    "countryCode": "JP",
+    "country": "Japan"
+  },
+  {
+    "countryCode": "NL",
+    "country": "Netherlands"
+  },
+  {
+    "countryCode": "CH",
+    "country": "Switzerland"
+  },
+  {
+    "countryCode": "GB",
+    "country": "United Kingdom"
+  },
+  {
+    "countryCode": "US",
+    "country": "United States"
+  }
+]

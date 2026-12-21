@@ -1,0 +1,167 @@
+---
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { withBase } from '@utils/base';
+import { collectAlbumImages, findCoverImage } from '@utils/gallery';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+
+const albums = await getCollection('gallery');
+
+const albumSummaries = albums
+  .map((entry) => {
+    const images = collectAlbumImages(entry.data.folder, entry.data.recursive);
+    return {
+      id: entry.id,
+      title: entry.data.title,
+      year: entry.data.year,
+      yearLabel: entry.data.yearLabel,
+      order: entry.data.order,
+      count: images.length,
+      cover: findCoverImage(images, entry.data.cover),
+    };
+  })
+  // Hide albums whose folder doesn't resolve to any images (e.g. a typo in
+  // `folder`, or photos not yet added) rather than showing an empty tile.
+  .filter((a) => a.count > 0);
+
+const years = [...new Set(albumSummaries.map((a) => a.year))].sort((a, b) => b - a);
+const albumsByYear = years.map((year) => ({
+  year,
+  albums: albumSummaries.filter((a) => a.year === year).sort((a, b) => a.order - b.order),
+}));
+---
+
+<Page title="Gallery" description={`Photos from ${site.author.name}`}>
+  <div class="post">
+    <header class="post-header">
+      <h1 class="post-title">Gallery</h1>
+      <p class="post-description">{site.pages.gallery.description}</p>
+    </header>
+
+    <article>
+      <!-- The newest year's covers sit above the fold: they load eagerly so the
+           first screen doesn't show empty grey boxes while lazy-loading. -->
+      {albumsByYear.length === 0 ? (
+        <p class="card-text font-weight-light">No albums found.</p>
+      ) : (
+        <div class="gallery-timeline">
+          {albumsByYear.map(({ year, albums }, yearIndex) => (
+            <section class="gallery-year-group">
+              <h2 class="gallery-year-heading">{year}</h2>
+              <div class="gallery-album-grid">
+                {albums.map((album) => (
+                  <a href={withBase(`/gallery/${album.id}/`)} class="gallery-album-card">
+                    <div class="gallery-album-cover">
+                      {album.cover && (
+                        <Image
+                          src={album.cover}
+                          alt={`Cover image for ${album.title} gallery album`}
+                          width={440}
+                          format="webp"
+                          loading={yearIndex === 0 ? 'eager' : 'lazy'}
+                        />
+                      )}
+                    </div>
+                    <div class="gallery-album-meta">
+                      <span class="gallery-album-title">{album.title}</span>
+                      <span class="gallery-album-count">
+                        {album.yearLabel && album.yearLabel !== String(year) && (
+                          <>{album.yearLabel} &middot; </>
+                        )}
+                        {album.count} photo{album.count === 1 ? '' : 's'}
+                      </span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+    </article>
+  </div>
+</Page>
+
+<style>
+  .post {
+    padding-top: 0;
+  }
+
+  .post-description {
+    color: var(--global-text-color-light);
+    font-size: 0.95rem;
+  }
+
+  .gallery-year-group {
+    margin-top: 2.5rem;
+  }
+
+  .gallery-year-group:first-child {
+    margin-top: 1.5rem;
+  }
+
+  .gallery-year-heading {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--global-text-color);
+    margin-bottom: 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--global-divider-color);
+  }
+
+  .gallery-album-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .gallery-album-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--global-divider-color);
+    background: var(--global-card-bg-color);
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .gallery-album-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  }
+
+  .gallery-album-cover {
+    aspect-ratio: 4 / 3;
+    background: var(--global-divider-color);
+    overflow: hidden;
+  }
+
+  .gallery-album-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .gallery-album-meta {
+    padding: 0.65rem 0.85rem;
+  }
+
+  .gallery-album-title {
+    display: block;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--global-text-color);
+    margin-bottom: 0.2rem;
+  }
+
+  .gallery-album-count {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--global-text-color-light);
+  }
+</style>

@@ -1,0 +1,37 @@
+version: 2
+updates:
+  # JS/TS dependencies (yarn.lock). Yarn 4 (Berry) is supported natively.
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    open-pull-requests-limit: 10
+    labels:
+      - 'dependencies'
+    groups:
+      # Batch low-risk patch/minor bumps into one PR instead of one-per-package —
+      # this repo has a lot of small deps (fontsource fonts, astro-icon sets,
+      # etc.) that would otherwise flood the PR list. Major bumps (more likely
+      # to be breaking) stay as individual PRs for closer review.
+      minor-and-patch:
+        update-types:
+          - 'minor'
+          - 'patch'
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'
+
+  # Keep the GitHub Actions pinned in .github/workflows/*.yml up to date too
+  # (actions/checkout, actions/setup-node, etc.) — same bot, different ecosystem.
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    labels:
+      - 'dependencies'
+      - 'ci'
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'

@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // This is a static Astro build (output: 'static' in astro.config.mjs) —
+  // no Worker script or @astrojs/cloudflare adapter needed. Without this
+  // file, `wrangler deploy` runs its zero-config onboarding wizard, which
+  // auto-adds the SSR-oriented cloudflare adapter and breaks the build.
+  "name": "atlas-folio",
+  "compatibility_date": "2026-07-27",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+}

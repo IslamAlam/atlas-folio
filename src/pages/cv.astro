@@ -1,0 +1,576 @@
+---
+import CVEntry from '@components/cv/CVEntry.astro';
+import CVSection from '@components/cv/CVSection.astro';
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { withBase } from '@utils/base';
+import type { JSONResume, RenderCVEntry } from '@utils/cv';
+import { formatCVDate, formatDateRange } from '@utils/cv';
+import { getRenderCVData } from '@utils/cv-data';
+import { Icon } from 'astro-icon/components';
+
+import resumeData from '../data/resume.json';
+
+const format = site.cv.format;
+
+const rc = getRenderCVData();
+const jsonResume = format === 'jsonresume' ? (resumeData as JSONResume) : null;
+
+const education = (rc?.sections?.education ?? []) as RenderCVEntry[];
+const experience = (rc?.sections?.experience ?? []) as RenderCVEntry[];
+const rcPublications = (rc?.sections?.publications ?? []) as RenderCVEntry[];
+const awards = (rc?.sections?.awards ?? []) as RenderCVEntry[];
+const memberships = (rc?.sections?.memberships ?? []) as RenderCVEntry[];
+const peerReview = (rc?.sections?.peer_review ?? []) as RenderCVEntry[];
+const skills = (rc?.sections?.skills ?? []) as RenderCVEntry[];
+const interests = (rc?.sections?.interests ?? []) as RenderCVEntry[];
+
+const jr = jsonResume ?? null;
+const jrLabel = jr?.basics?.label ?? '';
+
+// Build sidebar TOC items based on which sections have data
+type TocItem = { label: string; href: string };
+
+const tocItems: TocItem[] = [];
+if (format === 'rendercv' && rc) {
+  if (rc.name || rc.email || rc.phone) tocItems.push({ label: 'Contact Information', href: '#contact' });
+  if (rc.summary) tocItems.push({ label: 'Professional Summary', href: '#summary' });
+  if (education.length > 0) tocItems.push({ label: 'Education', href: '#education' });
+  if (experience.length > 0) tocItems.push({ label: 'Experience', href: '#experience' });
+  if (rcPublications.length > 0) tocItems.push({ label: 'Publications', href: '#publications' });
+  if (awards.length > 0) tocItems.push({ label: 'Awards', href: '#awards' });
+  if (memberships.length > 0) tocItems.push({ label: 'Memberships', href: '#memberships' });
+  if (peerReview.length > 0) tocItems.push({ label: 'Peer Review', href: '#peer-review' });
+  if (skills.length > 0) tocItems.push({ label: 'Skills', href: '#skills' });
+  if (interests.length > 0) tocItems.push({ label: 'Interests', href: '#interests' });
+} else if (format === 'jsonresume' && jr) {
+  if (jr.basics) tocItems.push({ label: 'Contact Information', href: '#contact' });
+  if (jr.work?.length) tocItems.push({ label: 'Experience', href: '#experience' });
+  if (jr.education?.length) tocItems.push({ label: 'Education', href: '#education' });
+  if (jr.publications?.length) tocItems.push({ label: 'Publications', href: '#publications' });
+  if (jr.awards?.length) tocItems.push({ label: 'Awards', href: '#awards' });
+  if (jr.skills?.length) tocItems.push({ label: 'Skills', href: '#skills' });
+  if (jr.languages?.length) tocItems.push({ label: 'Languages', href: '#languages' });
+  if (jr.interests?.length) tocItems.push({ label: 'Interests', href: '#interests' });
+}
+---
+
+<Page title="CV" description={`Curriculum vitae of ${site.author.name}`}>
+  <!-- Rendered into the identity sidebar's rail (see IdentityCard.astro /
+       Base.astro), stacked below the identity block, not as a separate
+       column — /cv/'s own TOC and the sitewide identity sidebar share one
+       sticky rail rather than competing for space. -->
+  {tocItems.length > 0 && (
+    <Fragment slot="sidebar-extra">
+      <nav class="cv-sidebar-toc" aria-label="CV sections">
+        <ul>
+          {tocItems.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </Fragment>
+  )}
+
+  <div class="post">
+    <header class="post-header">
+      <h1 class="post-title">
+        Curriculum vitae
+        {format === 'rendercv' && rc ? (
+          <button type="button" id="cv-pdf-download" class="float-right cv-pdf-btn" aria-label="Download CV PDF">
+            <Icon name="fa-solid:file-pdf" />
+            <span>Download PDF</span>
+          </button>
+        ) : (
+          site.cv.pdfPath && (
+            <a
+              href={withBase(site.cv.pdfPath)}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="float-right cv-pdf-btn"
+              aria-label="Download CV PDF"
+            >
+              <Icon name="fa-solid:file-pdf" />
+              <span>Download PDF</span>
+            </a>
+          )
+        )}
+      </h1>
+    </header>
+
+    <article>
+        <!-- CV content -->
+        <div class="cv">
+
+          <!-- ── RENDERCV ──────────────────────────────────────────────── -->
+          {format === 'rendercv' && rc && (
+            <>
+              {rc && (rc.name || rc.email || rc.phone || rc.website || rc.location) && (
+                <>
+                  <a class="anchor" id="contact"></a>
+                  <div class="card mt-3 p-3">
+                    <h2 class="card-title font-weight-medium">Contact Information</h2>
+                    <table class="table table-cv table-sm table-borderless">
+                      {rc.name && (
+                        <tr>
+                          <td class="p-1 pr-2 font-weight-bold"><b>Name</b></td>
+                          <td class="p-1 pl-2 font-weight-light">{rc.name}</td>
+                        </tr>
+                      )}
+                      {rc.email && (
+                        <tr>
+                          <td class="p-1 pr-2 font-weight-bold"><b>Email</b></td>
+                          <td class="p-1 pl-2 font-weight-light">{rc.email}</td>
+                        </tr>
+                      )}
+                      {rc.phone && (
+                        <tr>
+                          <td class="p-1 pr-2 font-weight-bold"><b>Phone</b></td>
+                          <td class="p-1 pl-2 font-weight-light">{rc.phone}</td>
+                        </tr>
+                      )}
+                      {rc.location && (
+                        <tr>
+                          <td class="p-1 pr-2 font-weight-bold"><b>Location</b></td>
+                          <td class="p-1 pl-2 font-weight-light">{rc.location}</td>
+                        </tr>
+                      )}
+                      {rc.website && (
+                        <tr>
+                          <td class="p-1 pr-2 font-weight-bold"><b>Website</b></td>
+                          <td class="p-1 pl-2 font-weight-light">
+                            <a href={rc.website} target="_blank" rel="noopener noreferrer">{rc.website}</a>
+                          </td>
+                        </tr>
+                      )}
+                    </table>
+                  </div>
+                </>
+              )}
+
+                {rc?.summary && (
+                <>
+                  <a class="anchor" id="summary"></a>
+                  <div class="card mt-3 p-3">
+                    <h2 class="card-title font-weight-medium">Professional Summary</h2>
+                    <p class="card-text font-weight-light">{rc.summary}</p>
+                  </div>
+                </>
+              )}
+
+            {education.length > 0 && (
+                <CVSection title="Education" id="education">
+                  <ul class="card-text font-weight-light list-group list-group-flush">
+                    {education.map((e) => (
+                      <CVEntry
+                        title={[e.degree, e.area].filter(Boolean).join(' in ')}
+                        subtitle={e.institution}
+                        location={e.location}
+                        dates={formatDateRange(e.start_date, e.end_date)}
+                        highlights={e.highlights}
+                      />
+                    ))}
+                  </ul>
+                </CVSection>
+              )}
+
+              {experience.length > 0 && (
+                <CVSection title="Experience" id="experience">
+                  <ul class="card-text font-weight-light list-group list-group-flush">
+                    {experience.map((e) => (
+                      <CVEntry
+                        title={e.position ?? ''}
+                        subtitle={e.company}
+                        location={e.location}
+                        dates={formatDateRange(e.start_date, e.end_date)}
+                        highlights={e.highlights}
+                      />
+                    ))}
+                  </ul>
+                </CVSection>
+              )}
+
+              {rcPublications.length > 0 && (
+                <CVSection title="Selected Publications" id="publications">
+                  <ul class="card-text font-weight-light list-group list-group-flush">
+                    {rcPublications.map((e) => (
+                      <CVEntry
+                        title={e.title ?? ''}
+                        subtitle={[e.authors?.join(', '), e.journal].filter(Boolean).join(' — ')}
+                        dates={formatCVDate(e.date)}
+                        url={e.doi ? `https://doi.org/${e.doi}` : e.url}
+                      />
+                    ))}
+                  </ul>
+                </CVSection>
+              )}
+
+              {awards.length > 0 && (
+                <CVSection title="Honors &amp; Awards" id="awards">
+                  <ul class="card-text font-weight-light list-group list-group-flush">
+                    {awards.map((e) => (
+                      <CVEntry
+                        title={e.name ?? ''}
+                        subtitle={e.issuer}
+                        dates={formatCVDate(e.date)}
+                        highlights={e.highlights}
+                      />
+                    ))}
+                  </ul>
+                </CVSection>
+              )}
+
+              {memberships.length > 0 && (
+                <CVSection title="Memberships" id="memberships">
+                  <div class="membership-list">
+                    {memberships.map((e) =>
+                      e.url ? (
+                        <a href={e.url} target="_blank" rel="noopener noreferrer" class="membership-pill">
+                          {e.name}
+                        </a>
+                      ) : (
+                        <span class="membership-pill membership-pill--plain">{e.name}</span>
+                      ),
+                    )}
+                  </div>
+                </CVSection>
+              )}
+
+              {peerReview.length > 0 && (
+                <CVSection title="Peer Review" id="peer-review">
+                  <div class="membership-list">
+                    {peerReview.map((e) => (
+                      <span class="membership-pill membership-pill--plain">{e.name}</span>
+                    ))}
+                  </div>
+                </CVSection>
+              )}
+
+              {skills.length > 0 && (
+                <CVSection title="Skills" id="skills">
+                  <div class="card-text font-weight-light">
+                    {skills.map((e) => (
+                      <div class="skill-item">
+                        <strong>{e.label}:</strong>{' '}{e.details}
+                      </div>
+                    ))}
+                  </div>
+                </CVSection>
+              )}
+
+              {interests.length > 0 && (
+                <CVSection title="Interests" id="interests">
+                  <div class="card-text font-weight-light">
+                    {interests.map((e) => (
+                      <div class="skill-item">
+                        <strong>{e.label}:</strong>{' '}{e.details}
+                      </div>
+                    ))}
+                  </div>
+                </CVSection>
+              )}
+            </>
+          )}
+
+          <!-- ── JSONRESUME ─────────────────────────────────────────────── -->
+          {format === 'jsonresume' && jsonResume && (
+            <>
+              {jr?.basics && (
+                <>
+                  <a class="anchor" id="contact"></a>
+                  <div class="card mt-3 p-3">
+                    <h2 class="card-title font-weight-medium">Contact Information</h2>
+                    <table class="table table-cv table-sm table-borderless">
+                      {jr.basics.name && (
+                        <tr>
+                          <td class="p-1 pr-2 font-weight-bold"><b>Name</b></td>
+                          <td class="p-1 pl-2 font-weight-light">{jr.basics.name}</td>
+                        </tr>
+                      )}
+                      {jrLabel && (
+                        <tr>
+                          <td class="p-1 pr-2 font-weight-bold"><b>Professional Title</b></td>
+                          <td class="p-1 pl-2 font-weight-light">{jrLabel}</td>
+                        </tr>
+                      )}
+                      {jr.basics.email && (
+                        <tr>
+                          <td class="p-1 pr-2 font-weight-bold"><b>Email</b></td>
+                          <td class="p-1 pl-2 font-weight-light">{jr.basics.email}</td>
+                        </tr>
+                      )}
+                      {jr.basics.phone && (
+                        <tr>
+                          <td class="p-1 pr-2 font-weight-bold"><b>Phone</b></td>
+                          <td class="p-1 pl-2 font-weight-light">{jr.basics.phone}</td>
+                        </tr>
+                      )}
+                      {jr.basics.url && (
+                        <tr>
+                          <td class="p-1 pr-2 font-weight-bold"><b>Website</b></td>
+                          <td class="p-1 pl-2 font-weight-light">
+                            <a href={jr.basics.url} target="_blank" rel="noopener noreferrer">{jr.basics.url}</a>
+                          </td>
+                        </tr>
+                      )}
+                    </table>
+                  </div>
+                </>
+              )}
+
+              {jr?.work && jr.work.length > 0 && (
+                <CVSection title="Experience" id="experience">
+                  <ul class="card-text font-weight-light list-group list-group-flush">
+                    {jr.work.map((e) => (
+                      <CVEntry
+                        title={e.position ?? ''}
+                        subtitle={e.name}
+                        url={e.url}
+                        dates={formatDateRange(e.startDate, e.endDate)}
+                        highlights={e.highlights}
+                      />
+                    ))}
+                  </ul>
+                </CVSection>
+              )}
+
+              {jr?.education && jr.education.length > 0 && (
+                <CVSection title="Education" id="education">
+                  <ul class="card-text font-weight-light list-group list-group-flush">
+                    {jr.education.map((e) => (
+                      <CVEntry
+                        title={[e.studyType, e.area].filter(Boolean).join(' in ')}
+                        subtitle={e.institution}
+                        url={e.url}
+                        dates={formatDateRange(e.startDate, e.endDate)}
+                        highlights={e.courses}
+                      />
+                    ))}
+                  </ul>
+                </CVSection>
+              )}
+
+              {jr?.publications && jr.publications.length > 0 && (
+                <CVSection title="Selected Publications" id="publications">
+                  <ul class="card-text font-weight-light list-group list-group-flush">
+                    {jr.publications.map((e) => (
+                      <CVEntry
+                        title={e.name ?? ''}
+                        subtitle={e.publisher}
+                        url={e.url}
+                        dates={formatCVDate(e.releaseDate)}
+                        highlights={e.summary ? [e.summary] : []}
+                      />
+                    ))}
+                  </ul>
+                </CVSection>
+              )}
+
+              {jr?.awards && jr.awards.length > 0 && (
+                <CVSection title="Honors &amp; Awards" id="awards">
+                  <ul class="card-text font-weight-light list-group list-group-flush">
+                    {jr.awards.map((e) => (
+                      <CVEntry
+                        title={e.title ?? ''}
+                        subtitle={e.awarder}
+                        dates={formatCVDate(e.date)}
+                        highlights={e.summary ? [e.summary] : []}
+                      />
+                    ))}
+                  </ul>
+                </CVSection>
+              )}
+
+              {jr?.skills && jr.skills.length > 0 && (
+                <CVSection title="Skills" id="skills">
+                  <div class="card-text font-weight-light">
+                    {jr.skills.map((e) => (
+                      <div class="skill-item">
+                        <strong>{e.name}:</strong>{' '}{e.keywords?.join(', ')}
+                      </div>
+                    ))}
+                  </div>
+                </CVSection>
+              )}
+
+              {jr?.languages && jr.languages.length > 0 && (
+                <CVSection title="Languages" id="languages">
+                  <div class="card-text font-weight-light">
+                    {jr.languages.map((e) => (
+                      <div class="skill-item">
+                        <strong>{e.language}:</strong>{' '}{e.fluency}
+                      </div>
+                    ))}
+                  </div>
+                </CVSection>
+              )}
+
+              {jr?.interests && jr.interests.length > 0 && (
+                <CVSection title="Interests" id="interests">
+                  <div class="card-text font-weight-light">
+                    {jr.interests.map((e) => (
+                      <div class="skill-item">
+                        <strong>{e.name}:</strong>{' '}{e.keywords?.join(', ')}
+                      </div>
+                    ))}
+                  </div>
+                </CVSection>
+              )}
+            </>
+          )}
+
+        </div><!-- /.cv -->
+    </article>
+  </div>
+</Page>
+
+{format === 'rendercv' && rc && (
+  <script define:vars={{ cvData: rc, cvPhotoUrl: site.author.avatar ? withBase(site.author.avatar) : undefined }}>
+    window.__cvData = cvData;
+    window.__cvPhotoUrl = cvPhotoUrl;
+  </script>
+)}
+<script>
+  import { openCVPdf } from '@utils/cv-pdf-client';
+
+  function initCVDownload(): void {
+    const btn = document.getElementById('cv-pdf-download') as HTMLButtonElement | null;
+    if (!btn || btn.dataset.wired) return;
+    btn.dataset.wired = '1';
+
+    btn.addEventListener('click', async () => {
+      const cvData = window.__cvData;
+      if (!cvData) return;
+
+      btn.disabled = true;
+      try {
+        await openCVPdf(cvData, window.__cvPhotoUrl);
+      } catch (err) {
+        console.error('Failed to generate CV PDF:', err);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  initCVDownload();
+  document.addEventListener('astro:page-load', initCVDownload);
+</script>
+
+<style>
+  /* Labelled pill: a bare PDF icon wasn't obviously a download control */
+  .cv-pdf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0.35rem 0 0;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 999px;
+    background: none;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--global-text-color);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      color 0.15s,
+      border-color 0.15s;
+  }
+
+  /* Contain the floated button so the first CV card can't wrap around it */
+  h1.post-title {
+    display: flow-root;
+  }
+
+  .cv-pdf-btn:hover {
+    color: var(--global-theme-color);
+    border-color: var(--global-theme-color);
+  }
+
+  .cv-pdf-btn:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+
+  /* Memberships — compact pills instead of the dated-entry list layout */
+  .membership-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .membership-pill {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--global-text-color);
+    text-decoration: none;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s;
+  }
+
+  a.membership-pill:hover {
+    background-color: var(--global-theme-color);
+    border-color: var(--global-theme-color);
+    color: var(--global-hover-text-color);
+  }
+
+  .membership-pill--plain {
+    color: var(--global-text-color-light);
+    cursor: default;
+  }
+
+  /*
+   * CV section TOC — rendered into the identity sidebar's rail (see
+   * cv.astro's sidebar-extra slot / IdentityCard.astro), not its own
+   * column. The rail itself (.identity-rail-inner) already provides
+   * position: sticky + max-height/overflow-y — deliberately not repeated
+   * here, since a second nested sticky+scroll region on top of that would
+   * fight it and produce a confusing double-scrollbar rather than clipping
+   * or breaking anything outright.
+   */
+  .cv-sidebar-toc {
+    width: 100%;
+    margin-top: 1rem;
+  }
+
+  .cv-sidebar-toc ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-left: 2px solid var(--global-divider-color);
+  }
+
+  .cv-sidebar-toc li a {
+    display: block;
+    padding: 0.3rem 0 0.3rem 0.75rem;
+    font-size: 0.8rem;
+    color: var(--global-text-color-light);
+    text-decoration: none;
+    transition: color 0.15s ease;
+    line-height: 1.3;
+  }
+
+  .cv-sidebar-toc li a:hover {
+    color: var(--global-theme-color);
+  }
+
+  /* Same "don't push content below the fold" reasoning as the identity
+     block's own mobile collapse — a mobile reader scrolls the page
+     linearly instead of jumping via TOC. */
+  @media (max-width: 767.98px) {
+    .cv-sidebar-toc {
+      display: none;
+    }
+  }
+</style>

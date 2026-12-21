@@ -1,0 +1,19 @@
+---
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+
+import AboutContent from '../data/about.mdx';
+---
+
+<Page title="About" description={`About ${site.author.name}. ${site.pages.about.description}`}>
+  <div class="post">
+    <header class="post-header">
+      <h1 class="post-title">About</h1>
+      <p class="post-description">{site.pages.about.description}</p>
+    </header>
+
+    <article class="prose">
+      <AboutContent />
+    </article>
+  </div>
+</Page>

@@ -1,0 +1,30 @@
+# Yamllint configuration for atlas-folio
+# GitHub Actions workflows use ${{ }} expressions and long shell commands,
+# so we use relaxed rules for .github/workflows/.
+
+extends: default
+
+rules:
+  document-start:
+    level: warning
+  truthy:
+    level: warning
+  comments:
+    level: warning
+  line-length:
+    max: 120
+    level: error
+
+# GitHub Actions workflows: disable document-start (not needed) and
+# allow longer lines for shell commands.
+.github/workflows/*.yml:
+  rules:
+    document-start:
+      level: disable
+    truthy:
+      level: disable
+    comments:
+      level: disable
+    line-length:
+      max: 160
+      level: disable

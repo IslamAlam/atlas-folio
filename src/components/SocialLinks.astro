@@ -1,0 +1,57 @@
+---
+import { site } from '@config/site';
+import { withBase } from '@utils/base';
+import { getRenderCVData } from '@utils/cv-data';
+import { getSocialLinks } from '@utils/socialLinks';
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  /** Additional CSS classes for the container */
+  class?: string;
+  /** Icon size in pixels */
+  size?: number;
+}
+
+const { class: className = '', size = 18 } = Astro.props;
+const links = getSocialLinks();
+
+const hasPdfTrigger = links.some((l) => l.generatesPdf);
+const cvData = hasPdfTrigger ? getRenderCVData() : null;
+const cvPhotoUrl = hasPdfTrigger && site.author.avatar ? withBase(site.author.avatar) : undefined;
+---
+
+<div class={`social-links flex flex-wrap gap-2 ${className}`}>
+  {links.map((link) => (
+    <a
+      href={link.href}
+      aria-label={link.label}
+      title={link.label}
+      target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+      rel={link.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+      style="color: var(--global-text-color); text-decoration: none; transition: color 0.15s;"
+      class="social-link"
+      data-cv-pdf-trigger={link.generatesPdf ? '' : undefined}
+    >
+      <Icon name={link.icon} width={size} height={size} />
+    </a>
+  ))}
+</div>
+
+{cvData && (
+  <>
+    <script define:vars={{ cvData, cvPhotoUrl }}>
+      window.__cvData = cvData;
+      window.__cvPhotoUrl = cvPhotoUrl;
+    </script>
+    <script>
+      import { initCVPdfTriggers } from '@utils/cv-pdf-client';
+      initCVPdfTriggers();
+      document.addEventListener('astro:page-load', initCVPdfTriggers);
+    </script>
+  </>
+)}
+<style>
+  .social-link:hover {
+    color: var(--global-theme-color) !important;
+  }
+</style>

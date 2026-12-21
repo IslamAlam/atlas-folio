@@ -1,0 +1,55 @@
+# Pre-commit hooks — run all checks before every commit
+# Install with:  pre-commit install
+# Then every `git commit` will run these hooks automatically.
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      # check-yaml is skipped for .github/workflows/ because those files
+      # contain ${{ }} GitHub expressions that are not valid YAML for Python's parser.
+      - id: check-yaml
+        exclude: ^\.github/workflows/
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-added-large-files
+        args: ['--maxkb=500']
+
+  - repo: local
+    hooks:
+      - id: lint-yaml
+        name: Lint YAML (workflows + config)
+        entry: yamllint --no-warnings .github/workflows/
+        language: python
+        additional_dependencies: ['yamllint']
+        pass_filenames: false
+        types: [yaml]
+        args: []
+
+      - id: eslint
+        name: ESLint
+        entry: sh -c 'corepack enable && yarn lint:ci'
+        language: system
+        pass_filenames: false
+        types_or: [javascript, jsx, ts, tsx, astro]
+
+      - id: test-types
+        name: Type check (astro check + tsc)
+        entry: sh -c 'corepack enable && yarn test:types'
+        language: system
+        pass_filenames: false
+        types_or: [javascript, jsx, ts, tsx, astro]
+
+      - id: test
+        name: Unit tests (vitest)
+        entry: sh -c 'corepack enable && yarn test'
+        language: system
+        pass_filenames: false
+        types_or: [javascript, jsx, ts, tsx, astro]
+
+      - id: build
+        name: Production build
+        entry: sh -c 'corepack enable && yarn build'
+        language: system
+        pass_filenames: false
+        types_or: [javascript, jsx, ts, tsx, astro]

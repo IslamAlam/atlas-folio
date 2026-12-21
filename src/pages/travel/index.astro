@@ -1,0 +1,453 @@
+---
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { Icon } from 'astro-icon/components';
+
+import cities from '../../data/travel-cities.json';
+import countries from '../../data/travel-countries.json';
+
+const countryCount = countries.length;
+const cityCount = cities.length;
+
+// Data handed to the client-side map script. Just enough to place a
+// marker and label it -- no visit counts or home-base flag.
+const mapCities = cities.map((c) => ({
+  city: c.city,
+  region: c.region,
+  country: c.country,
+  countryCode: c.countryCode,
+  lat: c.lat,
+  lon: c.lon,
+}));
+
+// Cities only: country boundary polygons were removed on purpose -- any
+// set of borders takes a side on disputed territories.
+
+// Group cities by country so the country list below can show a city count
+// and each expanded country lists its cities. Computed once at build time.
+type TravelCity = (typeof cities)[number];
+const citiesByCountry = new Map<string, TravelCity[]>();
+cities.forEach((c) => {
+  if (!citiesByCountry.has(c.countryCode)) citiesByCountry.set(c.countryCode, []);
+  citiesByCountry.get(c.countryCode)!.push(c);
+});
+citiesByCountry.forEach((list) => {
+  list.sort((a: TravelCity, b: TravelCity) => a.city.localeCompare(b.city));
+});
+---
+
+<Page title="Travel" description={`Places ${site.author.name} has traveled`}>
+  <div class="post">
+    <header class="post-header">
+      <h1 class="post-title">Travel</h1>
+      <p class="post-description">{site.pages.travel.description}</p>
+    </header>
+
+    <article>
+      <div class="stats-row">
+        <div class="stat-box">
+          <span class="stat-number">{countryCount}</span>
+          <span class="stat-label">countries</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-number">{cityCount}</span>
+          <span class="stat-label">cities &amp; towns</span>
+        </div>
+      </div>
+
+      <p class="intro">
+        I love getting outdoors — cycling, hiking, and road trips, all part of backpacking and
+        traveling, have taken me to all of these places. Zoom and pan to explore.
+      </p>
+
+      <div id="travel-map" class="travel-map"></div>
+
+      <section class="travel-listings" aria-labelledby="travel-listings-title">
+        <h2 id="travel-listings-title" class="travel-listings-title">
+          Countries &amp; cities
+        </h2>
+        <p class="travel-listings-hint">
+          Pick a country to list its cities &amp; towns and zoom the map to them.
+        </p>
+        <div class="travel-country-chips" role="group" aria-label="Countries">
+          {countries.map((country) => {
+            const count = citiesByCountry.get(country.countryCode)?.length ?? 0;
+            return (
+              <button
+                type="button"
+                class="travel-country-chip"
+                data-country={country.countryCode}
+                aria-pressed="false"
+                aria-controls={`travel-cities-${country.countryCode}`}
+                title={`${count} ${count === 1 ? 'city' : 'cities'}`}
+              >
+                <Icon
+                  name={`flag:${country.countryCode.toLowerCase()}-4x3`}
+                  class="travel-country-flag"
+                  aria-hidden="true"
+                />
+                <span class="travel-country-name">{country.country}</span>
+                <span class="travel-country-count">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+        {countries.map((country) => {
+          const countryCities = citiesByCountry.get(country.countryCode) ?? [];
+          return (
+            <div
+              id={`travel-cities-${country.countryCode}`}
+              class="travel-country-panel"
+              data-country={country.countryCode}
+              role="region"
+              aria-label={`Cities in ${country.country}`}
+              hidden
+            >
+              <h3 class="travel-country-panel-title">
+                <Icon
+                  name={`flag:${country.countryCode.toLowerCase()}-4x3`}
+                  class="travel-country-flag"
+                  aria-hidden="true"
+                />
+                {country.country}{' '}
+                <span class="travel-country-panel-count">
+                  · {countryCities.length} {countryCities.length === 1 ? 'city' : 'cities'}
+                </span>
+              </h3>
+              <ul class="travel-city-list">
+                {countryCities.map((city) => (
+                  <li
+                    class="travel-city-item"
+                    title={
+                      city.region && city.region !== city.city
+                        ? `${city.city}, ${city.region}`
+                        : city.city
+                    }
+                  >
+                    <span class="travel-city-name">{city.city}</span>
+                    {city.region && city.region !== city.city ? (
+                      <span class="travel-city-region"> · {city.region}</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+        <noscript>
+          <style is:inline>
+            .travel-country-panel[hidden] {
+              display: block;
+            }
+          </style>
+        </noscript>
+      </section>
+    </article>
+  </div>
+</Page>
+
+<script define:vars={{ mapCities }}>
+  window.__travelMapCities = mapCities;
+</script>
+<script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+  import { MarkerClusterGroup } from 'leaflet.markercluster';
+  import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+
+  interface TravelCity {
+    city: string;
+    region?: string;
+    country: string;
+    countryCode?: string;
+    lat: number;
+    lon: number;
+  }
+
+  declare global {
+    interface Window {
+      __travelMapCities: TravelCity[];
+    }
+  }
+
+  const MARKER_COLOR = '#f97316';
+
+  function initTravelMap(): void {
+    const container = document.getElementById('travel-map');
+    const mapCities = window.__travelMapCities;
+    if (!container || !mapCities) return;
+
+    // Guard against double-init across Astro view transitions
+    if (container.dataset.mapInit) return;
+    container.dataset.mapInit = '1';
+
+    const map = L.map(container, {
+      worldCopyJump: true,
+      minZoom: 2,
+    }).setView([30, 10], 2);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19,
+    }).addTo(map);
+
+    // The package's bundled types target Leaflet 2; use the Leaflet 1.9 types here.
+    const ClusterGroup = MarkerClusterGroup as unknown as new (
+      ...args: Parameters<typeof L.markerClusterGroup>
+    ) => ReturnType<typeof L.markerClusterGroup>;
+    const clusterGroup = new ClusterGroup({ maxClusterRadius: 40 });
+
+    mapCities.forEach((c: TravelCity) => {
+      const marker = L.circleMarker([c.lat, c.lon], {
+        radius: 6,
+        weight: 1.5,
+        color: '#ffffff',
+        fillColor: MARKER_COLOR,
+        fillOpacity: 0.9,
+      });
+      marker.bindTooltip(`${c.city}${c.region ? ` &middot; ${c.region}` : ''}`, { sticky: true });
+      marker.bindPopup(
+        `<strong>${c.city}</strong><br/>${c.region ? c.region + ', ' : ''}${c.country}`,
+      );
+      clusterGroup.addLayer(marker);
+    });
+
+    // Group cities by country so a selected country chip can zoom the
+    // map to the bounds of its cities.
+    const citiesByCountry = new Map<string, TravelCity[]>();
+    mapCities.forEach((c: TravelCity) => {
+      if (!c.countryCode) return;
+      if (!citiesByCountry.has(c.countryCode)) citiesByCountry.set(c.countryCode, []);
+      citiesByCountry.get(c.countryCode)!.push(c);
+    });
+
+    map.addLayer(clusterGroup);
+
+    // Country chips under the map: selecting one reveals its city panel
+    // (only one open at a time, so the list stays compact) and flies the
+    // map to that country's cities. Clicking the active chip closes it.
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.travel-country-chip'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('.travel-country-panel'));
+
+    function selectCountry(code: string | null, opts: { moveMap?: boolean } = {}): void {
+      chips.forEach((chip) =>
+        chip.setAttribute('aria-pressed', String(code !== null && chip.dataset.country === code)),
+      );
+      panels.forEach((panel) => {
+        panel.hidden = code === null || panel.dataset.country !== code;
+      });
+      if (!code || !opts.moveMap) return;
+      const list = citiesByCountry.get(code);
+      if (!list?.length) return;
+      const bounds = L.latLngBounds(list.map((c: TravelCity) => [c.lat, c.lon] as L.LatLngTuple));
+      map.flyToBounds(bounds, { padding: [30, 30], maxZoom: 8, duration: 0.8 });
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const isActive = chip.getAttribute('aria-pressed') === 'true';
+        selectCountry(isActive ? null : (chip.dataset.country ?? null), { moveMap: !isActive });
+      });
+    });
+
+    // Layer control with the single "Cities" filter (toggle the markers).
+    L.control.layers(undefined, { Cities: clusterGroup }, { collapsed: false }).addTo(map);
+  }
+
+  initTravelMap();
+  document.addEventListener('astro:page-load', initTravelMap);
+</script>
+
+<style>
+  .post {
+    padding-top: 0;
+  }
+
+  .post-description {
+    color: var(--global-text-color-light);
+    font-size: 0.95rem;
+  }
+
+  .stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .stat-box {
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 0.5rem;
+    background: var(--global-card-bg-color);
+    min-width: 110px;
+  }
+
+  .stat-number {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--global-text-color);
+    letter-spacing: -0.02em;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--global-text-color-light);
+  }
+
+  .intro {
+    color: var(--global-text-color);
+    margin-bottom: 1.5rem;
+  }
+
+  .travel-map {
+    width: 100%;
+    height: 500px;
+    border-radius: 0.5rem;
+    border: 1px solid var(--global-divider-color);
+    z-index: 0;
+  }
+
+  @media (max-width: 640px) {
+    .travel-map {
+      height: 360px;
+    }
+  }
+
+  .travel-listings {
+    margin: 1.5rem 0;
+  }
+
+  .travel-listings-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--global-text-color);
+    margin-bottom: 0.25rem;
+  }
+
+  .travel-listings-hint {
+    font-size: 0.85rem;
+    color: var(--global-text-color-light);
+    margin-bottom: 0.75rem;
+  }
+
+  .travel-country-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .travel-country-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.3rem 0.25rem 0.7rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 999px;
+    background: var(--global-card-bg-color);
+    color: var(--global-text-color);
+    font: inherit;
+    font-size: 0.825rem;
+    line-height: 1.3;
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .travel-country-chip:hover {
+    border-color: var(--global-theme-color);
+  }
+
+  .travel-country-chip:focus-visible {
+    outline: 2px solid var(--global-theme-color);
+    outline-offset: 2px;
+  }
+
+  .travel-country-chip[aria-pressed='true'] {
+    border-color: var(--global-theme-color);
+    background: color-mix(in srgb, var(--global-theme-color) 14%, var(--global-card-bg-color));
+    font-weight: 600;
+  }
+
+  /* Flags are full-colour artwork, so they keep their own colours in dark mode;
+     the hairline ring keeps white-heavy flags (Japan, Finland…) from melting
+     into a light chip background. */
+  .travel-country-flag {
+    width: 1.2em;
+    height: 0.9em;
+    flex-shrink: 0;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--global-text-color) 15%, transparent);
+  }
+
+  .travel-country-count {
+    min-width: 1.6em;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--global-text-color) 8%, transparent);
+    color: var(--global-text-color-light);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .travel-country-chip[aria-pressed='true'] .travel-country-count {
+    background: var(--global-theme-color);
+    color: var(--global-bg-color);
+  }
+
+  .travel-country-panel {
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 0.5rem;
+    background: var(--global-card-bg-color);
+  }
+
+  .travel-country-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--global-text-color);
+  }
+
+  .travel-country-panel-count {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--global-text-color-light);
+  }
+
+  /* Multi-column grid, capped in height so big countries (Germany has 100+)
+     scroll inside the panel instead of stretching the page. */
+  .travel-city-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0.15rem 1.25rem;
+    max-height: 16rem;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .travel-city-item {
+    overflow: hidden;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--global-text-color);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .travel-city-region {
+    font-size: 0.85em;
+    color: var(--global-text-color-light);
+  }
+</style>

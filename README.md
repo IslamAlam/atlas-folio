@@ -1,0 +1,161 @@
+# atlas-folio
+
+**An Astro theme for academic websites, with publications from BibTeX, a CV that turns into a PDF in
+the browser, a photo gallery on a timeline, and a map of the places you have worked and travelled.**
+
+atlas-folio is a fork of [as-folio](https://github.com/dadangnh/as-folio) by
+[Dadang NH](https://github.com/dadangnh), which began as an Astro take on the
+[al-folio](https://github.com/alshedivat/al-folio) Jekyll theme. It split from as-folio 2.0.1 and is
+developed on its own since then. It is the engine behind [imansour.net](https://imansour.net).
+
+[![Astro](https://img.shields.io/badge/Astro-6-FF5D01?logo=astro&logoColor=white)](https://astro.build)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+---
+
+## What's different from as-folio
+
+| Feature               | atlas-folio                                                                                                                                    | as-folio 2.0.1             |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Travel map            | `/travel/`: Leaflet map with clustered city markers, country outlines and flags. Can be built from a Google Timeline export (city level only). | No                         |
+| Gallery with timeline | `/gallery/`: albums grouped by year, optimized thumbnails, PhotoSwipe lightbox that loads full size only on open                               | No                         |
+| CV PDF                | Built in the visitor's browser from `cv.yml` with pdf-lib, round photo included. Always matches the CV page, nothing to regenerate.            | Static PDF you upload      |
+| Content checks        | `yarn check:content` validates `papers.bib` fields and keys, preview and PDF file names and news file names. Runs on pre-commit and in CI.     | No                         |
+| Contact page          | `/contact/`: an accessible list of every configured social link, from the same source as the icon row                                          | No                         |
+| Site OG image         | A default `/og/site.png` made from name, job title and affiliation                                                                             | Per-post images only       |
+| Publications          | Preview thumbnails with a naming convention, thesis examiners, open-access PDF links                                                           | Thumbnails, no conventions |
+| Deploy                | Cloudflare Workers static assets (`wrangler.jsonc`), security headers in `public/_headers`                                                     | GitHub Pages and others    |
+
+Everything else from as-folio is still here: blog with MDX and KaTeX, projects, teaching, people,
+books, News, Pagefind search, dark mode, JSON-LD, RSS, sitemap, Giscus or Disqus comments, and a
+single typed config file.
+
+---
+
+## Quick start
+
+```bash
+# Prerequisites: Node 24+, Corepack enabled
+corepack enable
+
+# Click "Use this template" on GitHub, then clone your copy
+git clone https://github.com/<you>/<your-site>.git
+cd <your-site>
+
+cp .env.example .env   # set ASTRO_SITE to your domain
+
+yarn install
+yarn dev                # http://localhost:4321
+```
+
+Useful checks before pushing:
+
+```bash
+yarn test:types   # astro check + tsc --noEmit
+yarn lint:ci       # ESLint
+yarn test          # unit tests and content checks
+yarn build          # production build, includes Pagefind indexing
+yarn test:e2e       # Playwright smoke tests against the build
+```
+
+The demo content uses Albert Einstein as its persona, taken from as-folio's demo. Replace it with
+your own as described below.
+
+---
+
+## Make it yours
+
+1. **`src/config/site.ts`**: name, job title, affiliation, socials, navbar, analytics and feature
+   flags. Every option has a JSDoc comment.
+2. **`src/data/about.mdx`** and **`about-short.mdx`**: the full bio for `/about/` and the short one
+   on the home page.
+3. **`src/data/papers.bib`**: your publications. The header comment lists every supported field.
+   `yarn check:content` tells you if a key or file name doesn't follow the conventions.
+4. **`src/data/cv.yml`** ([RenderCV](https://docs.rendercv.com) format), or
+   **`src/data/resume.json`** ([JSON Resume](https://jsonresume.org)) with
+   `site.cv.format = 'jsonresume'`.
+5. **`public/assets/img/prof_pic.webp`**: your photo. It is also used in the CV PDF.
+6. **Content collections** under `src/content/`: posts, projects, news (`announcements`),
+   teaching, people, books and gallery albums. Delete the demo entries you don't need.
+
+[CUSTOMIZE.md](CUSTOMIZE.md) is the full reference for every option and content type.
+
+### Travel map
+
+Edit `src/data/travel-cities.json` and `travel-countries.json` by hand, then run `yarn travel:geo`
+to rebuild the country outlines (`travel-countries-geo.json`). Flags for new countries are picked
+up from `travel-countries.json` automatically.
+
+To build the lists from a Google Timeline export instead:
+
+```bash
+pip install reverse_geocoder pycountry
+python3 scripts/process_timeline.py /path/to/Timeline.json src/data
+yarn travel:geo
+```
+
+Get the export from the Google Maps app: Settings → Location → Timeline → Export Timeline data.
+**Never commit the raw `Timeline.json`.** It is precise, dated location history, and `.gitignore`
+blocks `Timeline*.json`. The script writes only a city and country summary, with no dates or visit
+counts.
+
+### Gallery
+
+1. Put the photos in `src/assets/img/gallery/<folder>/`.
+2. Add `src/content/gallery/<slug>.md` with `title`, `year`, `folder` and optionally `yearLabel`,
+   `cover`, `description` and `order`. The demo albums show every field.
+
+Photos live under `src/assets/` so Astro can make small WebP thumbnails at build time.
+
+### CV PDF
+
+There is no PDF to keep up to date. `src/utils/cv-pdf.ts` builds it from `cv.yml` when a visitor
+clicks the download button on `/cv/` or the CV icon. Edit `cv.yml` and the page and the PDF change
+together.
+
+---
+
+## Deployment
+
+`ASTRO_SITE` and `ASTRO_BASE` set the site URL and base path at build time. They default to
+`https://example.com` and `''` in `astro.config.mjs`; change that default or set the variables in
+your CI.
+
+The included `wrangler.jsonc` deploys `dist/` to Cloudflare Workers as static assets, with no
+Cloudflare adapter (the site is fully static). Run `yarn build && yarn wrangler deploy`, or connect
+the repo in the Cloudflare dashboard. Any static host works, since `dist/` is plain files.
+
+---
+
+## Tech stack
+
+| Layer           | Technology                                                                               |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| Framework       | [Astro 6](https://astro.build)                                                           |
+| CSS             | [Tailwind CSS v4](https://tailwindcss.com)                                               |
+| Types           | TypeScript (strict)                                                                      |
+| Math            | KaTeX via remark-math + rehype-katex                                                     |
+| Search          | [Pagefind](https://pagefind.app) + [ninja-keys](https://github.com/ssleptsov/ninja-keys) |
+| BibTeX          | Custom build-time parser (zero runtime deps)                                             |
+| CV PDF          | [pdf-lib](https://pdf-lib.js.org)                                                        |
+| Maps            | [Leaflet](https://leafletjs.com) + markercluster, Natural Earth boundaries               |
+| Gallery         | [PhotoSwipe](https://photoswipe.com)                                                     |
+| Icons           | [Iconify](https://iconify.design) (Font Awesome, Academicons, flags)                     |
+| Package manager | Yarn 4 (Berry)                                                                           |
+| Node            | 24+                                                                                      |
+
+---
+
+## Acknowledgements
+
+atlas-folio is built on [as-folio](https://github.com/dadangnh/as-folio) by
+[Dadang NH](https://github.com/dadangnh) and its contributors. as-folio began as an Astro take on
+[al-folio](https://github.com/alshedivat/al-folio) by Maruan Al-Shedivat and contributors. The demo
+content (the Einstein persona, publications, projects and photos) comes from as-folio's demo.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The license keeps both copyright lines: Dadang NH for the original
+as-folio template and Islam Mansour for the changes and additions in atlas-folio.

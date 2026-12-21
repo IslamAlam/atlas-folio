@@ -1,0 +1,81 @@
+name: Auto-Update Packages
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Every Monday at 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    name: Update dependencies and open PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Enable Corepack
+        run: |
+          YARN_VERSION=$(node -p "require('./package.json').packageManager.split('@')[1]")
+          corepack enable && corepack prepare "yarn@${YARN_VERSION}" --activate
+
+      - name: Install current dependencies
+        run: yarn install --immutable
+
+      - name: Update all packages to latest (minor/patch only)
+        run: |
+          npx --yes npm-check-updates -u --target minor
+          yarn install
+
+      - name: Check for changes
+        id: changes
+        run: |
+          if git diff --quiet package.json yarn.lock; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Type-check
+        if: steps.changes.outputs.changed == 'true'
+        run: yarn test:types
+
+      - name: Lint
+        if: steps.changes.outputs.changed == 'true'
+        run: yarn lint:ci
+
+      - name: Unit tests
+        if: steps.changes.outputs.changed == 'true'
+        run: yarn test
+
+      - name: Build
+        if: steps.changes.outputs.changed == 'true'
+        run: yarn build
+
+      - name: Create branch and open PR
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="chore/auto-update-packages-$(date +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add package.json yarn.lock
+          git commit -m "chore(deps): auto-update packages $(date +%Y-%m-%d)"
+          git push origin "$BRANCH"
+          gh pr create \
+            --title "chore(deps): auto-update packages $(date +%Y-%m-%d)" \
+            --body "Automated dependency update. Build, lint, type-check, and unit tests all passed." \
+            --base main \
+            --head "$BRANCH" \
+            --label "dependencies" || true
+          gh pr merge "$BRANCH" --auto --squash || true

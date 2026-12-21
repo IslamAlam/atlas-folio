@@ -1,0 +1,10 @@
+set -e
+
+# Auto-fix + format only the staged files first (fast, and re-stages fixes).
+yarn lint-staged --concurrent false
+
+# Then gate the commit on the full project — not just the staged diff —
+# fastest checks first so a broken commit fails quickly.
+yarn lint:ci
+yarn test
+yarn test:types

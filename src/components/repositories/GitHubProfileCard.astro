@@ -1,0 +1,200 @@
+---
+/**
+ * GitHub profile summary rendered as HTML at build time (no third-party
+ * image service). Data comes from `getGitHubProfile()` in @utils/github.
+ */
+import { compactNumber, type GitHubProfileSummary } from '@utils/github';
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  profile: GitHubProfileSummary;
+}
+
+const { profile } = Astro.props;
+
+const stats = [
+  { icon: 'tabler:book-2', label: 'Public repos', value: profile.publicRepos },
+  { icon: 'tabler:star', label: 'Stars earned', value: profile.stars },
+  { icon: 'tabler:users', label: 'Followers', value: profile.followers },
+  { icon: 'tabler:calendar', label: 'On GitHub since', value: profile.memberSince, raw: true },
+];
+---
+
+<section class="gh-profile" aria-label={`GitHub profile of ${profile.name}`}>
+  <header class="gh-profile-header">
+    <Icon name="tabler:brand-github" width={28} height={28} class="gh-profile-logo" />
+    <div>
+      <a class="gh-profile-name" href={profile.url} target="_blank" rel="noopener noreferrer">
+        {profile.name}
+      </a>
+      <span class="gh-profile-login">@{profile.login}</span>
+    </div>
+  </header>
+
+  <dl class="gh-profile-stats">
+    {stats.map((s) => (
+      <div class="gh-stat">
+        <dt>
+          <Icon name={s.icon} width={15} height={15} aria-hidden="true" />
+          {s.label}
+        </dt>
+        <dd>{s.raw ? s.value : compactNumber(s.value)}</dd>
+      </div>
+    ))}
+  </dl>
+
+  {profile.languages.length > 0 && (
+    <div class="gh-langs">
+      <h3 class="gh-langs-title">Top languages</h3>
+      <div class="gh-langs-bar" role="img" aria-label="Language share across repositories">
+        {profile.languages.map((l) => (
+          <span
+            style={`width:${l.percent}%;background:${l.color}`}
+            title={`${l.name} ${l.percent}%`}
+          />
+        ))}
+      </div>
+      <ul class="gh-langs-legend">
+        {profile.languages.map((l) => (
+          <li>
+            <span class="gh-lang-dot" style={`background:${l.color}`} aria-hidden="true" />
+            {l.name}
+            <span class="gh-langs-percent">{l.percent}%</span>
+          </li>
+        ))}
+      </ul>
+      <p class="gh-langs-note">Share of repositories by primary language (forks excluded).</p>
+    </div>
+  )}
+</section>
+
+<style>
+  .gh-profile {
+    padding: 1.25rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 0.5rem;
+    background: var(--global-card-bg-color);
+  }
+
+  .gh-profile-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .gh-profile-header :global(.gh-profile-logo) {
+    flex-shrink: 0;
+    color: var(--global-text-color);
+  }
+
+  .gh-profile-name {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--global-text-color);
+    text-decoration: none;
+  }
+
+  .gh-profile-name:hover {
+    color: var(--global-theme-color);
+  }
+
+  .gh-profile-login {
+    font-size: 0.85rem;
+    color: var(--global-text-color-light);
+  }
+
+  .gh-profile-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0 0 1.25rem;
+  }
+
+  @media (max-width: 480px) {
+    .gh-profile-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .gh-stat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.1rem;
+  }
+
+  .gh-stat dt {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.75rem;
+    color: var(--global-text-color-light);
+  }
+
+  .gh-stat dd {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--global-text-color);
+  }
+
+  .gh-langs-title {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--global-text-color);
+  }
+
+  .gh-langs-bar {
+    display: flex;
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--global-divider-color);
+  }
+
+  .gh-langs-bar span {
+    display: block;
+    height: 100%;
+  }
+
+  .gh-langs-bar span + span {
+    border-left: 2px solid var(--global-card-bg-color);
+  }
+
+  .gh-langs-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+    color: var(--global-text-color);
+  }
+
+  .gh-langs-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .gh-langs-percent {
+    color: var(--global-text-color-light);
+  }
+
+  .gh-lang-dot {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+  }
+
+  .gh-langs-note {
+    margin: 0.5rem 0 0;
+    font-size: 0.72rem;
+    color: var(--global-text-color-light);
+  }
+</style>

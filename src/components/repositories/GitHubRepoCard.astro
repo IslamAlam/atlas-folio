@@ -1,0 +1,202 @@
+---
+/**
+ * A single GitHub repository card rendered as HTML at build time.
+ * Data comes from `getGitHubRepo()` in @utils/github.
+ */
+import { compactNumber, type GitHubRepoSummary } from '@utils/github';
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  repo: GitHubRepoSummary;
+  /** Show "owner/name" instead of just "name" (e.g. for other people's repos). */
+  showOwner?: boolean;
+  /** Clamp the description to this many lines. */
+  descriptionLines?: number;
+}
+
+const { repo, showOwner = false, descriptionLines = 2 } = Astro.props;
+
+const updated = new Date(repo.pushedAt).toLocaleDateString('en-US', {
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<article class="gh-repo">
+  <h3 class="gh-repo-title">
+    <Icon name="tabler:book-2" width={16} height={16} aria-hidden="true" />
+    <a href={repo.url} target="_blank" rel="noopener noreferrer" class="gh-repo-link">
+      {showOwner ? repo.fullName : repo.name}
+    </a>
+    {repo.archived && <span class="gh-repo-badge">Archived</span>}
+  </h3>
+
+  {repo.description && (
+    <p
+      class="gh-repo-desc"
+      style={`-webkit-line-clamp:${descriptionLines};line-clamp:${descriptionLines}`}
+    >
+      {repo.description}
+    </p>
+  )}
+
+  {repo.topics.length > 0 && (
+    <ul class="gh-repo-topics">
+      {repo.topics.slice(0, 5).map((t) => (
+        <li>{t}</li>
+      ))}
+    </ul>
+  )}
+
+  <footer class="gh-repo-meta">
+    {repo.language && (
+      <span>
+        <span class="gh-lang-dot" style={`background:${repo.languageColor}`} aria-hidden="true" />
+        {repo.language}
+      </span>
+    )}
+    <span title={`${repo.stars} stars`}>
+      <Icon name="tabler:star" width={14} height={14} aria-hidden="true" />
+      {compactNumber(repo.stars)}
+    </span>
+    <span title={`${repo.forks} forks`}>
+      <Icon name="tabler:git-fork" width={14} height={14} aria-hidden="true" />
+      {compactNumber(repo.forks)}
+    </span>
+    <span class="gh-repo-updated">Updated {updated}</span>
+    {repo.homepage && (
+      <a
+        class="gh-repo-homepage"
+        href={repo.homepage}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${repo.name} website`}
+      >
+        <Icon name="tabler:external-link" width={14} height={14} aria-hidden="true" />
+      </a>
+    )}
+  </footer>
+</article>
+
+<style>
+  .gh-repo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 0.5rem;
+    background: var(--global-card-bg-color);
+    transition: border-color 0.15s ease;
+  }
+
+  .gh-repo:hover {
+    border-color: var(--global-theme-color);
+  }
+
+  .gh-repo-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--global-text-color-light);
+  }
+
+  .gh-repo-link {
+    overflow: hidden;
+    color: var(--global-theme-color);
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .gh-repo-link:hover {
+    text-decoration: underline;
+  }
+
+  /* Make the whole card clickable without nesting interactive elements. */
+  .gh-repo {
+    position: relative;
+  }
+
+  .gh-repo-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .gh-repo-badge {
+    padding: 0 0.45rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 500;
+  }
+
+  .gh-repo-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--global-text-color);
+  }
+
+  .gh-repo-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gh-repo-topics li {
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--global-theme-color) 12%, transparent);
+    color: var(--global-theme-color);
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+
+  .gh-repo-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 1rem;
+    margin-top: auto;
+    font-size: 0.78rem;
+    color: var(--global-text-color-light);
+  }
+
+  .gh-repo-meta > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .gh-repo-homepage {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    margin-left: auto;
+    color: var(--global-text-color-light);
+  }
+
+  .gh-repo-homepage:hover {
+    color: var(--global-theme-color);
+  }
+
+  .gh-lang-dot {
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+  }
+</style>

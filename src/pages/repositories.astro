@@ -1,0 +1,131 @@
+---
+import GitHubProfileCard from '@components/repositories/GitHubProfileCard.astro';
+import GitHubRepoCard from '@components/repositories/GitHubRepoCard.astro';
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { getGitHubProfile, getGitHubRepo } from '@utils/github';
+import yaml from 'js-yaml';
+
+import reposRaw from '../data/repositories.yml?raw';
+
+const reposData = yaml.load(reposRaw) as {
+  github_users?: string[];
+  github_repos?: string[];
+  repo_description_lines_max?: number;
+};
+
+const users: string[] = reposData.github_users ?? [];
+const repoNames: string[] = reposData.github_repos ?? [];
+const maxLines = reposData.repo_description_lines_max ?? 2;
+
+// Fetched from the GitHub API at build time (see src/utils/github.ts).
+// Anything that can't be loaded (private/renamed repo, API outage with no
+// cache) is skipped with a build warning instead of showing a broken card.
+const profiles = site.repositories.githubUsers
+  ? (await Promise.all(users.map(getGitHubProfile))).filter((p) => p !== null)
+  : [];
+const repos = site.repositories.githubRepos
+  ? (await Promise.all(repoNames.map(getGitHubRepo))).filter((r) => r !== null)
+  : [];
+
+const generatedOn = new Date().toLocaleDateString('en-US', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<Page title="Repositories" description={site.pages.repositories.description}>
+  <div class="post">
+    <header class="post-header">
+      <h1 class="post-title">Repositories</h1>
+      <p class="post-description">{site.pages.repositories.description}</p>
+    </header>
+    <article>
+      {profiles.length > 0 && (
+        <>
+          <h2 class="section-heading">GitHub {profiles.length > 1 ? 'profiles' : 'profile'}</h2>
+          <div class="profile-stack">
+            {profiles.map((profile) => (
+              <GitHubProfileCard profile={profile} />
+            ))}
+          </div>
+        </>
+      )}
+
+      {repos.length > 0 && (
+        <>
+          <h2 class="section-heading">Selected repositories</h2>
+          <div class="repo-grid">
+            {repos.map((repo) => (
+              <GitHubRepoCard
+                repo={repo}
+                showOwner={!users.includes(repo.owner)}
+                descriptionLines={maxLines}
+              />
+            ))}
+          </div>
+        </>
+      )}
+
+      {profiles.length === 0 && repos.length === 0 && (
+        <p class="empty-note">
+          GitHub data is unavailable right now. You can find everything on{' '}
+          {users[0] ? (
+            <a href={`https://github.com/${users[0]}`} target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+          ) : (
+            'GitHub'
+          )}
+          .
+        </p>
+      )}
+
+      {(profiles.length > 0 || repos.length > 0) && (
+        <p class="data-note">Data from the GitHub API, last updated {generatedOn}.</p>
+      )}
+    </article>
+  </div>
+</Page>
+
+<style>
+  .post {
+    padding-top: 0;
+  }
+
+  .post-description {
+    color: var(--global-text-color-light);
+    font-size: 0.95rem;
+  }
+
+  .section-heading {
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+    font-family: var(--font-sans);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--global-text-color);
+  }
+
+  .profile-stack {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .repo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+  }
+
+  .empty-note,
+  .data-note {
+    color: var(--global-text-color-light);
+  }
+
+  .data-note {
+    margin-top: 1.5rem;
+    font-size: 0.75rem;
+  }
+</style>
