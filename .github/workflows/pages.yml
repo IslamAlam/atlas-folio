@@ -46,7 +46,11 @@ jobs:
         # `yarn build` runs astro build and the Pagefind search index.
         run: yarn build
         env:
-          ASTRO_SITE: ${{ steps.pages.outputs.origin }}
+          # Set the repo variable SITE_URL (Settings → Secrets and variables →
+          # Actions → Variables) when the site is served from another domain,
+          # e.g. a proxy at https://example.com/<repo>/. Canonical, sitemap and
+          # OG URLs then use it; the base path still comes from Pages.
+          ASTRO_SITE: ${{ vars.SITE_URL || steps.pages.outputs.origin }}
           ASTRO_BASE: ${{ steps.pages.outputs.base_path }}
           # Public GitHub data for the /repositories/ page (see src/utils/github.ts).
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
