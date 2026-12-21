@@ -4,7 +4,7 @@ import GitHubRepoCard from '@components/repositories/GitHubRepoCard.astro';
 import { site } from '@config/site';
 import Page from '@layouts/Page.astro';
 import { getGitHubProfile, getGitHubRepo } from '@utils/github';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 
 import reposRaw from '../data/repositories.yml?raw';
 
