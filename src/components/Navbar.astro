@@ -2,6 +2,7 @@
 import type { NavDropdown, NavItem, NavLeaf } from '@config/site';
 import { site } from '@config/site';
 
+import PalettePicker from './PalettePicker.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 // ── Type helpers ───────────────────────────────────────────────────────────
@@ -150,6 +151,7 @@ const items = site.navbar.items;
         <kbd class="search-kbd">⌘K</kbd>
       </button>
 
+      <PalettePicker />
       <ThemeToggle />
     </div>
 
@@ -177,6 +179,7 @@ const items = site.navbar.items;
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
       </button>
+      <PalettePicker />
       <ThemeToggle />
       <button
         id="navbar-toggler"

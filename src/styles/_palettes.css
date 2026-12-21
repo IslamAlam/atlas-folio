@@ -1,0 +1,180 @@
+/*
+ * Color palettes (full themes) a visitor can pick from the navbar's palette picker.
+ *
+ * Each palette sets the same variables as the light/dark blocks in _colors.css, once per mode.
+ * Specificity does the ordering: html[data-palette] (0,1,1) beats html[data-theme='dark']
+ * (0,1,1) because this file is imported after _colors.css, and the dark variant
+ * html[data-palette][data-theme='dark'] (0,2,1) beats both. So every palette must set every
+ * variable in BOTH blocks, or the light value leaks into dark mode.
+ *
+ * 'classic' has no block here: it is _colors.css as-is, plus site.theme.color.
+ * --global-hover-text-color is the text on accent backgrounds (tag badges, the current
+ * pagination page): white on the darker light-mode accents, the page background on the
+ * brighter dark-mode ones, for at least 4.5:1 contrast.
+ *
+ * Keep in step with PALETTES / PALETTE_VARIABLES in src/utils/palettes.ts
+ * (palettes.test.ts checks it).
+ */
+/* ─── Ocean ───────────────────────────────────────────────────────────────── */
+html[data-palette='ocean'] {
+  --global-bg-color: #f4f8fb;
+  --global-card-bg-color: #e8f0f7;
+  --global-code-bg-color: #e6eef5;
+  --global-text-color: #0f2537;
+  --global-text-color-light: #4f6478;
+  --global-theme-color: #0369a1;
+  --global-hover-color: #075985;
+  --global-hover-text-color: #ffffff;
+  --global-divider-color: rgba(3, 105, 161, 0.15);
+  --global-footer-bg-color: #0c2a43;
+  --global-footer-text-color: #cfe3f3;
+  --global-footer-link-color: #ffffff;
+}
+
+html[data-palette='ocean'][data-theme='dark'] {
+  --global-bg-color: #0b1a26;
+  --global-card-bg-color: #10263a;
+  --global-code-bg-color: #132c42;
+  --global-text-color: #d6e6f2;
+  --global-text-color-light: #8aa3b8;
+  --global-theme-color: #38bdf8;
+  --global-hover-color: #7dd3fc;
+  --global-hover-text-color: #0b1a26;
+  --global-divider-color: #1e3a52;
+  --global-footer-bg-color: #cfe3f3;
+  --global-footer-text-color: #0b1a26;
+  --global-footer-link-color: #000000;
+}
+
+/* ─── Forest ──────────────────────────────────────────────────────────────── */
+html[data-palette='forest'] {
+  --global-bg-color: #f6f8f3;
+  --global-card-bg-color: #ebf0e4;
+  --global-code-bg-color: #e8eee1;
+  --global-text-color: #1d2a1a;
+  --global-text-color-light: #56664f;
+  --global-theme-color: #2f7d32;
+  --global-hover-color: #1b5e20;
+  --global-hover-text-color: #ffffff;
+  --global-divider-color: rgba(47, 125, 50, 0.15);
+  --global-footer-bg-color: #1d2a1a;
+  --global-footer-text-color: #d9e4d2;
+  --global-footer-link-color: #ffffff;
+}
+
+html[data-palette='forest'][data-theme='dark'] {
+  --global-bg-color: #121a12;
+  --global-card-bg-color: #1a261a;
+  --global-code-bg-color: #1f2d1f;
+  --global-text-color: #dbe7d5;
+  --global-text-color-light: #93a68c;
+  --global-theme-color: #81c784;
+  --global-hover-color: #a5d6a7;
+  --global-hover-text-color: #121a12;
+  --global-divider-color: #2c3d2b;
+  --global-footer-bg-color: #dbe7d5;
+  --global-footer-text-color: #121a12;
+  --global-footer-link-color: #000000;
+}
+
+/* ─── Paper ───────────────────────────────────────────────────────────────── */
+html[data-palette='paper'] {
+  --global-bg-color: #fbf7ef;
+  --global-card-bg-color: #f3ecdf;
+  --global-code-bg-color: #f1e9da;
+  --global-text-color: #2b2118;
+  --global-text-color-light: #6b5b4a;
+  --global-theme-color: #a0522d;
+  --global-hover-color: #7a3e20;
+  --global-hover-text-color: #ffffff;
+  --global-divider-color: rgba(90, 60, 30, 0.15);
+  --global-footer-bg-color: #2b2118;
+  --global-footer-text-color: #eadfcd;
+  --global-footer-link-color: #ffffff;
+}
+
+html[data-palette='paper'][data-theme='dark'] {
+  --global-bg-color: #1f1a15;
+  --global-card-bg-color: #2a231c;
+  --global-code-bg-color: #2e261e;
+  --global-text-color: #e9dfd0;
+  --global-text-color-light: #a89886;
+  --global-theme-color: #e0a370;
+  --global-hover-color: #f0c09a;
+  --global-hover-text-color: #1f1a15;
+  --global-divider-color: #3d3329;
+  --global-footer-bg-color: #e9dfd0;
+  --global-footer-text-color: #1f1a15;
+  --global-footer-link-color: #000000;
+}
+
+/* ─── Slate ───────────────────────────────────────────────────────────────── */
+html[data-palette='slate'] {
+  --global-bg-color: #f5f6f8;
+  --global-card-bg-color: #eceff4;
+  --global-code-bg-color: #e5e9f0;
+  --global-text-color: #2e3440;
+  --global-text-color-light: #5a6375;
+  --global-theme-color: #4c6a91;
+  --global-hover-color: #3b5675;
+  --global-hover-text-color: #ffffff;
+  --global-divider-color: rgba(46, 52, 64, 0.12);
+  --global-footer-bg-color: #2e3440;
+  --global-footer-text-color: #d8dee9;
+  --global-footer-link-color: #ffffff;
+}
+
+html[data-palette='slate'][data-theme='dark'] {
+  --global-bg-color: #2e3440;
+  --global-card-bg-color: #3b4252;
+  --global-code-bg-color: #3b4252;
+  --global-text-color: #e5e9f0;
+  --global-text-color-light: #a3acbd;
+  --global-theme-color: #88c0d0;
+  --global-hover-color: #8fbcbb;
+  --global-hover-text-color: #2e3440;
+  --global-divider-color: #4c566a;
+  --global-footer-bg-color: #d8dee9;
+  --global-footer-text-color: #2e3440;
+  --global-footer-link-color: #000000;
+}
+
+/* ─── Plum ────────────────────────────────────────────────────────────────── */
+html[data-palette='plum'] {
+  --global-bg-color: #fbf7fa;
+  --global-card-bg-color: #f4ebf2;
+  --global-code-bg-color: #f1e6ee;
+  --global-text-color: #2a1a28;
+  --global-text-color-light: #6a5467;
+  --global-theme-color: #8e3b8a;
+  --global-hover-color: #6e2a6b;
+  --global-hover-text-color: #ffffff;
+  --global-divider-color: rgba(110, 42, 107, 0.14);
+  --global-footer-bg-color: #2a1a28;
+  --global-footer-text-color: #ecdcea;
+  --global-footer-link-color: #ffffff;
+}
+
+html[data-palette='plum'][data-theme='dark'] {
+  --global-bg-color: #1c141b;
+  --global-card-bg-color: #271c26;
+  --global-code-bg-color: #2c202b;
+  --global-text-color: #ecdcea;
+  --global-text-color-light: #a893a5;
+  --global-theme-color: #d8a4d4;
+  --global-hover-color: #e8c4e5;
+  --global-hover-text-color: #1c141b;
+  --global-divider-color: #3d2c3b;
+  --global-footer-bg-color: #ecdcea;
+  --global-footer-text-color: #1c141b;
+  --global-footer-link-color: #000000;
+}
+
+/* ─── Code blocks ──────────────────────────────────────────────────────────── */
+/* Shiki writes its light background inline and global.css forces --shiki-dark-bg in dark
+   mode (both !important-level), so palettes recolor the block background explicitly.
+   (0,3,1) beats global.css's html[data-theme='dark'] .astro-code (0,2,1). Token colors
+   stay Shiki's, which read fine on every palette's light or dark code background. */
+html[data-palette]:not([data-palette='classic']) .astro-code {
+  background-color: var(--global-code-bg-color) !important;
+}

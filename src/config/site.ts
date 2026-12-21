@@ -6,6 +6,8 @@
  * All configuration is fully typed — your editor will catch mistakes.
  */
 
+import type { PaletteId } from '../utils/palettes';
+
 // ─── Navigation types (exported for use in Navbar.astro / SearchTrigger) ────
 
 /** A simple navigation link. */
@@ -479,6 +481,24 @@ export const site = {
     color: {
       light: 'var(--color-blue)' as string,
       dark: 'var(--color-cyan-light)' as string,
+    },
+
+    /**
+     * Color palettes: full themes (background, cards, text, accent, footer) a visitor can pick
+     * from a picker next to the dark-mode toggle. Each has a light and a dark variant, so the
+     * picker and the dark-mode toggle work independently. The choice is remembered per browser.
+     * `color` above applies only to the 'classic' palette.
+     *
+     * Palettes are defined in `src/utils/palettes.ts` (metadata) and
+     * `src/styles/_palettes.css` (colors).
+     */
+    palettes: {
+      /** Show the palette picker in the navbar. Needs at least two `available` palettes. */
+      switcher: true as boolean,
+      /** Palette used until a visitor picks one. Must be in `available`. */
+      default: 'classic' as PaletteId,
+      /** Palettes offered in the picker, in this order. */
+      available: ['classic', 'ocean', 'forest', 'paper', 'slate', 'plum'] as PaletteId[],
     },
   },
 } as const;

@@ -679,6 +679,38 @@ Set either value to `'auto'` to keep the built-in default for that mode.
 | Green            | `#009f06` | `#b7d12a` |
 | Orange           | `#f29105` | `#efcc00` |
 
+`color` applies to the **Classic** palette only. The other palettes below bring their own accent.
+
+### Color palettes (theme picker)
+
+A palette is a full theme: background, cards, text, accent, dividers, code blocks and footer, each
+with a light and a dark variant. Visitors pick one from the palette button next to the sun/moon
+toggle; the two work independently, and the choice is remembered in the browser
+(`localStorage.palette`).
+
+Built in: **Classic** (the base look plus `theme.color`), **Ocean**, **Forest**, **Paper**,
+**Slate** and **Plum**.
+
+```typescript
+theme: {
+  palettes: {
+    switcher: true,             // show the picker (hidden when fewer than 2 palettes)
+    default: 'classic',         // palette used until a visitor picks one
+    available: ['classic', 'ocean', 'forest', 'paper', 'slate', 'plum'], // order in the menu
+  },
+},
+```
+
+To give the whole site one fixed look, set `default` to that palette and `switcher: false`.
+
+To add a palette:
+
+1. Add `{ id, label, swatch: { light, dark } }` to `PALETTES` in `src/utils/palettes.ts`.
+2. Add two blocks to `src/styles/_palettes.css`, `html[data-palette='<id>']` and
+   `html[data-palette='<id>'][data-theme='dark']`, each setting every variable in
+   `PALETTE_VARIABLES`. `yarn test` fails if one is missing.
+3. Add the id to `site.theme.palettes.available`.
+
 ---
 
 ## 15. Comments (Giscus / Disqus)
@@ -849,7 +881,7 @@ All theming is done through CSS custom properties defined in `src/styles/_colors
 }
 ```
 
-The easiest way to change the accent color is via `site.ts` (see §14 — Dark mode → Theme color). For other CSS variable overrides (background, text, borders, fonts, etc.), edit `src/styles/_colors.css` directly.
+The easiest way to change the accent color is via `site.ts` (see §14 — Dark mode → Theme color), and the easiest way to change the whole color scheme is a palette (§14 → Color palettes). For other CSS variable overrides (background, text, borders, fonts, etc.), edit `src/styles/_colors.css` directly.
 
 ---
 
