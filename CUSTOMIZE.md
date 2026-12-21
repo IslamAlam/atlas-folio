@@ -78,7 +78,9 @@ Rules:
 `.github/workflows/pages.yml` builds with `yarn build` and deploys `dist/` on every push to `main`.
 Enable it under Settings → Pages → Source: "GitHub Actions". It sets `ASTRO_SITE` and `ASTRO_BASE`
 from the Pages settings (`actions/configure-pages`), so a project page gets `/<repo>` as its base
-path automatically. GitHub Pages on a private repo needs a paid GitHub plan.
+path automatically. If visitors reach the site through another domain (for example a proxy that
+serves it at `https://example.com/<repo>/`), set a repository variable `SITE_URL` to that origin so
+canonical, sitemap and OG URLs use it. GitHub Pages on a private repo needs a paid GitHub plan.
 
 ### Cloudflare Workers
 
