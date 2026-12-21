@@ -1,8 +1,8 @@
 ---
 title: 'The Elegant Universe'
 author: Brian Greene
-olid: OL7353617M
-isbn: '9780393338102'
+olid: OL7426440M
+isbn: '9780375708114'
 status: finished
 stars: 5
 started: 2024-03-01
