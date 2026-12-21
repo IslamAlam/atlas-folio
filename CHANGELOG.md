@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.0](https://github.com/IslamAlam/atlas-folio/compare/v1.2.0...v1.3.0) (2026-12-21)
+
+
+### Features
+
+* color palette picker with six full themes ([a4dd384](https://github.com/IslamAlam/atlas-folio/commit/a4dd3847acb66c386d1b84c06aad51dff9fc7b2d))
+* color palette picker with six full themes ([9da122c](https://github.com/IslamAlam/atlas-folio/commit/9da122cd57cd54a24edb118b55762d8dc425ca0b))
+
+
+### Bug Fixes
+
+* **palettes:** contrasting text on accents and palette code backgrounds ([fd9709a](https://github.com/IslamAlam/atlas-folio/commit/fd9709acfb202a4ea0c371864ced06fddd7f3336))
+
 ## [1.2.0](https://github.com/IslamAlam/atlas-folio/compare/v1.1.0...v1.2.0) (2026-12-21)
 
 
