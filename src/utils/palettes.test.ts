@@ -7,12 +7,32 @@ import { PALETTE_VARIABLES, PALETTES, resolvePalettes } from './palettes';
 
 const css = readFileSync(resolve(__dirname, '../styles/_palettes.css'), 'utf8');
 
-/** The variables set by the block whose selector is exactly `selector`. */
-function block(selector: string): Set<string> | undefined {
+/** The variables (name → value) set by the block whose selector is exactly `selector`. */
+function blockValues(selector: string): Map<string, string> | undefined {
   const start = css.indexOf(`${selector} {`);
   if (start === -1) return undefined;
   const body = css.slice(start, css.indexOf('}', start));
-  return new Set(Array.from(body.matchAll(/(--[\w-]+)\s*:/g), (m) => m[1]));
+  return new Map(
+    Array.from(body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g), (m) => [m[1], m[2].trim()]),
+  );
+}
+
+function block(selector: string): Set<string> | undefined {
+  const values = blockValues(selector);
+  return values && new Set(values.keys());
+}
+
+/** WCAG 2 contrast ratio of two #rrggbb colors. */
+function contrast(a: string, b: string): number {
+  const luminance = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
 }
 
 describe('palettes', () => {
@@ -33,6 +53,28 @@ describe('palettes', () => {
           [...PALETTE_VARIABLES].filter((v) => !vars?.has(v)),
           selector,
         ).toEqual([]);
+      }
+    });
+  }
+
+  for (const { id } of PALETTES.filter((p) => p.id !== 'classic')) {
+    it(`${id} meets WCAG AA text contrast (4.5:1) in both modes`, () => {
+      for (const selector of [
+        `html[data-palette='${id}']`,
+        `html[data-palette='${id}'][data-theme='dark']`,
+      ]) {
+        const v = blockValues(selector);
+        const pairs: [string, string][] = [
+          ['--global-text-color', '--global-bg-color'],
+          ['--global-text-color-light', '--global-bg-color'],
+          ['--global-theme-color', '--global-bg-color'],
+          ['--global-hover-text-color', '--global-theme-color'],
+          ['--global-footer-text-color', '--global-footer-bg-color'],
+        ];
+        for (const [fg, bg] of pairs) {
+          const ratio = contrast(v?.get(fg) ?? '', v?.get(bg) ?? '');
+          expect(ratio, `${selector}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+        }
       }
     });
   }

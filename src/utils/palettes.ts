@@ -43,6 +43,7 @@ export const PALETTE_VARIABLES = [
   '--global-text-color-light',
   '--global-theme-color',
   '--global-hover-color',
+  '--global-hover-text-color',
   '--global-divider-color',
   '--global-footer-bg-color',
   '--global-footer-text-color',
