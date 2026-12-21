@@ -1,13 +1,14 @@
 github_users:
-  - torvalds
+  - IslamAlam
   - dadangnh
 
 github_repos:
+  - IslamAlam/atlas-folio
   - dadangnh/as-folio
   - torvalds/linux
   - git/git
   - python/cpython
-  - astro/astro
+  - withastro/astro
   - tailwindlabs/tailwindcss
 
 repo_description_lines_max: 2
