@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.4.0](https://github.com/IslamAlam/atlas-folio/compare/v1.3.0...v1.4.0) (2026-12-21)
+
+
+### Features
+
+* **demo:** brand the demo with atlas-folio's maintainer ([704a54d](https://github.com/IslamAlam/atlas-folio/commit/704a54d49c68336ba69d894a400a75591aeb1148))
+* **demo:** brand the demo with atlas-folio's maintainer ([bf70c7b](https://github.com/IslamAlam/atlas-folio/commit/bf70c7b3f98286fefa42eb8dcfba871ecb3e8abd))
+
+
+### Bug Fixes
+
+* **people:** show GitHub links on alumni cards ([588e8a5](https://github.com/IslamAlam/atlas-folio/commit/588e8a5d714d5d3a2599d4e1e5bd75dfa04642c7))
+
 ## [1.3.0](https://github.com/IslamAlam/atlas-folio/compare/v1.2.0...v1.3.0) (2026-12-21)
 
 
