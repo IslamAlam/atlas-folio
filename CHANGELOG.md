@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/IslamAlam/atlas-folio/compare/v1.0.0...v1.0.1) (2026-12-21)
+
+
+### Miscellaneous
+
+* unpin release-as after the 1.0.0 release ([2dfbed2](https://github.com/IslamAlam/atlas-folio/commit/2dfbed2fcd55778959c75ab2c01e162a6c17b89b))
+* unpin release-as after the 1.0.0 release ([7a0c307](https://github.com/IslamAlam/atlas-folio/commit/7a0c3078403296ee57fd0d919917997a9b388b00))
+
 ## [1.0.0](https://github.com/IslamAlam/atlas-folio/compare/v1.0.0...v1.0.0) (2026-12-21)
 
 
