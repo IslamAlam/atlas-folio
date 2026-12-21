@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.1](https://github.com/IslamAlam/atlas-folio/compare/v1.4.0...v1.4.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* keep base path in post cover og:image ([f3a1533](https://github.com/IslamAlam/atlas-folio/commit/f3a15336d96be3dfc3795600a10ab465cb7d0383))
+* leave protocol-relative post images on their own host ([0b5dc28](https://github.com/IslamAlam/atlas-folio/commit/0b5dc28cd11a4d40b1e104a1b5e2d6c50d47f9b5))
+* post cover image keeps the base path in og:image and JSON-LD ([d879ef1](https://github.com/IslamAlam/atlas-folio/commit/d879ef16223a8c23cd64f427cf09b42a622685a6))
+
 ## [1.4.0](https://github.com/IslamAlam/atlas-folio/compare/v1.3.0...v1.4.0) (2026-12-21)
 
 
