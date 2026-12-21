@@ -146,11 +146,16 @@ export const site = {
       { label: 'About', href: '/' },
       { label: 'CV', href: '/cv/' },
       { label: 'Publications', href: '/publications/' },
+      { label: 'Projects', href: '/projects/' },
       { label: 'Blog', href: '/blog/' },
       { label: 'Gallery', href: '/gallery/' },
       {
         label: 'More',
         children: [
+          { label: 'News', href: '/news/' },
+          { label: 'Teaching', href: '/teaching/' },
+          { label: 'People', href: '/people/' },
+          { label: 'Books', href: '/books/' },
           { label: 'Repositories', href: '/repositories/' },
           { label: 'Travel', href: '/travel/' },
           { label: 'Contact', href: '/contact/' },

@@ -45,7 +45,7 @@ const items = site.navbar.items;
     <a
       href={`${site.base}/`}
       class="text-lg font-bold"
-      style="color: var(--global-text-color); text-decoration: none;"
+      style="color: var(--global-text-color); text-decoration: none; white-space: nowrap;"
     >
       {site.author.name}
     </a>
@@ -417,6 +417,19 @@ const items = site.navbar.items;
     color: var(--global-text-color-light);
     font-family: var(--font-mono, monospace);
     white-space: nowrap;
+  }
+
+  /* Between the md breakpoint and 1024px the full nav barely fits: show the search pill as an
+     icon so the palette and dark-mode buttons stay on screen. */
+  @media (max-width: 1023px) {
+    .search-pill {
+      width: auto;
+      padding: 0.35rem;
+    }
+    .search-pill .search-pill-text,
+    .search-pill .search-kbd {
+      display: none;
+    }
   }
 </style>
 
