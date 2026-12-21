@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0](https://github.com/IslamAlam/atlas-folio/compare/v1.0.2...v1.1.0) (2026-12-21)
+
+
+### Features
+
+* deploy the site to GitHub Pages with Actions ([9a96ed1](https://github.com/IslamAlam/atlas-folio/commit/9a96ed1c0ffc90bf993e84cf4cf6fea645e39eb4))
+* deploy the site to GitHub Pages with Actions ([fb39d7d](https://github.com/IslamAlam/atlas-folio/commit/fb39d7d7da7181b8a9077743064bf217d1b87082))
+
 ## [1.0.2](https://github.com/IslamAlam/atlas-folio/compare/v1.0.1...v1.0.2) (2026-12-21)
 
 
