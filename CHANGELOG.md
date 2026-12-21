@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/IslamAlam/atlas-folio/compare/v1.1.0...v1.2.0) (2026-12-21)
+
+
+### Features
+
+* **pages:** allow overriding the site URL with a SITE_URL variable ([db25612](https://github.com/IslamAlam/atlas-folio/commit/db2561276d8bd755b170d6cc9435e0336668c938))
+
 ## [1.1.0](https://github.com/IslamAlam/atlas-folio/compare/v1.0.2...v1.1.0) (2026-12-21)
 
 
