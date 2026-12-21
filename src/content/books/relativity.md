@@ -1,7 +1,8 @@
 ---
 title: 'Relativity: The Special and General Theory'
 author: Albert Einstein
-isbn: 9780517884508
+olid: OL7707821M
+isbn: 9780517884416
 status: finished
 stars: 5
 started: 2024-01-01

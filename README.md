@@ -38,6 +38,19 @@ Everything else from as-folio is still here: blog with MDX and KaTeX, projects, 
 books, News, Pagefind search, dark mode, JSON-LD, RSS, sitemap, Giscus or Disqus comments, and a
 single typed config file.
 
+## Screenshots
+
+From the [live demo](https://imansour.net/atlas-folio/). Click a picture to open that page.
+
+|                                                                                                                                                                              |                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [![Travel: a world map with clustered city markers and a list of visited countries with flags](.github/assets/screens/travel.jpg)](https://imansour.net/atlas-folio/travel/) | [![Publications: papers grouped by year with venue badges, citation badges and Abs, Bib and Cite buttons](.github/assets/screens/publications.jpg)](https://imansour.net/atlas-folio/publications/) |
+| **Travel** map, built from a Google Timeline export at city level                                                                                                            | **Publications** from `papers.bib`, with previews and citation badges                                                                                                                               |
+| [![Projects: a grid of project cards with images, grouped by category](.github/assets/screens/projects.jpg)](https://imansour.net/atlas-folio/projects/)                     | [![Bookshelf: book covers grouped by year, with reading status and star ratings](.github/assets/screens/books.jpg)](https://imansour.net/atlas-folio/books/)                                        |
+| **Projects** with cover images and categories                                                                                                                                | **Books** with covers from Open Library, status and ratings                                                                                                                                         |
+| [![CV page with contact details, summary and education, and a Download PDF button](.github/assets/screens/cv.jpg)](https://imansour.net/atlas-folio/cv/)                     | [![Gallery: photo albums grouped by year on a timeline](.github/assets/screens/gallery.jpg)](https://imansour.net/atlas-folio/gallery/)                                                             |
+| **CV** from `cv.yml`, with a PDF made in the browser                                                                                                                         | **Gallery** albums on a timeline                                                                                                                                                                    |
+
 ---
 
 ## Quick start

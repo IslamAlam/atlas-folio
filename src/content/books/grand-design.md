@@ -1,6 +1,7 @@
 ---
 title: 'The Grand Design'
 author: Stephen Hawking and Leonard Mlodinow
+olid: OL24353610M
 isbn: '9780553907070'
 status: abandoned
 stars: 2

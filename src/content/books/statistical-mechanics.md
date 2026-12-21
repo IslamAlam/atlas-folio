@@ -1,6 +1,7 @@
 ---
-title: Statistical Mechanics
+title: 'Elementary Principles in Statistical Mechanics'
 author: Josiah Willard Gibbs
+olid: OL17962990M
 isbn: 9780918024152
 status: finished
 stars: 5
