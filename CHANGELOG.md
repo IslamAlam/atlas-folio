@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.9.1](https://github.com/IslamAlam/atlas-folio/compare/v1.9.0...v1.9.1) (2026-12-22)
+
+
+### Miscellaneous
+
+* **main:** release 1.9.0 ([9aa87f3](https://github.com/IslamAlam/atlas-folio/commit/9aa87f353bbf7c5d219d844dd11b0f7411202bca))
+* **main:** release 1.9.0 ([c42aadb](https://github.com/IslamAlam/atlas-folio/commit/c42aadb697aa10fa0bd2158697c822ef00f64d27))
+
 ## [1.9.0](https://github.com/IslamAlam/atlas-folio/compare/v1.8.1...v1.9.0) (2026-12-22)
 
 
