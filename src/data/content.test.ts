@@ -13,6 +13,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 
 import { BIBTEX_INTERNAL_FIELDS, getYear, parseBibtex } from '../utils/bibtex';
+import { parseTalks } from '../utils/talks';
 
 const ROOT = process.cwd();
 const BIB_PATH = path.join(ROOT, 'src/data/papers.bib');
@@ -191,12 +192,7 @@ describe('public PDFs', () => {
 });
 
 describe('talks.yml', () => {
-  const talks = (yaml.load(readFileSync(path.join(ROOT, 'src/data/talks.yml'), 'utf8')) ?? []) as {
-    id: string;
-    publication?: string;
-    slides?: string;
-    poster?: string;
-  }[];
+  const talks = parseTalks(readFileSync(path.join(ROOT, 'src/data/talks.yml'), 'utf8'));
 
   it('has unique ids', () => {
     const ids = talks.map((t) => t.id);

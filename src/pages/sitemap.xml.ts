@@ -15,8 +15,11 @@
 import { spawnSync } from 'node:child_process';
 
 import { site } from '@config/site';
+import { parseTalks } from '@utils/talks';
 import type { APIContext } from 'astro';
 import { getCollection } from 'astro:content';
+
+import talksRaw from '../data/talks.yml?raw';
 
 const siteUrl = site.url.replace(/\/$/, '');
 const base = (site.base ?? '').replace(/\/$/, '');
@@ -71,7 +74,7 @@ export async function GET(_ctx: APIContext): Promise<Response> {
     getCollection('books'),
   ]);
 
-  const talks = await getCollection('talks');
+  const talks = parseTalks(talksRaw);
 
   const today = new Date().toISOString().split('T')[0];
 

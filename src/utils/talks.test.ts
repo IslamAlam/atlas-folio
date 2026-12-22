@@ -1,12 +1,27 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatTalkDate, TALK_DATE, talkLinks, talksByYear } from './talks';
+import { formatTalkDate, parseTalks, TALK_DATE, talkLinks, talksByYear } from './talks';
 
 const paper = {
   type: 'inproceedings',
   key: 'doe2024',
   fields: { slides: 'https://example.com/slides.pdf', poster: '2024-poster.pdf' },
 };
+
+describe('parseTalks', () => {
+  it('fills in the default type and accepts an empty list', () => {
+    const [talk] = parseTalks('- { id: a-talk, title: T, event: E, date: 2024 }');
+    expect(talk).toMatchObject({ type: 'talk', date: '2024' });
+    expect(parseTalks('# nothing yet\n[]')).toEqual([]);
+  });
+
+  it('names a wrong date or a misspelled field', () => {
+    expect(() => parseTalks('- { id: a, title: T, event: E, date: June }')).toThrow('YYYY-MM');
+    expect(() => parseTalks('- { id: a, title: T, event: E, date: 2024, slide: x }')).toThrow(
+      'slide',
+    );
+  });
+});
 
 describe('talkLinks', () => {
   it("reuses the paper's slides, poster and video", () => {

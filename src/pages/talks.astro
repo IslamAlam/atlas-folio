@@ -3,18 +3,18 @@ import { site } from '@config/site';
 import Page from '@layouts/Page.astro';
 import { withBase } from '@utils/base';
 import { getTitle, parseBibtex } from '@utils/bibtex';
-import { formatTalkDate, TALK_TYPES, talkLinks, talksByYear } from '@utils/talks';
-import { getCollection } from 'astro:content';
+import { formatTalkDate, parseTalks, TALK_TYPES, talkLinks, talksByYear } from '@utils/talks';
 
 import bibRaw from '../data/papers.bib?raw';
+import talksRaw from '../data/talks.yml?raw';
 
 const entries = new Map(parseBibtex(bibRaw).map((e) => [e.key, e]));
 const pdfDir = withBase(site.publications.pdfDir);
 
-const talks = (await getCollection('talks')).map(({ id, data }) => {
+const talks = parseTalks(talksRaw).map((talk) => {
   // Unknown keys are caught by `yarn check:content`.
-  const paper = data.publication ? entries.get(data.publication) : undefined;
-  return { id, ...data, paper, links: talkLinks(data, paper, pdfDir) };
+  const paper = talk.publication ? entries.get(talk.publication) : undefined;
+  return { ...talk, paper, links: talkLinks(talk, paper, pdfDir) };
 });
 const years = talksByYear(talks);
 ---

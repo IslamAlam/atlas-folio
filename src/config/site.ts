@@ -157,10 +157,10 @@ export const site = {
         label: 'More',
         children: [
           { label: 'News', href: '/news/' },
-          { label: 'Talks', href: '/talks/' },
           { label: 'Teaching', href: '/teaching/' },
           { label: 'People', href: '/people/' },
           { label: 'Books', href: '/books/' },
+          { label: 'Talks', href: '/talks/' },
           { label: 'Repositories', href: '/repositories/' },
           { label: 'Contact', href: '/contact/' },
         ],

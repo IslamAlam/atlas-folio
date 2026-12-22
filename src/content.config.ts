@@ -1,7 +1,5 @@
-import { file, glob } from 'astro/loaders';
+import { glob } from 'astro/loaders';
 import { defineCollection, z } from 'astro:content';
-
-import { TALK_DATE, TALK_TYPES, type TalkType } from './utils/talks';
 
 // ─── Posts ─────────────────────────────────────────────────────────────────
 
@@ -239,37 +237,4 @@ const gallery = defineCollection({
   }),
 });
 
-// ─── Talks ──────────────────────────────────────────────────────────────────
-
-const talks = defineCollection({
-  loader: file('src/data/talks.yml'),
-  schema: z.object({
-    title: z.string(),
-    type: z.enum(Object.keys(TALK_TYPES) as [TalkType, ...TalkType[]]).default('talk'),
-    /** Conference, seminar or course. */
-    event: z.string(),
-    /** YYYY, YYYY-MM or YYYY-MM-DD, quoted so YAML keeps it as text. */
-    date: z.coerce.string().regex(TALK_DATE, 'use "YYYY-MM-DD", "YYYY-MM" or "YYYY" in quotes'),
-    location: z.string().optional(),
-    /** Citation key from papers.bib. Its slides, poster and video are reused. */
-    publication: z.string().optional(),
-    /** URL, or file name in public/assets/pdf/. */
-    slides: z.string().optional(),
-    /** URL, or file name in public/assets/pdf/. */
-    poster: z.string().optional(),
-    video: z.string().url().optional(),
-    /** Event page. */
-    url: z.string().url().optional(),
-  }),
-});
-
-export const collections = {
-  posts,
-  projects,
-  people,
-  teaching,
-  announcements,
-  books,
-  gallery,
-  talks,
-};
+export const collections = { posts, projects, people, teaching, announcements, books, gallery };
