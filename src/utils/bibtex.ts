@@ -220,6 +220,34 @@ export function getBoolField(entry: BibEntry, field: string): boolean {
   return entry.fields[field]?.toLowerCase() === 'true';
 }
 
+/** Topics from the display-only `topics` field, a comma-separated list. */
+export function getTopics(entry: BibEntry): string[] {
+  return (entry.fields.topics ?? '')
+    .split(',')
+    .map((topic) => topic.trim())
+    .filter(Boolean);
+}
+
+const KINDS: Record<string, string> = {
+  article: 'Journal',
+  inproceedings: 'Conference',
+  conference: 'Conference',
+  proceedings: 'Conference',
+  phdthesis: 'Thesis',
+  mastersthesis: 'Thesis',
+  thesis: 'Thesis',
+  book: 'Book',
+  inbook: 'Book',
+  incollection: 'Book',
+  techreport: 'Report',
+  report: 'Report',
+};
+
+/** What kind of publication this is, for the filter buttons: Journal, Conference, Thesis… */
+export function getKind(entry: BibEntry): string {
+  return KINDS[entry.type] ?? (entry.fields.arxiv ? 'Preprint' : 'Other');
+}
+
 // ─── Clean BibTeX output ──────────────────────────────────────────────────────
 
 /**
@@ -248,6 +276,7 @@ export const BIBTEX_INTERNAL_FIELDS = new Set([
   'selected',
   'slides',
   'supp',
+  'topics',
   'video',
   'website',
 ]);

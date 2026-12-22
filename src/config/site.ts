@@ -417,6 +417,12 @@ export const site = {
       supp: 'Supp',
       searchPlaceholder: 'Search publications…',
       noResults: 'No publications match your search.',
+      /** Filter buttons. Topics come from the `topics` field in papers.bib. */
+      type: 'Type',
+      topic: 'Topic',
+      all: 'All',
+      /** Button that saves the listed publications as a .bib file. */
+      download: 'Download BibTeX',
     },
   },
 

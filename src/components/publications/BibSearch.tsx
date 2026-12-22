@@ -10,7 +10,9 @@ import {
   getBoolField,
   getCleanBibtex,
   getExaminers,
+  getKind,
   getTitle,
+  getTopics,
   getVenue,
   getYear,
 } from '../../utils/bibtex';
@@ -24,6 +26,10 @@ interface Labels {
   supp?: string;
   searchPlaceholder?: string;
   noResults?: string;
+  type?: string;
+  topic?: string;
+  all?: string;
+  download?: string;
 }
 
 interface BadgeConfig {
@@ -508,6 +514,60 @@ function PublicationEntry({
   );
 }
 
+/** Distinct values, most used first, then by name. */
+function rankOptions(values: string[]): string[] {
+  const counts = new Map<string, number>();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return [...counts]
+    .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b))
+    .map(([value]) => value);
+}
+
+/** A row of buttons, one of which is on. Hidden when there is nothing to choose between. */
+function FilterGroup({
+  label,
+  allLabel,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  allLabel: string;
+  options: string[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  if (options.length < 2) return null;
+  return (
+    <div className="filter-group" role="group" aria-label={label}>
+      <span className="filter-label" aria-hidden="true">
+        {label}
+      </span>
+      {['', ...options].map((option) => (
+        <button
+          key={option}
+          type="button"
+          className="filter-btn"
+          aria-pressed={value === option}
+          onClick={() => onChange(option)}
+        >
+          {option || allLabel}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function downloadBibtex(entries: BibEntry[]): void {
+  const text = `${entries.map(getCleanBibtex).join('\n\n')}\n`;
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/x-bibtex' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'publications.bib';
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 export function BibSearch({
   entries,
   maxAuthorLimit = 3,
@@ -523,12 +583,18 @@ export function BibSearch({
   badges,
 }: Props) {
   const [query, setQuery] = useState('');
+  const [kind, setKind] = useState('');
+  const [topic, setTopic] = useState('');
+
+  const kinds = useMemo(() => rankOptions(entries.map(getKind)), [entries]);
+  const topics = useMemo(() => rankOptions(entries.flatMap(getTopics)), [entries]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
 
     return entries.filter((entry) => {
-      // Search filter
+      if (kind && getKind(entry) !== kind) return false;
+      if (topic && !getTopics(entry).includes(topic)) return false;
       if (!q) return true;
       const words = q.split(/\s+/).filter(Boolean);
       const haystack = [getTitle(entry), getAuthors(entry), getVenue(entry), String(getYear(entry))]
@@ -536,7 +602,7 @@ export function BibSearch({
         .toLowerCase();
       return words.every((word) => haystack.includes(word));
     });
-  }, [entries, query]);
+  }, [entries, query, kind, topic]);
 
   const byYear = useMemo(() => {
     const map = new Map<number, BibEntry[]>();
@@ -571,15 +637,31 @@ export function BibSearch({
           }}
           aria-label="Search publications"
         />
-        <p
-          style={{
-            marginTop: '0.375rem',
-            fontSize: '0.8125rem',
-            color: 'var(--global-text-color-light)',
-          }}
-        >
-          Showing {filtered.length} of {entries.length} publication{entries.length !== 1 ? 's' : ''}
-        </p>
+        <FilterGroup
+          label={labels.type ?? 'Type'}
+          allLabel={labels.all ?? 'All'}
+          options={kinds}
+          value={kind}
+          onChange={setKind}
+        />
+        <FilterGroup
+          label={labels.topic ?? 'Topic'}
+          allLabel={labels.all ?? 'All'}
+          options={topics}
+          value={topic}
+          onChange={setTopic}
+        />
+        <div className="filter-status">
+          <span role="status">
+            Showing {filtered.length} of {entries.length} publication
+            {entries.length !== 1 ? 's' : ''}
+          </span>
+          {filtered.length > 0 && (
+            <button type="button" className="filter-btn" onClick={() => downloadBibtex(filtered)}>
+              {labels.download ?? 'Download BibTeX'} ({filtered.length})
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Publications grouped by year */}
