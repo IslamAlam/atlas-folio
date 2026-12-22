@@ -59,3 +59,25 @@ export function allTags(posts: Post[]): string[] {
 export function allCategories(posts: Post[]): string[] {
   return [...new Set(posts.flatMap((p) => p.data.categories))].sort();
 }
+
+export interface CategorySummary {
+  name: string;
+  /** Number of posts in the category. */
+  count: number;
+  /** Date of the category's newest post. */
+  latest: Date;
+}
+
+/**
+ * Summarize each category's posts, largest category first, then alphabetically.
+ */
+export function categorySummaries(posts: Post[]): CategorySummary[] {
+  return allCategories(posts)
+    .map((name) => {
+      const dates = posts
+        .filter((p) => p.data.categories.includes(name))
+        .map((p) => p.data.date.getTime());
+      return { name, count: dates.length, latest: new Date(Math.max(...dates)) };
+    })
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}

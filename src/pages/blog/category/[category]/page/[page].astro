@@ -39,13 +39,21 @@ const base = site.base;
   title={`Category: ${category} — Page ${currentPage}`}
   description={`Posts in category "${category}", page ${currentPage}`}
 >
-  <div class="mb-6">
+  <div class="mb-6 flex flex-wrap items-center gap-3">
     <a
       href={`${base}/blog/`}
       class="text-sm"
       style="color: var(--global-theme-color); text-decoration: none;"
     >
       &larr; All posts
+    </a>
+    <span style="color: var(--global-divider-color);">&middot;</span>
+    <a
+      href={`${base}/blog/categories/`}
+      class="text-sm"
+      style="color: var(--global-theme-color); text-decoration: none;"
+    >
+      All categories
     </a>
   </div>
 

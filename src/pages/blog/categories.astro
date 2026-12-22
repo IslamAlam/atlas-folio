@@ -1,0 +1,151 @@
+---
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { categorySummaries } from '@utils/posts';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('posts', (p) => !p.data.hidden && !p.data.draft);
+const categories = categorySummaries(posts);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+---
+
+<Page title="Categories" description={`All post categories on ${site.author.name}'s blog`}>
+  <div class="post">
+    <header class="post-header">
+      <h1 class="post-title">Categories</h1>
+      <p>
+        <a href={`${site.base}/blog/`} style="color: var(--global-theme-color);">
+          ← Back to blog
+        </a>
+      </p>
+    </header>
+    {categories.length === 0 ? (
+      <p style="color: var(--global-text-color-light);">No categories yet.</p>
+    ) : (
+      <>
+        {/* Sorting needs JavaScript, so the script below reveals the controls. */}
+        {categories.length > 1 && (
+          <div class="category-sort" role="group" aria-label="Sort categories" hidden>
+            <span>Sort by</span>
+            <button type="button" data-sort="count" aria-pressed="true">
+              Most posts
+            </button>
+            <button type="button" data-sort="name" aria-pressed="false">
+              Name
+            </button>
+            <button type="button" data-sort="latest" aria-pressed="false">
+              Newest post
+            </button>
+          </div>
+        )}
+        <ul class="category-list">
+          {categories.map(({ name, count, latest }) => (
+            <li data-name={name} data-count={count} data-latest={latest.getTime()}>
+              <a href={`${site.base}/blog/category/${name}/`}>{name}</a>
+              <span class="category-meta">
+                {count} post{count !== 1 ? 's' : ''} &middot; newest{' '}
+                <time datetime={latest.toISOString()}>{formatDate(latest)}</time>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </div>
+</Page>
+
+<script>
+  const controls = document.querySelector<HTMLElement>('.category-sort');
+  const list = document.querySelector<HTMLElement>('.category-list');
+
+  if (controls && list) {
+    const byName = (a: HTMLElement, b: HTMLElement) =>
+      a.dataset.name!.localeCompare(b.dataset.name!);
+    const byNumber = (key: 'count' | 'latest') => (a: HTMLElement, b: HTMLElement) =>
+      Number(b.dataset[key]) - Number(a.dataset[key]) || byName(a, b);
+    const comparators: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+      count: byNumber('count'),
+      name: byName,
+      latest: byNumber('latest'),
+    };
+
+    const buttons = controls.querySelectorAll<HTMLButtonElement>('button');
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const items = [...list.querySelectorAll<HTMLElement>('li')];
+        list.append(...items.sort(comparators[button.dataset.sort!]));
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      });
+    });
+    controls.hidden = false;
+  }
+</script>
+
+<style>
+  .category-sort {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    color: var(--global-text-color-light);
+  }
+
+  .category-sort[hidden] {
+    display: none;
+  }
+
+  .category-sort button {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--global-text-color);
+    cursor: pointer;
+  }
+
+  .category-sort button:hover,
+  .category-sort button[aria-pressed='true'] {
+    border-color: var(--global-theme-color);
+    color: var(--global-theme-color);
+  }
+
+  .category-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .category-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--global-divider-color);
+  }
+
+  .category-list a {
+    font-size: 1.125rem;
+    color: var(--global-theme-color);
+    text-decoration: none;
+  }
+
+  .category-list a:hover {
+    color: var(--global-hover-color);
+  }
+
+  .category-meta {
+    font-size: 0.875rem;
+    color: var(--global-text-color-light);
+  }
+</style>
