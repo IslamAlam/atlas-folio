@@ -105,7 +105,7 @@ async function main(): Promise<void> {
     for (const work of noId) console.log(`  - ${work.title}${work.year && ` (${work.year})`}`);
   }
   if (failed.length > 0) {
-    console.log('\nCould not be added:');
+    console.log('\nCould not be added. Run the command again to retry only these:');
     for (const line of failed) console.log(`  - ${line}`);
     process.exitCode = 1;
   }
