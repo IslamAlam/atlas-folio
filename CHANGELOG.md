@@ -1,5 +1,46 @@
 # Changelog
 
+## [1.8.0](https://github.com/IslamAlam/atlas-folio/compare/v1.7.0...v1.8.0) (2026-12-22)
+
+
+### Features
+
+* add a setup command ([91eb282](https://github.com/IslamAlam/atlas-folio/commit/91eb282b3202ad51c2abe87ae57b09020c1ada40))
+* add yarn setup to turn the template into your own site ([a44b1da](https://github.com/IslamAlam/atlas-folio/commit/a44b1da964cd56ee87b4f4f6a9219b47e9b8a12d))
+* build the CV publication list from papers.bib ([e013cbc](https://github.com/IslamAlam/atlas-folio/commit/e013cbc91a440cf7d64f9951f0f10abba1b02cae))
+* filter publications by type and topic ([8330da7](https://github.com/IslamAlam/atlas-folio/commit/8330da7b3afe7fd8a77c2081ae9a9544bf7fe7d5))
+* filter publications by type and topic, download as BibTeX ([e1b09b4](https://github.com/IslamAlam/atlas-folio/commit/e1b09b4b01fe860c95fb9bcd87f7f713eda07a54))
+* import publications from ORCID ([3eb7e2d](https://github.com/IslamAlam/atlas-folio/commit/3eb7e2d6d046724ce93b6266bba8a537d1b30239))
+* import publications from ORCID ([e7a3bb6](https://github.com/IslamAlam/atlas-folio/commit/e7a3bb6708424551c6dccf9373f7e6c17d23d6bb))
+* take CV publications from papers.bib ([6e48755](https://github.com/IslamAlam/atlas-folio/commit/6e487559fbfd30286f17c699c0d0b72345c28276))
+
+
+### Bug Fixes
+
+* show the ampersand in the CV awards heading ([d7c8abb](https://github.com/IslamAlam/atlas-folio/commit/d7c8abb3c6979f1980b0bca34c0df19b4aad896b))
+
+
+### Miscellaneous
+
+* **deps:** Bump es-toolkit ([6fe092c](https://github.com/IslamAlam/atlas-folio/commit/6fe092c724bac1a4c85af0c95fc1fc8cf78e69c2))
+* **deps:** Bump es-toolkit from 1.47.1 to 1.54.0 in the security-npm group across 1 directory ([1cb5919](https://github.com/IslamAlam/atlas-folio/commit/1cb5919526c6c4a1838419891546821b98fe2624))
+* **deps:** Bump http-cache-semantics from 4.2.0 to 4.3.0 ([cd6d810](https://github.com/IslamAlam/atlas-folio/commit/cd6d810318ea44a3c6ba2f26c959254d72c64a44))
+* **deps:** Bump semver from 6.3.1 to 6.3.2 ([342dbc2](https://github.com/IslamAlam/atlas-folio/commit/342dbc2c624dd20ec24cf5fb16783aef0958e243))
+* **deps:** Bump the all-actions group with 3 updates ([8708462](https://github.com/IslamAlam/atlas-folio/commit/87084629d625d5f3a0dd119b752f44fb8da44c34))
+* **deps:** Bump the all-actions group with 3 updates ([8b04efa](https://github.com/IslamAlam/atlas-folio/commit/8b04efaee4f998277e975de98c3c33af773d4e70))
+* **deps:** combine Dependabot updates and group future ones ([dfff10f](https://github.com/IslamAlam/atlas-folio/commit/dfff10f0f98d4cd7deb0ced9de928aaf14d8cccd))
+* **deps:** merge [#43](https://github.com/IslamAlam/atlas-folio/issues/43) (dependabot/npm_and_yarn/ip-address-10.7.8) ([73b4e92](https://github.com/IslamAlam/atlas-folio/commit/73b4e92c104923d7fb0aa1e83fd4913c5f9f16b6))
+* **deps:** merge [#44](https://github.com/IslamAlam/atlas-folio/issues/44) (dependabot/npm_and_yarn/browserslist-4.30.0) ([5e13c1b](https://github.com/IslamAlam/atlas-folio/commit/5e13c1b220ad60a536bc886451d2ea332b85fd82))
+* **deps:** merge [#45](https://github.com/IslamAlam/atlas-folio/issues/45) (dependabot/npm_and_yarn/js-yaml-5.6.1) ([83a2eda](https://github.com/IslamAlam/atlas-folio/commit/83a2eda66c12b9174acfc55a1b89138b6a7d5ad3))
+* **deps:** merge [#46](https://github.com/IslamAlam/atlas-folio/issues/46) (dependabot/npm_and_yarn/fflate-0.7.5) ([73af708](https://github.com/IslamAlam/atlas-folio/commit/73af70856baa6d8a3ed3481bb088d35efaab03eb))
+* **deps:** merge [#47](https://github.com/IslamAlam/atlas-folio/issues/47) (dependabot/npm_and_yarn/source-map-js-1.3.0) ([8d774a2](https://github.com/IslamAlam/atlas-folio/commit/8d774a2cd595e9074171efd8ff73cc55be2e9ed4))
+* **deps:** merge [#48](https://github.com/IslamAlam/atlas-folio/issues/48) (dependabot/npm_and_yarn/cross-spawn-7.1.2) ([94c4a9d](https://github.com/IslamAlam/atlas-folio/commit/94c4a9d1ac3bc985b9e0ed7efdcf138f80a746d5))
+* **deps:** merge [#49](https://github.com/IslamAlam/atlas-folio/issues/49) (dependabot/npm_and_yarn/fast-uri-3.1.9) ([5a71c26](https://github.com/IslamAlam/atlas-folio/commit/5a71c26c4f52b8ab2be0ec689348a278664c8f33))
+* **deps:** merge [#50](https://github.com/IslamAlam/atlas-folio/issues/50) (dependabot/npm_and_yarn/brace-expansion-1.1.22) ([6cea4ae](https://github.com/IslamAlam/atlas-folio/commit/6cea4aeae408c580797c0d87e2cf5224241e3d21))
+* **deps:** merge [#51](https://github.com/IslamAlam/atlas-folio/issues/51) (dependabot/npm_and_yarn/baseline-browser-mapping-2.11.46) ([67298b4](https://github.com/IslamAlam/atlas-folio/commit/67298b4254acbb55e9768bd2bb9edebe35e3a5c4))
+* **deps:** merge [#52](https://github.com/IslamAlam/atlas-folio/issues/52) (dependabot/npm_and_yarn/http-cache-semantics-4.3.0) ([2ae41ee](https://github.com/IslamAlam/atlas-folio/commit/2ae41ee336866021db306412b54cc735dea97441))
+* **deps:** merge [#53](https://github.com/IslamAlam/atlas-folio/issues/53) (dependabot/npm_and_yarn/semver-6.3.2) ([2aaf500](https://github.com/IslamAlam/atlas-folio/commit/2aaf5002b7a23f3ca7feb62ce777417c122a29a2))
+
 ## [1.7.0](https://github.com/IslamAlam/atlas-folio/compare/v1.6.3...v1.7.0) (2026-12-22)
 
 
