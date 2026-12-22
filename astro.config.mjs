@@ -132,6 +132,7 @@ export default defineConfig({
           'calendar',
           'tag',
           'tags',
+          'folder',
           'newspaper',
           'chalkboard-teacher',
           'flask',

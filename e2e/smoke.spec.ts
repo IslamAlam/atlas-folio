@@ -29,6 +29,19 @@ test('blog listing page loads', async ({ page }) => {
   await expect(page).toHaveTitle(/blog/i);
 });
 
+test('blog categories are linked from the listing and can be sorted by name', async ({ page }) => {
+  await page.goto('/blog/');
+  await page.getByRole('link', { name: 'all categories' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Categories' })).toBeVisible();
+
+  const links = page.locator('.category-list a');
+  const names = await links.allTextContents();
+  // The sort controls are only rendered when there is something to sort.
+  if (names.length < 2) return;
+  await page.getByRole('button', { name: 'Name', exact: true }).click();
+  await expect(links).toHaveText([...names].sort((a, b) => a.localeCompare(b)));
+});
+
 test('publications page loads', async ({ page }) => {
   await page.goto('/publications/');
   await expect(page.locator('main')).toBeVisible();

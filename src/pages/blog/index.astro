@@ -86,7 +86,7 @@ const postYears = [...postsByYear.keys()].sort((a, b) => b - a);
     <p class="header-bar-subtitle">{site.blog.description}</p>
   </div>
 
-  <!-- Tag / category list + all-tags link -->
+  <!-- Tag / category list + all-categories and all-tags links -->
   <div class="tag-category-list">
     <ul class="m-0 p-0">
       {displayTags.map((tag, i) => (
@@ -107,6 +107,10 @@ const postYears = [...postsByYear.keys()].sort((a, b) => b - a);
         </>
       ))}
       {(displayTags.length > 0 || displayCategories.length > 0) && <p>&bull;</p>}
+      <li>
+        <Icon name="fa-solid:folder" /> <a href={`${site.base}/blog/categories/`}>all categories</a>
+      </li>
+      <p>&bull;</p>
       <li>
         <Icon name="fa-solid:tags" /> <a href={`${site.base}/blog/tags/`}>all tags</a>
       </li>

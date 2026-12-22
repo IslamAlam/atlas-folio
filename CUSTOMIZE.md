@@ -232,6 +232,11 @@ blog: {
 
 Posts in the listing are grouped by year automatically.
 
+The top of the listing links to `/blog/categories/` and `/blog/tags/`, which are built from the
+`categories` and `tags` in your posts' frontmatter. Visitors can sort the categories by number of
+posts, name or newest post. To also show specific ones at the top of the listing, add them to
+`blog.displayCategories` and `blog.displayTags`.
+
 ### MDX components available in posts
 
 ```mdx

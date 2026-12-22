@@ -3,7 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 // Mock astro:content so the module resolves in unit tests
 vi.mock('astro:content', () => ({ getCollection: vi.fn() }));
 
-import { allCategories, allTags, relatedPosts, sortPosts, visiblePosts } from './posts';
+import {
+  allCategories,
+  allTags,
+  categorySummaries,
+  relatedPosts,
+  sortPosts,
+  visiblePosts,
+} from './posts';
 
 // Minimal post factory — only the fields used by utils/posts.ts
 function makePost(
@@ -73,6 +80,26 @@ describe('allCategories', () => {
       makePost('b', { categories: ['ai'] }),
     ];
     expect(allCategories(posts)).toEqual(['ai', 'cs']);
+  });
+});
+
+describe('categorySummaries', () => {
+  it('counts posts, keeps the newest date and sorts by count, then name', () => {
+    const posts = [
+      makePost('a', { categories: ['tools', 'news'], date: new Date('2024-01-01') }),
+      makePost('b', { categories: ['tools'], date: new Date('2025-01-01') }),
+      makePost('c', { categories: ['demo'], date: new Date('2023-01-01') }),
+    ];
+    expect(categorySummaries(posts)).toEqual([
+      { name: 'tools', count: 2, latest: new Date('2025-01-01') },
+      { name: 'demo', count: 1, latest: new Date('2023-01-01') },
+      { name: 'news', count: 1, latest: new Date('2024-01-01') },
+    ]);
+  });
+
+  it('counts a post once when it repeats a category', () => {
+    const posts = [makePost('a', { categories: ['tools', 'tools'] })];
+    expect(categorySummaries(posts)[0].count).toBe(1);
   });
 });
 
