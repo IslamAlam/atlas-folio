@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.8.1](https://github.com/IslamAlam/atlas-folio/compare/v1.8.0...v1.8.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* name atlas-folio in shared code and use the footer link color ([f81b2bb](https://github.com/IslamAlam/atlas-folio/commit/f81b2bb7f7b0768c98541588365f6a9f182a473c))
+* name atlas-folio in shared code and use the footer link color ([60c6dd6](https://github.com/IslamAlam/atlas-folio/commit/60c6dd67c964ae6cbf31aa9d05fb457f1584a34d))
+
+
+### Miscellaneous
+
+* **deps:** Bump @iconify-json/tabler from 1.2.52 to 1.2.53 in the all-npm group ([90e0ecf](https://github.com/IslamAlam/atlas-folio/commit/90e0ecf409d8c390115f380ff2b7ddecc3c913bd))
+
 ## [1.8.0](https://github.com/IslamAlam/atlas-folio/compare/v1.7.0...v1.8.0) (2026-12-22)
 
 
