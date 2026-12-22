@@ -215,3 +215,36 @@ describe.skipIf(coauthors.length === 0)('coauthors.yml', () => {
     if (entry.orcid) expect(entry.orcid).toMatch(/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/);
   });
 });
+
+describe('study-areas.yml', () => {
+  const areas = (yaml.load(readFileSync(path.join(ROOT, 'src/data/study-areas.yml'), 'utf8')) ??
+    []) as {
+    id: string;
+    publications?: string[];
+    project?: string;
+    image?: string;
+    image_alt?: string;
+  }[];
+  const keys = new Set(entries.map((e) => e.key));
+
+  it('has unique ids', () => {
+    const ids = areas.map((a) => a.id);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+
+  it.each(areas.map((a) => [a.id, a] as const))('%s links to things that exist', (id, area) => {
+    expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    expect((area.publications ?? []).filter((key) => !keys.has(key))).toEqual([]);
+    if (area.project) {
+      const file = path.join(ROOT, 'src/content/projects', area.project);
+      expect(
+        ['.md', '.mdx'].some((ext) => existsSync(file + ext)),
+        area.project,
+      ).toBe(true);
+    }
+    if (area.image) {
+      expect(existsSync(path.join(ROOT, 'public', area.image)), area.image).toBe(true);
+      expect(area.image_alt, 'image needs image_alt').toBeTruthy();
+    }
+  });
+});

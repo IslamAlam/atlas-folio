@@ -1,0 +1,49 @@
+# Places your research is about, shown on /research-map/. The page lists them
+# by name. Leave the list empty ([]) to start.
+#
+# id:            unique, lowercase with hyphens; also the anchor (/research-map/#principe)
+# name:          short label for the pin
+# region:        optional second line, e.g. the country
+# lat, lon:      where the pin goes (decimal degrees)
+# bounds:        optional outline, [[south, west], [north, east]]
+# summary:       one or two sentences on what you studied there
+# publications:  citation keys from papers.bib
+# project:       file name (without .md) of a project in src/content/projects/
+# image:         optional picture under public/, with image_alt
+
+- id: bern
+  name: Bern
+  region: Switzerland
+  lat: 46.948
+  lon: 7.4474
+  summary: The patent office years. The 1905 papers on light quanta, Brownian motion and special relativity were all written here.
+  publications: [einstein1905photoelectric, einstein1905brownian, einstein1905relativity]
+  project: special-relativity
+
+- id: principe
+  name: Príncipe
+  region: São Tomé and Príncipe
+  lat: 1.6167
+  lon: 7.4
+  bounds: [[1.52, 7.32], [1.71, 7.48]]
+  summary: Where Eddington's expedition photographed the solar eclipse of 29 May 1919 and measured starlight bending around the Sun, as general relativity predicts.
+  publications: [einstein1916gr]
+  project: general-relativity
+
+- id: sobral
+  name: Sobral
+  region: Brazil
+  lat: -3.6861
+  lon: -40.3497
+  summary: The second 1919 eclipse station. Its photographic plates confirmed the deflection measured on Príncipe.
+  publications: [einstein1916gr]
+  project: general-relativity
+
+- id: princeton
+  name: Princeton
+  region: United States
+  lat: 40.3316
+  lon: -74.6672
+  summary: Work on the completeness of quantum mechanics with Boris Podolsky and Nathan Rosen, and on a unified field theory.
+  publications: [einstein1935epr]
+  project: epr-paradox

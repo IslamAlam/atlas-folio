@@ -1,4 +1,4 @@
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { defineCollection, z } from 'astro:content';
 
 // ─── Posts ─────────────────────────────────────────────────────────────────
@@ -237,4 +237,40 @@ const gallery = defineCollection({
   }),
 });
 
-export const collections = { posts, projects, people, teaching, announcements, books, gallery };
+// ─── Study areas (research map) ─────────────────────────────────────────────
+
+const latitude = z.number().min(-90).max(90);
+const longitude = z.number().min(-180).max(180);
+
+const studyAreas = defineCollection({
+  loader: file('src/data/study-areas.yml'),
+  schema: z.object({
+    name: z.string(),
+    /** Second line under the name, e.g. the country. */
+    region: z.string().optional(),
+    lat: latitude,
+    lon: longitude,
+    /** Outline drawn around the area: [[south, west], [north, east]]. */
+    bounds: z.tuple([z.tuple([latitude, longitude]), z.tuple([latitude, longitude])]).optional(),
+    /** One or two sentences on the work done there. */
+    summary: z.string(),
+    /** Citation keys from papers.bib. */
+    publications: z.array(z.string()).optional().default([]),
+    /** ID (file name) of a project in src/content/projects/. */
+    project: z.string().optional(),
+    /** Image path under public/. */
+    image: z.string().optional(),
+    image_alt: z.string().optional(),
+  }),
+});
+
+export const collections = {
+  posts,
+  projects,
+  people,
+  teaching,
+  announcements,
+  books,
+  gallery,
+  studyAreas,
+};

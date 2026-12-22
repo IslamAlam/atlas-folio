@@ -98,6 +98,21 @@ test('publications page loads', async ({ page }) => {
   await expect(page).toHaveTitle(/publications/i);
 });
 
+test('research map lists every area and its pins open a popup', async ({ page }) => {
+  await page.goto('/research-map/');
+  const areas = page.locator('.area');
+  // Without study areas the page only shows a placeholder.
+  if ((await areas.count()) === 0) return;
+  await expect(page.locator('.research-map-pin')).toHaveCount(await areas.count());
+
+  await areas
+    .first()
+    .getByRole('button', { name: /show .* on the map/i })
+    .click();
+  const name = (await areas.first().locator('h2').textContent())?.trim() ?? '';
+  await expect(page.locator('.leaflet-popup-content')).toContainText(name);
+});
+
 test('projects page loads', async ({ page }) => {
   await page.goto('/projects/');
   await expect(page.locator('main')).toBeVisible();
