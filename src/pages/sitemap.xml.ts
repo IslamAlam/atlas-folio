@@ -63,12 +63,13 @@ function urlEntry({ url, lastmod, changefreq, priority }: UrlEntry): string {
 }
 
 export async function GET(_ctx: APIContext): Promise<Response> {
-  const [posts, projects, teaching, people, books] = await Promise.all([
+  const [posts, projects, teaching, people, books, studyAreas] = await Promise.all([
     getCollection('posts', (p) => !p.data.draft && !p.data.hidden),
     getCollection('projects', (p) => !p.data.redirect),
     getCollection('teaching'),
     getCollection('people'),
     getCollection('books'),
+    getCollection('studyAreas'),
   ]);
 
   const today = new Date().toISOString().split('T')[0];
@@ -76,7 +77,7 @@ export async function GET(_ctx: APIContext): Promise<Response> {
   // Static pages: git date of their source file.
   // Homepage falls back to today (it aggregates live content so build-date is legitimate).
   // Other static pages omit <lastmod> when git is unavailable.
-  // Collection-backed pages (teaching, people, books) are listed only once they have
+  // Collection-backed pages (teaching, people, books, research map) are listed only once they have
   // entries — while empty they render a "No … yet" placeholder marked noindex.
   const staticUrls: (UrlEntry | false)[] = [
     {
@@ -126,6 +127,12 @@ export async function GET(_ctx: APIContext): Promise<Response> {
       lastmod: gitLastmod('src/pages/people/index.astro'),
       changefreq: 'monthly',
       priority: 0.6,
+    },
+    studyAreas.length > 0 && {
+      url: loc('/research-map/'),
+      lastmod: gitLastmod('src/data/study-areas.yml'),
+      changefreq: 'monthly',
+      priority: 0.7,
     },
     books.length > 0 && {
       url: loc('/books/'),

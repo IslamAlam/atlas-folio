@@ -9,7 +9,7 @@ github: IslamAlam/atlas-folio
 related_publications:
   - einstein1905
   - einstein1916
-  - einstein1935
+  - einstein1935epr
 ---
 
 This project page demonstrates the `related_publications` field, which links project pages

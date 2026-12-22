@@ -488,6 +488,29 @@ pages: {
 },
 ```
 
+### Research map
+
+`/research-map/` shows the places your research is about on a Leaflet map, with a list below it that
+links each place to its papers and project. List them in `src/data/study-areas.yml`:
+
+```yaml
+- id: gabon # unique, also the anchor: /research-map/#gabon
+  name: Gabon
+  region: Central Africa # optional second line
+  lat: -0.8
+  lon: 11.6
+  bounds: [[-3.9, 8.7], [2.3, 14.5]] # optional outline: [[south, west], [north, east]]
+  summary: What you studied there, in one or two sentences.
+  publications: [key1, key2] # from papers.bib
+  project: my-project # file name in src/content/projects/
+  image: /assets/img/projects/my-figure.jpg # optional, needs image_alt
+  image_alt: What the picture shows
+```
+
+`yarn check:content` fails when a citation key, project or image doesn't exist. With an empty list
+(`[]`) the page is kept out of search engines and the sitemap. The text above the map is
+`pages.researchMap` in `site.ts`, and the menu entry is in `navbar.items`.
+
 ---
 
 ## 8. CV

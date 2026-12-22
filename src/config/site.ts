@@ -157,6 +157,7 @@ export const site = {
         label: 'More',
         children: [
           { label: 'News', href: '/news/' },
+          { label: 'Research map', href: '/research-map/' },
           { label: 'Teaching', href: '/teaching/' },
           { label: 'People', href: '/people/' },
           { label: 'Books', href: '/books/' },
@@ -465,6 +466,13 @@ export const site = {
       /** Paragraph above the map. Leave empty to hide it. */
       intro:
         'The cities where I studied, taught and lectured, and the countries they are in. Zoom and pan to explore.' as string,
+    },
+    researchMap: {
+      /** Description shown below the "Research map" heading. */
+      description: 'The places behind the papers.',
+      /** Paragraph above the map. Leave empty to hide it. */
+      intro:
+        'Pick a pin to see what I worked on there and the papers that came out of it.' as string,
     },
     gallery: {
       /** Description shown below the "gallery" heading on the gallery page. */

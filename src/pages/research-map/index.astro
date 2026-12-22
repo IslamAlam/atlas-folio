@@ -1,0 +1,355 @@
+---
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { withBase } from '@utils/base';
+import { getTitle, getVenue, getYear, parseBibtex } from '@utils/bibtex';
+import { getCollection } from 'astro:content';
+
+import bibRaw from '../../data/papers.bib?raw';
+
+const entries = new Map(parseBibtex(bibRaw).map((e) => [e.key, e]));
+const projects = new Map((await getCollection('projects')).map((p) => [p.id, p]));
+
+const areas = (await getCollection('studyAreas'))
+  .map(({ id, data }) => ({
+    id,
+    ...data,
+    // Unknown keys and projects are caught by `yarn check:content`.
+    papers: data.publications.flatMap((key) => entries.get(key) ?? []),
+    projectEntry: data.project ? projects.get(data.project) : undefined,
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+// Only what the map script needs to draw a pin and its popup.
+const mapAreas = areas.map(({ id, name, region, lat, lon, bounds, papers }) => ({
+  id,
+  name,
+  region,
+  lat,
+  lon,
+  bounds,
+  paperCount: papers.length,
+}));
+
+const { description, intro } = site.pages.researchMap;
+---
+
+<Page
+  title="Research map"
+  description={`Where ${site.author.name}'s research takes place`}
+  noindex={areas.length === 0}
+>
+  <div class="post">
+    <header class="post-header">
+      <h1 class="post-title">Research map</h1>
+      <p class="post-description">{description}</p>
+    </header>
+
+    <article>
+      {areas.length === 0 ? (
+        <p class="intro">No study areas yet.</p>
+      ) : (
+        <>
+          {intro && <p class="intro">{intro}</p>}
+
+          <div
+            id="research-map"
+            class="research-map"
+            role="region"
+            aria-label="Map of study areas"
+            data-areas={JSON.stringify(mapAreas)}
+          />
+
+          <ul class="area-list">
+            {areas.map((area) => (
+              <li class="area" id={area.id}>
+                {area.image && (
+                  <img
+                    class="area-image"
+                    src={withBase(area.image)}
+                    alt={area.image_alt ?? ''}
+                    loading="lazy"
+                  />
+                )}
+                <div class="area-body">
+                  <div class="area-heading">
+                    <h2 class="area-name">{area.name}</h2>
+                    {area.region && <span class="area-region">{area.region}</span>}
+                    <button
+                      type="button"
+                      class="area-locate"
+                      data-area={area.id}
+                      aria-label={`Show ${area.name} on the map`}
+                    >
+                      Show on map
+                    </button>
+                  </div>
+                  <p class="area-summary">{area.summary}</p>
+                  {area.papers.length > 0 && (
+                    <ul class="area-papers">
+                      {area.papers.map((paper) => (
+                        <li>
+                          <a href={`${site.base}/publications/${paper.key}/`}>{getTitle(paper)}</a>{' '}
+                          <span class="area-venue">
+                            {[paper.fields.abbr ?? getVenue(paper), getYear(paper) || '']
+                              .filter(Boolean)
+                              .join(', ')}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {area.projectEntry && (
+                    <p class="area-project">
+                      Project:{' '}
+                      <a href={`${site.base}/projects/${area.projectEntry.id}/`}>
+                        {area.projectEntry.data.title}
+                      </a>
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </article>
+  </div>
+</Page>
+
+<script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+
+  interface MapArea {
+    id: string;
+    name: string;
+    region?: string;
+    lat: number;
+    lon: number;
+    bounds?: [[number, number], [number, number]];
+    paperCount: number;
+  }
+
+  /** Built from DOM nodes, so names from the YAML file are always plain text. */
+  function popupContent(area: MapArea): HTMLElement {
+    const root = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = area.name;
+    root.append(name);
+    if (area.region) root.append(document.createElement('br'), area.region);
+
+    const link = document.createElement('a');
+    link.href = `#${area.id}`;
+    link.textContent =
+      area.paperCount > 0
+        ? `${area.paperCount} ${area.paperCount === 1 ? 'paper' : 'papers'}`
+        : 'Read more';
+    root.append(document.createElement('br'), link);
+    return root;
+  }
+
+  function initResearchMap(): void {
+    const container = document.getElementById('research-map');
+    // Guard against double-init across Astro view transitions
+    if (!container || container.dataset.mapInit) return;
+    container.dataset.mapInit = '1';
+
+    const areas = JSON.parse(container.dataset.areas ?? '[]') as MapArea[];
+    const map = L.map(container, { worldCopyJump: true, minZoom: 1, scrollWheelZoom: false });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19,
+    }).addTo(map);
+
+    const pins = new Map<string, L.Marker>();
+    const extent = L.latLngBounds([]);
+
+    for (const area of areas) {
+      if (area.bounds) {
+        L.rectangle(area.bounds, { className: 'research-map-outline', weight: 2 }).addTo(map);
+        extent.extend(area.bounds);
+      }
+      const pin = L.marker([area.lat, area.lon], {
+        icon: L.divIcon({ className: 'research-map-pin', iconSize: [18, 18] }),
+        title: area.name,
+        alt: area.name,
+      })
+        .bindPopup(popupContent(area))
+        .addTo(map);
+      pins.set(area.id, pin);
+      extent.extend([area.lat, area.lon]);
+    }
+
+    map.fitBounds(extent, { padding: [40, 40], maxZoom: 6 });
+
+    document.querySelectorAll<HTMLButtonElement>('.area-locate').forEach((button) => {
+      button.addEventListener('click', () => {
+        const area = areas.find((a) => a.id === button.dataset.area);
+        if (!area) return;
+        container.scrollIntoView({ block: 'center' });
+        // No animation: the popup opens on a map that has already arrived.
+        if (area.bounds) map.fitBounds(area.bounds, { maxZoom: 8, animate: false });
+        else map.setView([area.lat, area.lon], 5, { animate: false });
+        pins.get(area.id)?.openPopup();
+      });
+    });
+  }
+
+  initResearchMap();
+  document.addEventListener('astro:page-load', initResearchMap);
+</script>
+
+<style>
+  .post {
+    padding-top: 0;
+  }
+
+  .post-description {
+    color: var(--global-text-color-light);
+    font-size: 0.95rem;
+  }
+
+  .intro {
+    margin: 1rem 0 1.5rem;
+    color: var(--global-text-color);
+  }
+
+  .research-map {
+    width: 100%;
+    height: 460px;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 0.5rem;
+    z-index: 0;
+  }
+
+  /* Leaflet creates these elements, so they never get this component's scope attribute. */
+  .research-map :global(.research-map-pin) {
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #f97316;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+  }
+
+  .research-map :global(.research-map-pin:focus-visible) {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+
+  .research-map :global(.research-map-outline) {
+    stroke: #c2410c;
+    fill: #f97316;
+    fill-opacity: 0.2;
+  }
+
+  .area-list {
+    margin: 1.5rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .area {
+    display: flex;
+    gap: 1.25rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--global-divider-color);
+    scroll-margin-top: 5rem;
+  }
+
+  .area-image {
+    flex: 0 0 200px;
+    width: 200px;
+    max-height: 150px;
+    align-self: flex-start;
+    border-radius: 0.375rem;
+    background: #fff;
+    object-fit: contain;
+  }
+
+  .area-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .area-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .area-name {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--global-text-color);
+  }
+
+  .area-region,
+  .area-venue {
+    font-size: 0.85rem;
+    color: var(--global-text-color-light);
+  }
+
+  .area-locate {
+    margin-left: auto;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 999px;
+    background: none;
+    color: var(--global-text-color);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .area-locate:hover {
+    border-color: var(--global-theme-color);
+    color: var(--global-theme-color);
+  }
+
+  .area-summary {
+    margin: 0.4rem 0 0.6rem;
+    color: var(--global-text-color);
+  }
+
+  .area-papers {
+    margin: 0;
+    padding-left: 1.1rem;
+    list-style: disc;
+    font-size: 0.925rem;
+  }
+
+  .area-papers li {
+    margin: 0.2rem 0;
+  }
+
+  .area-venue {
+    white-space: nowrap;
+  }
+
+  .area-project {
+    margin: 0.5rem 0 0;
+    font-size: 0.925rem;
+    color: var(--global-text-color);
+  }
+
+  @media (max-width: 640px) {
+    .research-map {
+      height: 340px;
+    }
+
+    .area {
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .area-image {
+      flex-basis: auto;
+      width: 100%;
+      max-height: 220px;
+    }
+  }
+</style>
