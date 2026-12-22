@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.7.0](https://github.com/IslamAlam/atlas-folio/compare/v1.6.3...v1.7.0) (2026-12-22)
+
+
+### Features
+
+* link preview cards that stand out, with image sizes ([5a5499b](https://github.com/IslamAlam/atlas-folio/commit/5a5499b52e85507a542dd6dc89e216101baf5bf6))
+* link preview cards that stand out, with image sizes ([3c9e434](https://github.com/IslamAlam/atlas-folio/commit/3c9e434e5d9531b708af0768cb6eee4a1c4c273e))
+
+
+### Bug Fixes
+
+* demo link previews for projects and hidden posts ([b81ea29](https://github.com/IslamAlam/atlas-folio/commit/b81ea29a6ac40fa8af6c462b8f682e9cc0513c2a))
+* demo link previews for projects and hidden posts ([400389a](https://github.com/IslamAlam/atlas-folio/commit/400389a80b36d3f06dfd122c40915b2e30144e6f))
+
 ## [1.6.3](https://github.com/IslamAlam/atlas-folio/compare/v1.6.2...v1.6.3) (2026-12-22)
 
 
