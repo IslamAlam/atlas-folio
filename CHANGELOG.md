@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.6.1](https://github.com/IslamAlam/atlas-folio/compare/v1.6.0...v1.6.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **blog:** keep the reading progress bar moving after page transitions ([fa3856d](https://github.com/IslamAlam/atlas-folio/commit/fa3856d33a2875254bca971b17fa87e7a1a23aa4))
+* **blog:** keep the reading progress bar moving after page transitions ([0baaea9](https://github.com/IslamAlam/atlas-folio/commit/0baaea967d1a1542c312d2be249796879db2f3b0))
+* **blog:** update the reading progress bar when the page grows ([9374a69](https://github.com/IslamAlam/atlas-folio/commit/9374a69d2383808ea5f3600e2642bcfb5cf5211d))
+
 ## [1.6.0](https://github.com/IslamAlam/atlas-folio/compare/v1.5.0...v1.6.0) (2026-12-22)
 
 
