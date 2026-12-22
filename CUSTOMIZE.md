@@ -346,6 +346,21 @@ Add `--selected` to show it on the home page, `--abbr TGRS` to set the venue bad
 to print the entry without saving it. The badge is otherwise reused from an earlier paper in the
 same venue or guessed from the venue name, so check it. Papers already in the file are refused.
 
+### Importing from ORCID
+
+`yarn import:orcid` adds every publication on an ORCID record that `papers.bib` doesn't have yet:
+
+```bash
+yarn import:orcid 0000-0002-1825-0097             # an ORCID iD or orcid.org link
+yarn import:orcid                                 # uses socials.orcid_id from site.ts
+yarn import:orcid 0000-0002-1825-0097 --dry-run   # print the entries without saving them
+```
+
+It reads the public part of the record, then gets each paper's details from doi.org the way
+`yarn new:pub` does. A preprint and its published version become one entry. Works without a DOI or
+arXiv ID are listed at the end so you can add them with `yarn new:pub`. Check the `abbr` badges
+afterwards, and mark the papers for your home page with `selected = {true}`.
+
 ### Dead-link check
 
 `.github/workflows/link-check.yml` builds the site every Monday and checks every link on it with
