@@ -162,6 +162,7 @@ export const site = {
           { label: 'Teaching', href: '/teaching/' },
           { label: 'People', href: '/people/' },
           { label: 'Books', href: '/books/' },
+          { label: 'Talks', href: '/talks/' },
           { label: 'Repositories', href: '/repositories/' },
           { label: 'Contact', href: '/contact/' },
         ],
@@ -473,6 +474,10 @@ export const site = {
     teaching: {
       /** Description shown below the "teaching" heading on the teaching page. */
       description: 'Course materials, schedules, and resources for classes taught.',
+    },
+    talks: {
+      /** Description shown below the "Talks" heading. */
+      description: 'Talks, lectures and posters, with slides where I have them.',
     },
     travel: {
       /** Description shown below the "travel" heading on the travel page. */

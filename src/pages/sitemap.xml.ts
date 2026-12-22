@@ -15,8 +15,11 @@
 import { spawnSync } from 'node:child_process';
 
 import { site } from '@config/site';
+import { parseTalks } from '@utils/talks';
 import type { APIContext } from 'astro';
 import { getCollection } from 'astro:content';
+
+import talksRaw from '../data/talks.yml?raw';
 
 const siteUrl = site.url.replace(/\/$/, '');
 const base = (site.base ?? '').replace(/\/$/, '');
@@ -72,6 +75,8 @@ export async function GET(_ctx: APIContext): Promise<Response> {
     getCollection('studyAreas'),
   ]);
 
+  const talks = parseTalks(talksRaw);
+
   const today = new Date().toISOString().split('T')[0];
 
   // Static pages: git date of their source file.
@@ -113,6 +118,12 @@ export async function GET(_ctx: APIContext): Promise<Response> {
     {
       url: loc('/cv/'),
       lastmod: gitLastmod('src/pages/cv.astro'),
+      changefreq: 'monthly',
+      priority: 0.7,
+    },
+    talks.length > 0 && {
+      url: loc('/talks/'),
+      lastmod: gitLastmod('src/data/talks.yml'),
       changefreq: 'monthly',
       priority: 0.7,
     },

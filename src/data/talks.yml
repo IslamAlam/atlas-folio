@@ -1,0 +1,49 @@
+# Talks and posters, shown on /talks/. Leave the list empty ([]) to start.
+#
+# id:           unique, lowercase with hyphens
+# title:        title of the talk
+# type:         talk, invited, keynote, poster or lecture
+# event:        conference, seminar or course
+# date:         "YYYY-MM-DD", "YYYY-MM" or "YYYY", in quotes
+# location:     optional city and country
+# publication:  optional citation key from papers.bib. The page links to the paper and
+#               reuses its slides, poster and video, so don't repeat them here.
+# slides, poster, video: a URL, or for slides and posters a file name in public/assets/pdf/
+# url:          optional event page
+
+- id: nobel-lecture-1923
+  title: Fundamental Ideas and Problems of the Theory of Relativity
+  type: lecture
+  event: Nobel Lecture, Nordic Assembly of Naturalists
+  date: '1923-07-11'
+  location: Gothenburg, Sweden
+  url: https://www.nobelprize.org/prizes/physics/1921/einstein/lecture/
+
+- id: kyoto-1922
+  title: How I Created the Theory of Relativity
+  type: invited
+  event: Kyoto Imperial University
+  date: '1922-12-14'
+  location: Kyoto, Japan
+
+- id: princeton-1921
+  title: The Meaning of Relativity
+  type: lecture
+  event: Stafford Little Lectures, Princeton University
+  date: '1921-05'
+  location: Princeton, NJ, USA
+
+- id: berlin-1921
+  title: Geometry and Experience
+  type: talk
+  event: Prussian Academy of Sciences
+  date: '1921-01-27'
+  location: Berlin, Germany
+  publication: einstein1921
+
+- id: salzburg-1909
+  title: On the Development of Our Views Concerning the Nature and Constitution of Radiation
+  type: invited
+  event: 81st Meeting of German Natural Scientists and Physicians
+  date: '1909-09-21'
+  location: Salzburg, Austria

@@ -13,6 +13,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 
 import { BIBTEX_INTERNAL_FIELDS, getYear, parseBibtex } from '../utils/bibtex';
+import { parseTalks } from '../utils/talks';
 
 const ROOT = process.cwd();
 const BIB_PATH = path.join(ROOT, 'src/data/papers.bib');
@@ -194,6 +195,22 @@ describe.skipIf(previewFiles.length === 0)('publication previews', () => {
 describe.skipIf(pdfFiles.length === 0)('public PDFs', () => {
   it.each(pdfFiles)('%s is lowercase-hyphenated', (file) => {
     expect(file).toMatch(PDF_NAME);
+  });
+});
+
+describe('talks.yml', () => {
+  const talks = parseTalks(readFileSync(path.join(ROOT, 'src/data/talks.yml'), 'utf8'));
+
+  it('has unique ids', () => {
+    const ids = talks.map((t) => t.id);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+
+  it.each(talks.map((t) => [t.id, t] as const))('%s links to things that exist', (_id, talk) => {
+    if (talk.publication) expect(entries.map((e) => e.key)).toContain(talk.publication);
+    for (const file of [talk.slides, talk.poster]) {
+      if (file && !isUrl(file)) expect(existsSync(path.join(PDF_DIR, file)), file).toBe(true);
+    }
   });
 });
 

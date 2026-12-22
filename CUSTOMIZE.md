@@ -654,6 +654,26 @@ pages: {
 },
 ```
 
+### Talks
+
+`/talks/` lists talks and posters by year. Add them to `src/data/talks.yml`:
+
+```yaml
+- id: igarss-2024
+  title: Title of the talk
+  type: talk # talk, invited, keynote, poster or lecture
+  event: IGARSS 2024
+  date: '2024-07-10' # or '2024-07' or '2024', in quotes
+  location: Athens, Greece
+  publication: citationkey2024 # links the paper and reuses its slides, poster and video
+  slides: 2024-igarss-talk.pdf # URL or file in public/assets/pdf/, if there is no paper
+  url: https://example.com/event
+```
+
+Slides, posters and videos already in `papers.bib` don't need to be repeated: set `publication` and
+the page picks them up. With an empty list (`[]`) the page is kept out of search engines and the
+sitemap.
+
 ---
 
 ## 11. People / Lab members

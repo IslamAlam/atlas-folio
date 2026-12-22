@@ -119,6 +119,11 @@ test('projects page loads', async ({ page }) => {
   await expect(page).toHaveTitle(/projects/i);
 });
 
+test('talks page loads', async ({ page }) => {
+  await page.goto('/talks/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Talks' })).toBeVisible();
+});
+
 test('cv page loads', async ({ page }) => {
   await page.goto('/cv/');
   await expect(page.locator('main')).toBeVisible();
