@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.5.0](https://github.com/IslamAlam/atlas-folio/compare/v1.4.1...v1.5.0) (2026-12-22)
+
+
+### Features
+
+* add weekly dead-link check and new:pub helper ([5da878e](https://github.com/IslamAlam/atlas-folio/commit/5da878ebb58a659840b0b814c21bebcb0ec12da8))
+* **nav:** About opens the full /about/ page ([6ee081f](https://github.com/IslamAlam/atlas-folio/commit/6ee081fa9f8f0901b26d554ff58e6a220699f285))
+* **nav:** About opens the full /about/ page ([2917564](https://github.com/IslamAlam/atlas-folio/commit/29175647001d0194d63a31cdd7925dfd3f6e28a4))
+* weekly dead-link check and new:pub helper ([2863dd2](https://github.com/IslamAlam/atlas-folio/commit/2863dd2683a7e60baa08962dbca98893917fdfd7))
+
+
+### Bug Fixes
+
+* drop missing favicon.ico link, fix demo photos and escaped characters ([f9f6068](https://github.com/IslamAlam/atlas-folio/commit/f9f6068fff236f6fb74d19cd06fedc10c6ca9310))
+* handle prefixed arXiv DOIs and special characters in new:pub links ([affad93](https://github.com/IslamAlam/atlas-folio/commit/affad933d647bcf8201a17c802dca8baab3b8f1f))
+* remove dead links from the demo content ([03db4a3](https://github.com/IslamAlam/atlas-folio/commit/03db4a3775080b5edcdaccaa115bd030d031632d))
+* remove dead links from the demo content ([f8742c3](https://github.com/IslamAlam/atlas-folio/commit/f8742c36e8d1f20e0d4941423bbbaca91e3e467a))
+* show school or institution as venue and decode DOI links in new:pub ([c784ded](https://github.com/IslamAlam/atlas-folio/commit/c784ded2b876c5e3f5169973ab8070ef244e79ba))
+
 ## [1.4.1](https://github.com/IslamAlam/atlas-folio/compare/v1.4.0...v1.4.1) (2026-12-21)
 
 
