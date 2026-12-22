@@ -104,6 +104,13 @@ describe('publicationFromCsl', () => {
     });
   });
 
+  it('drops Markdown badges from the abstract', () => {
+    const abstract = '[![DOI](https://a.org/b.svg)](https://a.org) See [the site](https://b.org).';
+    expect(publicationFromCsl({ title: 'T', abstract }, { doi: '10.1000/x' }).abstract).toBe(
+      'See the site.',
+    );
+  });
+
   it("links to the publisher's page when Crossref names it", () => {
     const work = { resource: { primary: { URL: 'https://ieeexplore.ieee.org/document/1/' } } };
     expect(publicationFromCsl(work, { doi: '10.1109/x' }).html).toBe(

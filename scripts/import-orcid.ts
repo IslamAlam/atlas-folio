@@ -19,7 +19,13 @@ import { parseArgs } from 'node:util';
 
 import { parseBibtex } from '../src/utils/bibtex.ts';
 import { formatEntry, insertEntry, publicationFromCsl } from '../src/utils/new-publication.ts';
-import { type OrcidWorks, parseOrcid, planImport, readWorks } from '../src/utils/orcid.ts';
+import {
+  type OrcidWorks,
+  parseOrcid,
+  pickTitle,
+  planImport,
+  readWorks,
+} from '../src/utils/orcid.ts';
 import { fetchWork } from './fetch-work.ts';
 
 const BIB_PATH = join(process.cwd(), 'src/data/papers.bib');
@@ -56,7 +62,12 @@ async function main(): Promise<void> {
 
   let bib = readFileSync(BIB_PATH, 'utf8');
   const entries = parseBibtex(bib);
-  const { known, toAdd, noId } = planImport(readWorks(await fetchRecord(orcid)), entries);
+  const works = readWorks(await fetchRecord(orcid));
+  if (works.length === 0) {
+    console.log(`The ORCID record ${orcid} has no public works.`);
+    return;
+  }
+  const { known, toAdd, noId } = planImport(works, entries);
   console.log(`${known.length} already in papers.bib, ${toAdd.length} to add.\n`);
 
   let added = 0;
@@ -70,7 +81,10 @@ async function main(): Promise<void> {
       );
       const missing = (['title', 'author', 'year'] as const).filter((field) => !pub[field]);
       if (missing.length > 0) throw new Error(`doi.org has no ${missing.join(', ')} for it.`);
-      const { key, text } = formatEntry({ ...pub, arxiv: id.arxiv }, entries);
+      const { key, text } = formatEntry(
+        { ...pub, title: pickTitle(title, pub.title), arxiv: id.arxiv },
+        entries,
+      );
       entries.push(...parseBibtex(text));
       bib = insertEntry(bib, text);
       added++;
@@ -91,14 +105,14 @@ async function main(): Promise<void> {
     for (const work of noId) console.log(`  - ${work.title}${work.year && ` (${work.year})`}`);
   }
   if (failed.length > 0) {
-    console.log('\nCould not be added:');
+    console.log('\nCould not be added. Run the command again to retry only these:');
     for (const line of failed) console.log(`  - ${line}`);
     process.exitCode = 1;
   }
   if (added > 0 && !values['dry-run']) {
     console.log(`
 Next:
-  1. Check the new entries, above all the "abbr" badges.
+  1. Check the new entries, above all the "abbr" badges and the abstracts.
   2. Mark the papers for your home page with selected = {true}.
   3. Run yarn check:content.`);
   }

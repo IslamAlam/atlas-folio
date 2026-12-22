@@ -19,6 +19,26 @@ export interface Answers {
   linkedin: string;
 }
 
+/** A site address as an origin without a slash at the end; null when it isn't one. */
+export function cleanUrl(input: string): string | null {
+  const match = /^(https?:\/\/)?([^\s/:?#@]+\.[^\s/:?#@.]+|localhost)(:\d+)?\/?$/i.exec(
+    input.trim(),
+  );
+  return match && `${match[1] ?? 'https://'}${match[2]}${match[3] ?? ''}`;
+}
+
+/**
+ * A username typed as `jane`, `@jane` or a profile link. `before` is what precedes it in the link,
+ * e.g. `github.com/`. Null when it can't be one.
+ */
+export function usernameFrom(input: string, before: string): string | null {
+  const text = input.trim();
+  const at = text.toLowerCase().indexOf(before);
+  const name = at === -1 ? text.replace(/^@/, '') : text.slice(at + before.length);
+  const username = at === -1 ? name : name.replace(/[/?&#].*$/, '');
+  return /^[^\s/@:?&#=]+$/.test(username) ? username : null;
+}
+
 type Literal = string | undefined;
 
 /** A TypeScript string literal, or `undefined` for an empty value. */

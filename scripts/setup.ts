@@ -15,7 +15,8 @@
  *   --github, --scholar, --orcid, --linkedin
  *   --hide "Books,Teaching"    pages to leave out of the menu
  *
- * It only runs with no uncommitted changes, so `git checkout .` undoes it.
+ * It only runs with no uncommitted changes, so `git checkout .` undoes it. Once the demo is gone it
+ * refuses to clear content again, because that content is now yours.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -26,8 +27,10 @@ import { parseArgs } from 'node:util';
 
 import prettier from 'prettier';
 
+import { parseOrcid } from '../src/utils/orcid.ts';
 import {
   type Answers,
+  cleanUrl,
   hideFromMenu,
   leadingComment,
   menuLabels,
@@ -35,6 +38,7 @@ import {
   siteValues,
   starterCv,
   starterResume,
+  usernameFrom,
 } from '../src/utils/setup.ts';
 
 const SITE = 'src/config/site.ts';
@@ -69,43 +73,66 @@ interface Question {
   key: keyof Answers;
   option: string;
   label: string;
-  valid?: RegExp;
+  required?: boolean;
+  /** Tidies an answer that isn't empty; null when it can't be right. */
+  clean?: (answer: string) => string | null;
 }
 
-const OPTIONAL = /^/;
 const QUESTIONS: Question[] = [
-  { key: 'name', option: 'name', label: 'Your name' },
-  { key: 'email', option: 'email', label: 'Email shown on the site', valid: /^\S+@\S+\.\S+$|^$/ },
+  { key: 'name', option: 'name', label: 'Your name', required: true },
+  {
+    key: 'email',
+    option: 'email',
+    label: 'Email shown on the site',
+    clean: (answer) => (/^\S+@\S+\.\S+$/.test(answer) ? answer : null),
+  },
   {
     key: 'url',
     option: 'url',
     label: 'Address of the site, e.g. https://jane-doe.org',
-    valid: /^https?:\/\/[^\s/]+\/?$|^$/,
+    clean: cleanUrl,
   },
-  { key: 'jobTitle', option: 'job-title', label: 'Job title', valid: OPTIONAL },
-  { key: 'affiliation', option: 'affiliation', label: 'University or company', valid: OPTIONAL },
-  { key: 'location', option: 'location', label: 'City and country', valid: OPTIONAL },
+  { key: 'jobTitle', option: 'job-title', label: 'Job title' },
+  { key: 'affiliation', option: 'affiliation', label: 'University or company' },
+  { key: 'location', option: 'location', label: 'City and country' },
+  { key: 'researchSummary', option: 'summary', label: 'What you work on, in one sentence' },
   {
-    key: 'researchSummary',
-    option: 'summary',
-    label: 'What you work on, in one sentence',
-    valid: OPTIONAL,
+    key: 'github',
+    option: 'github',
+    label: 'GitHub username',
+    clean: (answer) => usernameFrom(answer, 'github.com/'),
   },
-  { key: 'github', option: 'github', label: 'GitHub username', valid: /^[\w-]*$/ },
   {
     key: 'scholar',
     option: 'scholar',
     label: 'Google Scholar ID (after user= in your profile link)',
-    valid: /^[\w-]*$/,
+    clean: (answer) => usernameFrom(answer, 'user='),
   },
-  { key: 'orcid', option: 'orcid', label: 'ORCID iD', valid: /^(\d{4}-){3}\d{3}[\dX]$|^$/ },
+  { key: 'orcid', option: 'orcid', label: 'ORCID iD', clean: parseOrcid },
   {
     key: 'linkedin',
     option: 'linkedin',
     label: 'LinkedIn username (after linkedin.com/in/)',
-    valid: /^[^\s/]*$/,
+    clean: (answer) => usernameFrom(answer, 'linkedin.com/in/'),
   },
 ];
+
+const USAGE = `Usage: yarn setup [options]
+
+Asks for your details, writes them to the config and removes the demo content.
+
+  --dry-run        show what would change without changing anything
+  --keep-demo      only fill in your details
+  --yes            don't ask; take the answers from the options below
+  --hide "Books,Teaching"    pages to leave out of the menu
+  ${QUESTIONS.map((q) => `--${q.option}`).join(', ')}`;
+
+/** The cleaned answer, or null when it can't be used. */
+function check({ required, clean }: Question, input: string): string | null {
+  const answer = input.trim();
+  if (!answer) return required ? null : '';
+  return clean ? clean(answer) : answer;
+}
 
 const read = (path: string): string => readFileSync(path, 'utf8');
 
@@ -163,16 +190,35 @@ async function main(): Promise<void> {
       'dry-run': { type: 'boolean' },
       'keep-demo': { type: 'boolean' },
       yes: { type: 'boolean', short: 'y' },
+      help: { type: 'boolean', short: 'h' },
       hide: { type: 'string' },
       ...Object.fromEntries(QUESTIONS.map((q) => [q.option, { type: 'string' as const }])),
     },
   });
   const given = values as Record<string, string | boolean | undefined>;
 
+  if (given.help) {
+    console.log(USAGE);
+    return;
+  }
+
   const status = spawnSync('git', ['status', '--porcelain'], { encoding: 'utf8' });
-  if (!given['dry-run'] && (status.status !== 0 || status.stdout.trim())) {
+  if (!given['dry-run'] && status.status !== 0) {
+    throw new Error(
+      'This folder is not a git repository, so the setup could not be undone. First run:\n' +
+        '  git init && git add -A && git commit -m "Start from atlas-folio"',
+    );
+  }
+  if (!given['dry-run'] && status.stdout.trim()) {
     throw new Error(
       'Commit or stash your changes first (git status must be clean), so you can undo the setup.',
+    );
+  }
+
+  if (!given['keep-demo'] && !DEMO_FILES.some((file) => existsSync(file))) {
+    throw new Error(
+      `The demo content is already gone, so this would clear your own content. Edit ${SITE},\n` +
+        'or run yarn setup --keep-demo to fill in your details again.',
     );
   }
 
@@ -181,20 +227,24 @@ async function main(): Promise<void> {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   rl.on('SIGINT', () => process.exit(130));
 
-  const ask = async ({ option, label, valid = /\S/ }: Question): Promise<string> => {
+  const ask = async (question: Question): Promise<string> => {
+    const { option, label, required } = question;
     const preset = given[option];
     if (typeof preset === 'string') {
-      if (!valid.test(preset.trim()))
-        throw new Error(`--${option} "${preset}" doesn't look right.`);
-      return preset.trim();
+      const answer = check(question, preset);
+      if (answer === null) throw new Error(`--${option} "${preset}" doesn't look right.`);
+      return answer;
     }
     if (given.yes) {
-      if (!valid.test('')) throw new Error(`--${option} is needed with --yes.`);
+      if (required) throw new Error(`--${option} is needed with --yes.`);
       return '';
     }
     for (;;) {
-      const answer = (await rl.question(`${label}${valid.test('') ? ' (optional)' : ''}: `)).trim();
-      if (valid.test(answer)) return answer;
+      const answer = check(
+        question,
+        await rl.question(`${label}${required ? '' : ' (optional)'}: `),
+      );
+      if (answer !== null) return answer;
       console.log("  That doesn't look right. Please try again.");
     }
   };
@@ -203,7 +253,6 @@ async function main(): Promise<void> {
   const answers = {} as Answers;
   try {
     for (const question of QUESTIONS) answers[question.key] = await ask(question);
-    answers.url = answers.url.replace(/\/$/, '');
 
     const known = new Map(pages.map((page) => [page.toLowerCase(), page]));
     if (!given.yes && given.hide === undefined)
@@ -273,7 +322,8 @@ async function main(): Promise<void> {
 Done. Next:
   1. Replace public/assets/img/prof_pic.webp with your photo (it still shows Einstein).
   2. Write src/data/about-short.mdx and src/data/about.mdx, and fill in src/data/cv.yml.
-  3. Add papers with yarn new:pub <DOI>.
+  3. Add your papers: ${answers.orcid ? 'yarn import:orcid' : 'yarn import:orcid <your ORCID iD>'} adds all on your ORCID record,
+     yarn new:pub <DOI> adds one.
   4. Run yarn dev, look around, then commit. To undo everything: git checkout . && git clean -fd src public`);
 }
 

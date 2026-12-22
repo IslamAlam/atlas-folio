@@ -6,12 +6,14 @@ import { describe, expect, it } from 'vitest';
 
 import {
   type Answers,
+  cleanUrl,
   hideFromMenu,
   leadingComment,
   menuLabels,
   setSiteValues,
   siteValues,
   starterCv,
+  usernameFrom,
 } from './setup';
 
 const answers: Answers = {
@@ -42,6 +44,40 @@ export const site = {
   },
 } as const;
 `;
+
+describe('answers', () => {
+  it('reads a site address, with or without https://', () => {
+    expect(cleanUrl('https://jane-doe.org/')).toBe('https://jane-doe.org');
+    expect(cleanUrl('jane-doe.org')).toBe('https://jane-doe.org');
+    expect(cleanUrl('http://localhost:4321')).toBe('http://localhost:4321');
+    for (const bad of [
+      'jane',
+      'https://jane.org/site',
+      'ftp://jane.org',
+      'jane@doe.org',
+      'a b.org',
+    ])
+      expect(cleanUrl(bad)).toBeNull();
+  });
+
+  it('reads a username from a name, an @name or a profile link', () => {
+    for (const input of [
+      'jane-d',
+      '@jane-d',
+      'https://github.com/jane-d/',
+      'github.com/jane-d?tab=x',
+    ])
+      expect(usernameFrom(input, 'github.com/')).toBe('jane-d');
+    expect(
+      usernameFrom(
+        'https://scholar.google.com/citations?hl=en&user=qc6CJjYAAAAJ&sortby=x',
+        'user=',
+      ),
+    ).toBe('qc6CJjYAAAAJ');
+    for (const bad of ['jane d', 'https://example.org/jane', 'github.com/'])
+      expect(usernameFrom(bad, 'github.com/')).toBeNull();
+  });
+});
 
 describe('setSiteValues', () => {
   it('replaces values and keeps comments and types', () => {

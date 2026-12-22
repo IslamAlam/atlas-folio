@@ -51,6 +51,16 @@ const titleKey = (title: string): string =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, '');
 
+/**
+ * The title to save. DOI records sometimes have odd capitals or no subtitle, so the ORCID title wins
+ * when it is the same title or a longer one, unless it is all in capitals.
+ */
+export function pickTitle(orcidTitle: string, doiTitle: string): string {
+  const key = titleKey(doiTitle);
+  const shouting = orcidTitle === orcidTitle.toUpperCase();
+  return key && !shouting && titleKey(orcidTitle).startsWith(key) ? orcidTitle : doiTitle;
+}
+
 const isPreprint = (id: PublicationId | undefined): boolean => id?.arxiv !== undefined;
 
 /** One work per title. A preprint and its published version become the published one, with both IDs. */
