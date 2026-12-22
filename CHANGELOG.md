@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.0](https://github.com/IslamAlam/atlas-folio/compare/v1.5.0...v1.6.0) (2026-12-22)
+
+
+### Features
+
+* **blog:** add a sortable categories page ([1a2159c](https://github.com/IslamAlam/atlas-folio/commit/1a2159ca90efb0f14eaacd824ef783f4d7a81f13))
+* **blog:** add a sortable categories page ([bf1aa0a](https://github.com/IslamAlam/atlas-folio/commit/bf1aa0aaf912d9862dfe67fffc2e2871ec0fa68a))
+
 ## [1.5.0](https://github.com/IslamAlam/atlas-folio/compare/v1.4.1...v1.5.0) (2026-12-22)
 
 
