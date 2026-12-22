@@ -176,6 +176,7 @@ The home page and the About page share their text with two content files:
   at the top of the home page.
 - **`src/data/about-short.mdx`**: the short bio on the home page (two paragraphs or so), followed by
   a link to the full story.
+- **`site.author.fullStoryText`** (in `site.ts`): the text of that link.
 - **`src/data/about.mdx`**: the full story, rendered on its own page at `/about/`. The navbar's
   About link opens this page; the site name in the navbar opens the home page.
 

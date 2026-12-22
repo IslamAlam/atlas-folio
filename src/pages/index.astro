@@ -73,9 +73,7 @@ const renderedAnnouncements = await Promise.all(
         <AboutShort />
       </div>
       <p class="full-story-link">
-        <a href={`${site.base}/about/`}>
-          How a childhood love of the sky led here: read the full story &rarr;
-        </a>
+        <a href={`${site.base}/about/`}>{site.author.fullStoryText} &rarr;</a>
       </p>
 
       <!-- Social icons -->

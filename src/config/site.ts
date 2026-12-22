@@ -71,6 +71,9 @@ export const site = {
     researchSummary:
       'I work on the structure of space, time and light, from special relativity to the quantum theory of radiation.',
 
+    /** Text of the link to the About page below the short bio on the home page. */
+    fullStoryText: 'Read the full story',
+
     /**
      * Subtitle below your name on the about page.
      * HTML is supported.
