@@ -4,7 +4,10 @@ import {
   getAbstract,
   getAuthors,
   getBoolField,
+  getCleanBibtex,
+  getKind,
   getTitle,
+  getTopics,
   getVenue,
   getYear,
   parseBibtex,
@@ -274,5 +277,30 @@ describe('getVenue', () => {
   it('returns empty string when no venue fields are present', () => {
     const entry = { type: 'misc', key: 'k', fields: {} };
     expect(getVenue(entry)).toBe('');
+  });
+});
+
+describe('getTopics', () => {
+  const [entry] = parseBibtex('@article{a2024, title = {T}, topics = {Forest,  Sea ice, }}');
+
+  it('splits the list and drops empty parts', () => {
+    expect(getTopics(entry)).toEqual(['Forest', 'Sea ice']);
+    expect(getTopics({ ...entry, fields: {} })).toEqual([]);
+  });
+
+  it('stays out of the copyable citation', () => {
+    expect(getCleanBibtex(entry)).not.toContain('topics');
+  });
+});
+
+describe('getKind', () => {
+  it.each([
+    ['article', {}, 'Journal'],
+    ['inproceedings', {}, 'Conference'],
+    ['mastersthesis', {}, 'Thesis'],
+    ['misc', { arxiv: '2504.08909' }, 'Preprint'],
+    ['misc', {}, 'Other'],
+  ])('%s %o → %s', (type, fields, kind) => {
+    expect(getKind({ type, key: 'k', fields: fields as Record<string, string> })).toBe(kind);
   });
 });

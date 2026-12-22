@@ -297,6 +297,7 @@ Edit `src/data/papers.bib`. Standard BibTeX format with extra atlas-folio fields
   selected    = {true},               % show on the home page under Selected Publications
   abbr        = {J. Ex.},             % short venue badge (e.g. NeurIPS, Nature)
   abstract    = {Your abstract.},
+  topics      = {Relativity, Optics}, % filter buttons on /publications/
   annotation  = {Short note shown below authors as italic tooltip.},
   additional_info = {Workshop version also presented at ICML.},
   preview     = {paper-thumb.jpg},    % relative to publications.previewDir
@@ -326,6 +327,10 @@ Edit `src/data/papers.bib`. Standard BibTeX format with extra atlas-folio fields
 ```
 
 The publication page groups entries by year, newest first. BibTeX is parsed at build time — no runtime dependency.
+
+Above the list, visitors can filter by type (from the entry type: journal, conference, thesis and so
+on) and by topic (from `topics`). A row only appears when there are at least two options. "Download
+BibTeX" saves whatever is listed at that moment as one `.bib` file.
 
 ### Adding a publication
 
@@ -386,6 +391,10 @@ publications: {
     supp: 'Supp',
     searchPlaceholder: 'Search publications…',
     noResults: 'No publications match your search.',
+    type: 'Type',
+    topic: 'Topic',
+    all: 'All',
+    download: 'Download BibTeX',
   },
 },
 ```

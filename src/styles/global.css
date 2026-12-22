@@ -855,6 +855,43 @@
   .publications {
     margin-top: 2rem;
   }
+  .publications .filter-group,
+  .publications .filter-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--global-text-color-light);
+  }
+  .publications .filter-label {
+    min-width: 3rem;
+  }
+  .publications .filter-status {
+    justify-content: space-between;
+  }
+  .publications .filter-btn {
+    padding: 0.2rem 0.7rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 999px;
+    background: none;
+    color: var(--global-text-color);
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+  .publications .filter-btn:hover {
+    border-color: var(--global-theme-color);
+  }
+  .publications .filter-btn:focus-visible {
+    outline: 2px solid var(--global-theme-color);
+    outline-offset: 2px;
+  }
+  .publications .filter-btn[aria-pressed='true'] {
+    border-color: var(--global-theme-color);
+    background-color: var(--global-theme-color);
+    color: var(--global-hover-text-color);
+  }
   .publications h2.year {
     color: var(--global-divider-color);
     border-top: 1px solid var(--global-divider-color);
