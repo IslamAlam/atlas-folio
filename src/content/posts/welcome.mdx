@@ -1,27 +1,27 @@
 ---
-title: Welcome to as-folio
+title: Welcome to atlas-folio
 date: 2025-01-10
-description: A quick introduction to the as-folio Astro template — a modern, feature-complete academic portfolio.
+description: A quick introduction to atlas-folio, an Astro theme for academic websites.
 tags: [announcement]
 categories: [meta]
 math: false
 toc: false
 ---
 
-Welcome to **as-folio** — a modern academic portfolio template built with [Astro 6](https://astro.build) that mirrors the popular [al-folio](https://github.com/alshedivat/al-folio) Jekyll theme.
+Welcome to **atlas-folio**, an academic website theme built with [Astro 7](https://astro.build). It is a fork of [as-folio](https://github.com/dadangnh/as-folio), which brought the popular [al-folio](https://github.com/alshedivat/al-folio) Jekyll theme to Astro.
 
-## What is as-folio?
+## What is atlas-folio?
 
-as-folio gives you everything al-folio offers — publications, CV, blog, projects, people pages, dark mode, KaTeX math, and more — while running on the [Astro](https://astro.build) framework with:
+atlas-folio has publications, a CV, a blog, projects, people pages, dark mode and KaTeX math. It adds a travel map, a photo gallery, six color themes and a CV PDF built in the browser. It runs on:
 
-- **Astro 6** — ultra-fast static site generation
+- **Astro 7** — ultra-fast static site generation
 - **Tailwind CSS v4** — modern utility-first styling
 - **TypeScript** — fully typed configuration
 - **Pagefind** — instant static search (⌘K)
 
 ## Getting Started
 
-Fork this repository and update `src/config/site.ts` with your details:
+Click **Use this template** on [GitHub](https://github.com/IslamAlam/atlas-folio) and update `src/config/site.ts` with your details:
 
 ```ts
 export const site = {
@@ -47,6 +47,6 @@ Then add your content:
 
 ## Deploy
 
-Push to GitHub and enable GitHub Pages — the included `deploy.yml` workflow handles the rest.
+Push to GitHub and set the Pages source to "GitHub Actions". The included `pages.yml` workflow handles the rest. Cloudflare Workers is supported too; see the README.
 
 Happy publishing!
