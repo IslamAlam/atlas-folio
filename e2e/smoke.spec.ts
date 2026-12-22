@@ -42,6 +42,25 @@ test('blog categories are linked from the listing and can be sorted by name', as
   await expect(links).toHaveText([...names].sort((a, b) => a.localeCompare(b)));
 });
 
+test('reading progress bar follows the scroll in every post opened from the blog list', async ({
+  page,
+}) => {
+  const bar = page.locator('#reading-progress');
+  const post = page.locator('main a.post-title').first();
+
+  await page.goto('/blog/');
+  // The second visit is the one that matters: the bar's script has already run by then, and
+  // the View Transition has replaced the element it first found.
+  for (let visit = 0; visit < 2; visit++) {
+    await post.click();
+    await expect(bar).toHaveAttribute('aria-valuenow', '0');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(bar).toHaveAttribute('aria-valuenow', '100');
+    await page.goBack();
+    await expect(bar).toHaveCount(0);
+  }
+});
+
 test('publications page loads', async ({ page }) => {
   await page.goto('/publications/');
   await expect(page.locator('main')).toBeVisible();
