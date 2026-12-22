@@ -42,6 +42,54 @@ test('blog categories are linked from the listing and can be sorted by name', as
   await expect(links).toHaveText([...names].sort((a, b) => a.localeCompare(b)));
 });
 
+test('reading progress bar follows the scroll in every post opened from the blog list', async ({
+  page,
+}) => {
+  const bar = page.locator('#reading-progress');
+  const post = page.locator('main a.post-title').first();
+
+  await page.goto('/blog/');
+  // The second visit is the one that matters: the bar's script has already run by then, and
+  // the View Transition has replaced the element it first found.
+  for (let visit = 0; visit < 2; visit++) {
+    await post.click();
+    await expect(bar).toHaveAttribute('aria-valuenow', '0');
+    // Lazy images can make the page taller after a scroll, so scroll until the end is reached.
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect(bar).toHaveAttribute('aria-valuenow', '100', { timeout: 500 });
+    }).toPass({ timeout: 10_000 });
+    await page.goBack();
+    await expect(bar).toHaveCount(0);
+  }
+});
+
+test('reading progress bar updates when the page grows without a scroll', async ({ page }) => {
+  const bar = page.locator('#reading-progress');
+  // The bar's own value is compared with the real position, whatever images are still loading.
+  const position = () =>
+    page.evaluate(() => {
+      const { scrollHeight } = document.documentElement;
+      return String(Math.round((window.scrollY / (scrollHeight - window.innerHeight)) * 100));
+    });
+
+  await page.goto('/blog/');
+  await page.locator('main a.post-title').first().click();
+  await expect(bar).toHaveAttribute('aria-valuenow', '0');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(bar).not.toHaveAttribute('aria-valuenow', '0');
+
+  await page.evaluate(() => {
+    const block = document.createElement('div');
+    block.style.height = '5000px';
+    document.querySelector('main')?.append(block);
+  });
+  await expect(async () => {
+    expect(Number(await position())).toBeLessThan(100);
+    expect(await bar.getAttribute('aria-valuenow')).toBe(await position());
+  }).toPass({ timeout: 5000 });
+});
+
 test('publications page loads', async ({ page }) => {
   await page.goto('/publications/');
   await expect(page.locator('main')).toBeVisible();
