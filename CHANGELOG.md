@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.2](https://github.com/IslamAlam/atlas-folio/compare/v1.9.1...v1.9.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** clear most security alerts in build packages ([03d3228](https://github.com/IslamAlam/atlas-folio/commit/03d32280b21e6c3c7e459e36223a98d6cbf74799))
+
 ## [1.9.1](https://github.com/IslamAlam/atlas-folio/compare/v1.9.0...v1.9.1) (2026-12-22)
 
 
