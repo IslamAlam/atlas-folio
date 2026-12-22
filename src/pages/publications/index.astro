@@ -4,31 +4,14 @@ import { site } from '@config/site';
 import Page from '@layouts/Page.astro';
 import type { CoauthorMap } from '@utils/authors';
 import { withBase } from '@utils/base';
-import { getDateSortKey, getYear, parseBibtex } from '@utils/bibtex';
+import { parseBibtex, sortByDate } from '@utils/bibtex';
 import * as yaml from 'js-yaml';
 
 import citationsRaw from '../../data/citations.yml?raw';
 import coauthorsRaw from '../../data/coauthors.yml?raw';
 import bibRaw from '../../data/papers.bib?raw';
 
-const entries = parseBibtex(bibRaw)
-  .map((entry, i) => ({ entry, index: i }))
-  .sort((a, b) => {
-    // Newest year first
-    const yearCmp = getYear(b.entry) - getYear(a.entry);
-    if (yearCmp !== 0) return yearCmp;
-
-    // Within a year, newest exact date/month first
-    const dateA = getDateSortKey(a.entry);
-    const dateB = getDateSortKey(b.entry);
-    if (dateA && dateB && dateA !== dateB) return dateB.localeCompare(dateA);
-    if (dateA && !dateB) return -1;
-    if (!dateA && dateB) return 1;
-
-    // No date info — keep the original order from the bib file (stable sort)
-    return a.index - b.index;
-  })
-  .map(({ entry }) => entry);
+const entries = sortByDate(parseBibtex(bibRaw));
 
 const coauthors = (yaml.load(coauthorsRaw) ?? {}) as CoauthorMap;
 const citations = (yaml.load(citationsRaw) ?? {}) as Record<string, number>;

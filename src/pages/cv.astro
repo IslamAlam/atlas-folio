@@ -193,7 +193,7 @@ if (format === 'rendercv' && rc) {
               )}
 
               {rcPublications.length > 0 && (
-                <CVSection title="Selected Publications" id="publications">
+                <CVSection title={rc.publications_title ?? 'Selected Publications'} id="publications">
                   <ul class="card-text font-weight-light list-group list-group-flush">
                     {rcPublications.map((e) => (
                       <CVEntry

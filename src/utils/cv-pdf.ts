@@ -321,6 +321,30 @@ class CVDocument {
     });
   }
 
+  /**
+   * Replace characters the PDF's built-in fonts can't draw (pdf-lib throws on them) in every
+   * string of `value`: accents are dropped ("Š" stays, "ş" → "s"), anything else becomes "?".
+   */
+  drawable<T>(value: T): T {
+    const supported = new Set(this.fontRegular.getCharacterSet());
+    const inFont = (char: string) => supported.has(char.codePointAt(0) ?? 0) || /\s/.test(char);
+    const convert = (item: unknown): unknown => {
+      if (typeof item === 'string') {
+        return Array.from(item.normalize('NFC'), (char) => {
+          if (inFont(char)) return char;
+          const base = char.normalize('NFKD').replace(/\p{M}/gu, '');
+          return base && Array.from(base).every(inFont) ? base : '?';
+        }).join('');
+      }
+      if (Array.isArray(item)) return item.map(convert);
+      if (item && typeof item === 'object') {
+        return Object.fromEntries(Object.entries(item).map(([key, v]) => [key, convert(v)]));
+      }
+      return item;
+    };
+    return convert(value) as T;
+  }
+
   async save(): Promise<Uint8Array> {
     return this.doc.save();
   }
@@ -337,13 +361,14 @@ class CVDocument {
  * module itself environment-agnostic.
  */
 export async function buildCVPdfBytes(
-  cv: RenderCV['cv'],
+  cvData: RenderCV['cv'],
   photoPngBytes?: Uint8Array,
 ): Promise<Uint8Array> {
-  const s = cv.sections ?? {};
-
   const doc = new CVDocument();
   await doc.init();
+  const cv = doc.drawable(cvData);
+  const s = cv.sections ?? {};
+
   await doc.drawHeader(cv, photoPngBytes);
 
   if (s.education?.length) {
@@ -371,7 +396,7 @@ export async function buildCVPdfBytes(
   }
 
   if (s.publications?.length) {
-    doc.drawSectionHeader('Selected Publications');
+    doc.drawSectionHeader(cv.publications_title ?? 'Selected Publications');
     for (const e of s.publications) {
       doc.drawEntry({
         title: e.title ?? '',
