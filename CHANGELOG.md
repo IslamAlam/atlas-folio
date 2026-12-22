@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.3](https://github.com/IslamAlam/atlas-folio/compare/v1.9.2...v1.9.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* make yarn setup and the ORCID import ready for new users ([e9e1a8d](https://github.com/IslamAlam/atlas-folio/commit/e9e1a8dbd43f0bd88b06fdb77bdf8d30fe43c531))
+
 ## [1.9.2](https://github.com/IslamAlam/atlas-folio/compare/v1.9.1...v1.9.2) (2026-12-22)
 
 
