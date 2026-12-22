@@ -6,12 +6,18 @@
 ### Features
 
 * add a research map ([82d38f1](https://github.com/IslamAlam/atlas-folio/commit/82d38f17dbd2942bdc5b6fbb350531de794d3e89))
+* add a talks page ([678e795](https://github.com/IslamAlam/atlas-folio/commit/678e7959a9bccbc1a65e350e3d95e088a1a5682f))
 
 
 ### Bug Fixes
 
 * open the project page from project cards ([84ff478](https://github.com/IslamAlam/atlas-folio/commit/84ff4789fdc0759fdb5f3ab121693e77700b52c5))
 * open the project page from project cards ([c7da9ab](https://github.com/IslamAlam/atlas-folio/commit/c7da9abdee33703dc705eff94f1e52c29fbf4d37))
+
+
+### Miscellaneous
+
+* merge main into the talks page branch ([d48466c](https://github.com/IslamAlam/atlas-folio/commit/d48466c7308e1f54af97ba5483c0bab62466ec7d))
 
 ## [1.8.1](https://github.com/IslamAlam/atlas-folio/compare/v1.8.0...v1.8.1) (2026-12-22)
 
