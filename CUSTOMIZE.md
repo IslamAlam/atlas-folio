@@ -116,6 +116,12 @@ export const site = {
 
 `subtitle` and `moreInfo` support HTML.
 
+`site.og.title` sets the title of the home page's link preview (empty uses your name), and
+`site.og.cardLabel` sets the small label on the generated preview images (empty hides it). Use a JPG
+or PNG for a post's `image`: some sites, LinkedIn among them, may not show a WebP preview.
+
+`site.pages.travel.intro` is the paragraph above the travel map.
+
 `url` and `base` in `site.ts` are derived from Astro's resolved environment, so you normally
 should not edit them directly. Use `ASTRO_SITE` and `ASTRO_BASE` instead.
 
@@ -272,7 +278,7 @@ Enable in frontmatter:
 
 ## 6. Publications (BibTeX)
 
-Edit `src/data/papers.bib`. Standard BibTeX format with extra as-folio fields:
+Edit `src/data/papers.bib`. Standard BibTeX format with extra atlas-folio fields:
 
 ```bibtex
 @article{yourkey2024,
@@ -920,7 +926,7 @@ Control where and whether the footer appears with `site.footer.position`:
 
 ```typescript
 footer: {
-  text: 'Powered by as-folio.',
+  text: 'Powered by atlas-folio.',
   lastUpdated: false,
   impressum: undefined,
   position: 'sticky',   // 'sticky' | 'normal' | 'hidden'

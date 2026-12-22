@@ -350,6 +350,10 @@ export const site = {
     enabled: true,
     /** Default OG image path (in public/, or a build-time-generated route like /og/site.png). */
     image: '/og/site.png' as string,
+    /** Title of the home page's link preview and of the /og/site.png card. Leave empty to use `author.name`. */
+    title: 'atlas-folio: an Astro theme for academic websites' as string,
+    /** Small label in the bottom corner of the generated cards. Leave empty to hide it. */
+    cardLabel: 'atlas-folio' as string,
   },
 
   // ─── Newsletter ───────────────────────────────────────────────────────────
@@ -454,6 +458,9 @@ export const site = {
     travel: {
       /** Description shown below the "travel" heading on the travel page. */
       description: "Places I've lived, worked and visited.",
+      /** Paragraph above the map. Leave empty to hide it. */
+      intro:
+        'The cities where I studied, taught and lectured, and the countries they are in. Zoom and pan to explore.' as string,
     },
     gallery: {
       /** Description shown below the "gallery" heading on the gallery page. */

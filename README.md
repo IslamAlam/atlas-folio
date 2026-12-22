@@ -56,7 +56,8 @@ From the [live demo](https://imansour.net/atlas-folio/). Click a picture to open
 ## Quick start
 
 ```bash
-# Prerequisites: Node 24+, Corepack enabled
+# Prerequisites: Node 24 or newer.
+# Node 25+ no longer ships Corepack, so install it first: npm install -g corepack
 corepack enable
 
 # Click "Use this template" on GitHub (or open
@@ -88,7 +89,8 @@ your own as described below.
 ## Make it yours
 
 1. **`src/config/site.ts`**: name, job title, affiliation, socials, navbar, analytics, color
-   themes and feature flags. Every option has a JSDoc comment.
+   themes and feature flags. Every option has a JSDoc comment. Clear `og.title` and `og.cardLabel`,
+   which name the theme in the demo's link previews.
 2. **`src/data/about.mdx`** and **`about-short.mdx`**: the full bio for `/about/` and the short one
    on the home page.
 3. **`src/data/papers.bib`**: your publications. The header comment lists every supported field.
@@ -99,6 +101,8 @@ your own as described below.
 5. **`public/assets/img/prof_pic.webp`**: your photo. It is also used in the CV PDF.
 6. **Content collections** under `src/content/`: posts, projects, news (`announcements`),
    teaching, people, books and gallery albums. Delete the demo entries you don't need.
+7. **`.github/FUNDING.yml`**: the Sponsor button on your repository. Your copy starts with the
+   theme maintainer's Ko-fi page, so put your own account there or delete the file.
 
 [CUSTOMIZE.md](CUSTOMIZE.md) is the full reference for every option and content type.
 

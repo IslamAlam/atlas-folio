@@ -1,6 +1,6 @@
-# as-folio Components
+# atlas-folio Components
 
-Component inventory for the as-folio template. Components are organized by domain.
+Component inventory for the atlas-folio template. Components are organized by domain.
 
 ---
 
