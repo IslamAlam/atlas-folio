@@ -116,9 +116,11 @@ export const site = {
 
 `subtitle` and `moreInfo` support HTML.
 
-`site.og.title` sets the title of the home page's link preview (empty uses your name), and
-`site.og.cardLabel` sets the small label on the generated preview images (empty hides it). Use a JPG
-or PNG for a post's `image`: some sites, LinkedIn among them, may not show a WebP preview.
+`site.og.image` is the default link preview image. Set it to `/og/site.png` for a card generated
+from your photo, name and research summary. `site.og.title` sets the title of the home page's link
+preview (empty uses your name), and `site.og.cardLabel` sets the small label on the generated
+preview images (empty hides it). Use a JPG or PNG for a post's `image`: some sites, LinkedIn among
+them, may not show a WebP preview.
 
 `site.pages.travel.intro` is the paragraph above the travel map.
 
