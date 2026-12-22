@@ -22,6 +22,8 @@ exclude = [
   "^https://www\\.facebook\\.com/sharer/",
   "^https://www\\.linkedin\\.com/shareArticle",
   "^https://img\\.shields\\.io/",
+  # Works in a browser, but sends automated visitors round in redirects
+  "^https://www\\.scopus\\.com/authid/",
   # Placeholder domain used by the demo content
   "^https?://example\\.(com|org)",
 ]
