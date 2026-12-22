@@ -44,7 +44,7 @@
     "astro": ">=6.0.0"
   },
   "scripts": {
-    "setup": "node --strip-types scripts/setup.ts",
+    "setup": "node scripts/setup.ts",
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build --timings && pagefind --site dist",
@@ -64,9 +64,9 @@
     "test:all": "yarn test:types && yarn lint:ci && yarn test && yarn test:e2e",
     "validate": "yarn test:all",
     "prepare": "husky",
-    "citations:update": "node --strip-types scripts/update-citations.ts",
-    "new:pub": "node --strip-types scripts/new-publication.ts",
-    "import:orcid": "node --strip-types scripts/import-orcid.ts",
+    "citations:update": "node scripts/update-citations.ts",
+    "new:pub": "node scripts/new-publication.ts",
+    "import:orcid": "node scripts/import-orcid.ts",
     "check:content": "vitest run src/data"
   },
   "lint-staged": {

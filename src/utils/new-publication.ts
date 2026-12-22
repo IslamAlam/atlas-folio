@@ -90,6 +90,10 @@ function plainText(value: string): string {
     .trim();
 }
 
+/** Drop Markdown badges and keep only the text of Markdown links, which Zenodo abstracts can have. */
+const withoutMarkdownLinks = (value: string): string =>
+  value.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+
 const CSL_TYPES: Record<string, string> = {
   'article-journal': 'article',
   'journal-article': 'article',
@@ -134,7 +138,7 @@ export function publicationFromCsl(work: CslWork, id: PublicationId): Publicatio
     doi: id.arxiv ? undefined : id.doi,
     arxiv: id.arxiv,
     html: id.arxiv ? undefined : landingPage(work, id),
-    abstract: work.abstract ? plainText(work.abstract) : undefined,
+    abstract: work.abstract ? plainText(withoutMarkdownLinks(work.abstract)) : undefined,
   };
 }
 

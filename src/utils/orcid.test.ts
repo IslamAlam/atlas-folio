@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { parseBibtex } from './bibtex';
-import { type OrcidWorks, parseOrcid, planImport, readWorks } from './orcid';
+import { type OrcidWorks, parseOrcid, pickTitle, planImport, readWorks } from './orcid';
 
 const work = (title: string, year: string, ids: [string, string, string?][]) => ({
   'work-summary': [
@@ -66,6 +66,13 @@ describe('readWorks', () => {
 });
 
 describe('planImport', () => {
+  it('takes the ORCID title when the DOI title is the same or shorter, but not in capitals', () => {
+    const orcid = 'Bias in InSAR DEMs: A Greenland Case Study';
+    expect(pickTitle(orcid, 'Bias in Insar Dems')).toBe(orcid);
+    expect(pickTitle(orcid.toUpperCase(), 'Bias in InSAR DEMs')).toBe('Bias in InSAR DEMs');
+    expect(pickTitle('Another title', 'Bias in InSAR DEMs')).toBe('Bias in InSAR DEMs');
+  });
+
   it('skips known papers by ID or title and adds the oldest first', () => {
     const works = readWorks(record);
     const plan = planImport(works, []);
