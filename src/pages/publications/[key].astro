@@ -6,6 +6,7 @@ import type { CoauthorMap } from '@utils/authors';
 import { linkAuthors } from '@utils/authors';
 import { withBase } from '@utils/base';
 import {
+  getAbstract,
   getAuthors,
   getCleanBibtex,
   getExaminers,
@@ -35,7 +36,7 @@ const authorsRaw = getAuthors(entry);
 const venue = getVenue(entry);
 const year = getYear(entry);
 const yearStr = year > 0 ? String(year) : undefined;
-const abstract = entry.fields.abstract;
+const abstract = getAbstract(entry);
 const doi = entry.fields.doi;
 const arxiv = entry.fields.arxiv;
 const hal = entry.fields.hal;
@@ -145,7 +146,7 @@ const breadcrumbLd = {
 };
 ---
 
-<Page title={title} description={abstract ?? `${title} by ${authorsRaw}`}>
+<Page title={title} description={abstract || `${title} by ${authorsRaw}`}>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />

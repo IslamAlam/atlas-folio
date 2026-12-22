@@ -312,6 +312,28 @@ Edit `src/data/papers.bib`. Standard BibTeX format with extra as-folio fields:
 
 The publication page groups entries by year, newest first. BibTeX is parsed at build time — no runtime dependency.
 
+### Adding a publication
+
+`yarn new:pub` writes a new entry to `papers.bib` in the format above, with a valid citation key:
+
+```bash
+yarn new:pub 10.1109/TGRS.2024.3520387   # DOI, or a https://doi.org/ link
+yarn new:pub 2504.08909                  # arXiv ID, or an arxiv.org link
+yarn new:pub                             # no DOI: asks for the details
+```
+
+Add `--selected` to show it on the home page, `--abbr TGRS` to set the venue badge, or `--dry-run`
+to print the entry without saving it. The badge is otherwise reused from an earlier paper in the
+same venue or guessed from the venue name, so check it. Papers already in the file are refused.
+
+### Dead-link check
+
+`.github/workflows/link-check.yml` builds the site every Monday and checks every link on it with
+[lychee](https://lychee.cli.rs/). Dead links are listed in one GitHub issue, "Dead links on the
+site", which is updated on each run and closed once they all work. Run it any time from the
+Actions tab. Links that block automated visitors (403, 429 and similar) don't count as dead. To
+ignore a link, add a pattern to `exclude` in `lychee.toml`.
+
 ### Author highlighting and asset paths
 
 The publication list italicises **your name** in author lists. Configure in `site.ts`:

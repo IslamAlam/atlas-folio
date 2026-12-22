@@ -1,0 +1,27 @@
+# Settings for the weekly dead-link check (.github/workflows/link-check.yml).
+# All options: https://lychee.cli.rs/guides/config/
+
+# Links like /cv/ point at dist/cv/index.html.
+index_files = ["index.html"]
+
+# Publishers and social networks often refuse automated visitors with these codes even
+# though the page works in a browser, so they don't count as dead.
+accept = ["200..=299", "401", "403", "418", "429", "999"]
+
+max_retries = 3
+retry_wait_time = 5
+timeout = 30
+max_concurrency = 16
+
+# The 404 page's own address answers 404 by design.
+exclude_path = ["dist/404\\.html$"]
+
+exclude = [
+  # Share buttons and generated badges
+  "^https://twitter\\.com/intent/",
+  "^https://www\\.facebook\\.com/sharer/",
+  "^https://www\\.linkedin\\.com/shareArticle",
+  "^https://img\\.shields\\.io/",
+  # Placeholder domain used by the demo content
+  "^https?://example\\.(com|org)",
+]

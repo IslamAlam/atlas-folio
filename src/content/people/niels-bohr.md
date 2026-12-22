@@ -1,7 +1,7 @@
 ---
 name: Niels Bohr
 role: Professor of Theoretical Physics
-photo: bohr.jpg
+photo: /assets/img/bohr.jpg
 description: Pioneer of quantum mechanics and founder of the Copenhagen interpretation. Nobel Prize in Physics, 1922.
 website: https://www.nobelprize.org/prizes/physics/1922/bohr/biographical/
 scholar: nBohr_scholar
