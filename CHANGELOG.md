@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.6.3](https://github.com/IslamAlam/atlas-folio/compare/v1.6.2...v1.6.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **config:** read ASTRO_SITE and ASTRO_BASE from .env ([0558cba](https://github.com/IslamAlam/atlas-folio/commit/0558cba4d31bd9b5028cc1bd303d8540220d50b1))
+* dark-mode pill contrast, demo home and news, publication previews, mobile blog list ([08fbb29](https://github.com/IslamAlam/atlas-folio/commit/08fbb2982817603866efccc4d5de714804571534))
+* dark-mode pill contrast, demo home and news, publication previews, mobile blog list ([39c69c6](https://github.com/IslamAlam/atlas-folio/commit/39c69c6cfff80ba9531fe8f6f3c8b36b7709d6a5))
+* link previews, .env loading and quick start for the launch ([bd2c44a](https://github.com/IslamAlam/atlas-folio/commit/bd2c44a829f64678065c344e57735ab1bc193ff4))
+* **seo:** name the theme in the demo's link previews ([1392d9a](https://github.com/IslamAlam/atlas-folio/commit/1392d9a2133d1b8de673d78beaf0c8471853b739))
+
 ## [1.6.2](https://github.com/IslamAlam/atlas-folio/compare/v1.6.1...v1.6.2) (2026-12-22)
 
 
