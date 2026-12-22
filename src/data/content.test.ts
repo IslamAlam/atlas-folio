@@ -190,6 +190,27 @@ describe('public PDFs', () => {
   });
 });
 
+describe('talks.yml', () => {
+  const talks = (yaml.load(readFileSync(path.join(ROOT, 'src/data/talks.yml'), 'utf8')) ?? []) as {
+    id: string;
+    publication?: string;
+    slides?: string;
+    poster?: string;
+  }[];
+
+  it('has unique ids', () => {
+    const ids = talks.map((t) => t.id);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+
+  it.each(talks.map((t) => [t.id, t] as const))('%s links to things that exist', (_id, talk) => {
+    if (talk.publication) expect(entries.map((e) => e.key)).toContain(talk.publication);
+    for (const file of [talk.slides, talk.poster]) {
+      if (file && !isUrl(file)) expect(existsSync(path.join(PDF_DIR, file)), file).toBe(true);
+    }
+  });
+});
+
 describe('news (announcements)', () => {
   const files = readdirSync(NEWS_DIR).filter((f) => !f.startsWith('.'));
 

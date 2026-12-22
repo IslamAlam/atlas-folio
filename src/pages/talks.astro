@@ -1,0 +1,189 @@
+---
+import { site } from '@config/site';
+import Page from '@layouts/Page.astro';
+import { withBase } from '@utils/base';
+import { getTitle, parseBibtex } from '@utils/bibtex';
+import { formatTalkDate, TALK_TYPES, talkLinks, talksByYear } from '@utils/talks';
+import { getCollection } from 'astro:content';
+
+import bibRaw from '../data/papers.bib?raw';
+
+const entries = new Map(parseBibtex(bibRaw).map((e) => [e.key, e]));
+const pdfDir = withBase(site.publications.pdfDir);
+
+const talks = (await getCollection('talks')).map(({ id, data }) => {
+  // Unknown keys are caught by `yarn check:content`.
+  const paper = data.publication ? entries.get(data.publication) : undefined;
+  return { id, ...data, paper, links: talkLinks(data, paper, pdfDir) };
+});
+const years = talksByYear(talks);
+---
+
+<Page
+  title="Talks"
+  description={`Talks and posters by ${site.author.name}`}
+  noindex={talks.length === 0}
+>
+  <div class="post">
+    <header class="post-header">
+      <h1 class="post-title">Talks</h1>
+      <p class="post-description">{site.pages.talks.description}</p>
+    </header>
+
+    <article>
+      {talks.length === 0 && <p class="empty">No talks yet.</p>}
+      {years.map(([year, list]) => (
+        <section aria-labelledby={`talks-${year}`}>
+          <h2 class="talk-year" id={`talks-${year}`}>
+            {year}
+          </h2>
+          <ul class="talk-list">
+            {list.map((talk) => (
+              <li class="talk" id={talk.id}>
+                <div class="talk-when">
+                  <span class="talk-type">{TALK_TYPES[talk.type]}</span>
+                  <time datetime={talk.date}>{formatTalkDate(talk.date)}</time>
+                </div>
+                <div class="talk-body">
+                  <h3 class="talk-title">{talk.title}</h3>
+                  <p class="talk-event">
+                    {talk.url ? (
+                      <a href={talk.url} target="_blank" rel="noopener noreferrer">
+                        {talk.event}
+                      </a>
+                    ) : (
+                      talk.event
+                    )}
+                    {talk.location && <span> · {talk.location}</span>}
+                  </p>
+                  {(talk.links.length > 0 || talk.paper) && (
+                    <p class="talk-links">
+                      {talk.links.map((link) => (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${link.label}: ${talk.title}`}
+                        >
+                          {link.label}
+                        </a>
+                      ))}
+                      {talk.paper && (
+                        <a
+                          href={`${site.base}/publications/${talk.paper.key}/`}
+                          aria-label={`Paper: ${getTitle(talk.paper)}`}
+                        >
+                          Paper
+                        </a>
+                      )}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </article>
+  </div>
+</Page>
+
+<style>
+  .post {
+    padding-top: 0;
+  }
+
+  .post-description,
+  .empty {
+    color: var(--global-text-color-light);
+    font-size: 0.95rem;
+  }
+
+  .talk-year {
+    margin: 2rem 0 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--global-text-color);
+  }
+
+  .talk-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .talk {
+    display: flex;
+    gap: 1.25rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--global-divider-color);
+    scroll-margin-top: 5rem;
+  }
+
+  .talk-when {
+    display: flex;
+    flex: 0 0 6.5rem;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.8rem;
+    color: var(--global-text-color-light);
+  }
+
+  .talk-type {
+    font-weight: 700;
+    color: var(--global-text-color);
+  }
+
+  .talk-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .talk-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--global-text-color);
+  }
+
+  .talk-event {
+    margin: 0.2rem 0 0;
+    font-size: 0.9rem;
+    color: var(--global-text-color-light);
+  }
+
+  .talk-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.5rem 0 0;
+  }
+
+  .talk-links a {
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--global-text-color);
+    border-radius: 2px;
+    font-size: 0.75rem;
+    color: var(--global-text-color);
+    text-decoration: none;
+  }
+
+  .talk-links a:hover {
+    border-color: var(--global-theme-color);
+    color: var(--global-theme-color);
+  }
+
+  @media (max-width: 576px) {
+    .talk {
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .talk-when {
+      flex: none;
+      flex-direction: row;
+      gap: 0.6rem;
+    }
+  }
+</style>

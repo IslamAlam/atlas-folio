@@ -71,6 +71,8 @@ export async function GET(_ctx: APIContext): Promise<Response> {
     getCollection('books'),
   ]);
 
+  const talks = await getCollection('talks');
+
   const today = new Date().toISOString().split('T')[0];
 
   // Static pages: git date of their source file.
@@ -112,6 +114,12 @@ export async function GET(_ctx: APIContext): Promise<Response> {
     {
       url: loc('/cv/'),
       lastmod: gitLastmod('src/pages/cv.astro'),
+      changefreq: 'monthly',
+      priority: 0.7,
+    },
+    talks.length > 0 && {
+      url: loc('/talks/'),
+      lastmod: gitLastmod('src/data/talks.yml'),
       changefreq: 'monthly',
       priority: 0.7,
     },
