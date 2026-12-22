@@ -176,7 +176,8 @@ The home page and the About page share their text with two content files:
   at the top of the home page.
 - **`src/data/about-short.mdx`**: the short bio on the home page (two paragraphs or so), followed by
   a link to the full story.
-- **`src/data/about.mdx`**: the full story, rendered on its own page at `/about/`.
+- **`src/data/about.mdx`**: the full story, rendered on its own page at `/about/`. The navbar's
+  About link opens this page; the site name in the navbar opens the home page.
 
 Below the short bio, the home page auto-pulls from:
 
@@ -279,7 +280,7 @@ Edit `src/data/papers.bib`. Standard BibTeX format with extra as-folio fields:
   doi      = {10.1000/xyz123},
 
   % ── Display / layout ────────────────────────────────────────────────────
-  selected    = {true},               % show on About page under Selected Publications
+  selected    = {true},               % show on the home page under Selected Publications
   abbr        = {J. Ex.},             % short venue badge (e.g. NeurIPS, Nature)
   abstract    = {Your abstract.},
   annotation  = {Short note shown below authors as italic tooltip.},
@@ -656,7 +657,7 @@ Announcement text here. HTML and Markdown are supported.
 [Link text](https://example.com) works too.
 ```
 
-Announcements appear on the About page (if `site.announcements.enabled: true`) and on the dedicated `/news` page.
+Announcements appear on the home page (if `site.announcements.enabled: true`) and on the dedicated `/news` page.
 
 ---
 
