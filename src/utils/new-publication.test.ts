@@ -58,6 +58,8 @@ describe('parsePublicationId', () => {
     'https://arxiv.org/abs/2504.08909',
     'https://arxiv.org/pdf/2504.08909v1.pdf',
     'https://doi.org/10.48550/arXiv.2504.08909',
+    'https://dx.doi.org/10.48550/arXiv.2504.08909',
+    'doi:10.48550/arXiv.2504.08909',
   ])('reads the arXiv ID in %s', (input) =>
     expect(parsePublicationId(input)).toEqual({
       doi: '10.48550/arXiv.2504.08909',
@@ -156,6 +158,15 @@ describe('formatEntry', () => {
       selected: 'true',
       bibtex_show: 'true',
     });
+  });
+});
+
+describe('links with special characters', () => {
+  it('escapes # and ? in the DOI and keeps the link intact through papers.bib', () => {
+    const html = publicationFromCsl({}, { doi: '10.1000/a#b?c' }).html;
+    expect(html).toBe('https://doi.org/10.1000/a%23b%3Fc');
+    const { text } = formatEntry({ ...pub, html }, entries);
+    expect(parseBibtex(text)[0].fields.html).toBe(html);
   });
 });
 

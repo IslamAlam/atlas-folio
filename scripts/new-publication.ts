@@ -24,6 +24,7 @@ import { parseArgs } from 'node:util';
 import { parseBibtex } from '../src/utils/bibtex.ts';
 import {
   type CslWork,
+  doiUrl,
   findDuplicate,
   formatEntry,
   insertEntry,
@@ -40,7 +41,7 @@ const USAGE = `Usage: yarn new:pub [DOI or arXiv ID] [--abbr BADGE] [--selected]
 Leave out the DOI to type the details in.`;
 
 async function fetchWork(id: PublicationId): Promise<CslWork> {
-  const res = await fetch(`https://doi.org/${encodeURI(id.doi)}`, {
+  const res = await fetch(doiUrl(id.doi), {
     headers: { Accept: 'application/vnd.citationstyles.csl+json' },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });

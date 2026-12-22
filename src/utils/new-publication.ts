@@ -48,15 +48,18 @@ export type PublicationId = { doi: string; arxiv?: string };
 
 /** Read a DOI or arXiv ID, bare or inside a URL. Returns null for anything else. */
 export function parsePublicationId(input: string): PublicationId | null {
-  const text = input.trim();
+  const text = input.trim().replace(/^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)/i, '');
   const arxiv =
-    /^(?:arxiv:|https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf)\/|(?:https?:\/\/doi\.org\/)?10\.48550\/arxiv\.)?(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?\/?$/i.exec(
+    /^(?:arxiv:|https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf)\/|10\.48550\/arxiv\.)?(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?\/?$/i.exec(
       text,
     );
   if (arxiv) return { doi: `10.48550/arXiv.${arxiv[1]}`, arxiv: arxiv[1] };
-  const doi = /^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)?(10\.\d{4,9}\/\S+)$/i.exec(text);
-  return doi ? { doi: doi[1] } : null;
+  return /^10\.\d{4,9}\/\S+$/.test(text) ? { doi: text } : null;
 }
+
+/** The doi.org link for a DOI, with characters like # and ? escaped. */
+export const doiUrl = (doi: string): string =>
+  `https://doi.org/${doi.split('/').map(encodeURIComponent).join('/')}`;
 
 const first = (value: string | string[] | undefined): string =>
   (Array.isArray(value) ? value[0] : value) ?? '';
@@ -93,7 +96,7 @@ const CSL_TYPES: Record<string, string> = {
 /** The publisher's page for the paper, or the DOI link when the record doesn't name one. */
 function landingPage(work: CslWork, id: PublicationId): string {
   const url = work.resource?.primary?.URL;
-  return url && /^https:\/\/\S+$/.test(url) ? url : `https://doi.org/${id.doi}`;
+  return url && /^https:\/\/\S+$/.test(url) ? url : doiUrl(id.doi);
 }
 
 /** Convert a CSL-JSON record into a Publication. */

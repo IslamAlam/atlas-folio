@@ -113,7 +113,10 @@ export function parseBibtex(src: string): BibEntry[] {
         pos += bareMatch[0].length;
       }
 
-      fields[fieldName] = value.trim();
+      value = value.trim();
+      // `%` must be escaped in the file (it starts a comment), but a link needs it back.
+      if (/^https?:\/\//.test(value)) value = value.replace(/\\%/g, '%');
+      fields[fieldName] = value;
     }
 
     entries.push({ type, key, fields });

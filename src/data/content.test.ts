@@ -44,6 +44,7 @@ const STANDARD_FIELDS = new Set([
   'edition',
   'editor',
   'eventtitle',
+  'howpublished',
   'institution',
   'isbn',
   'issn',
