@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.6.2](https://github.com/IslamAlam/atlas-folio/compare/v1.6.1...v1.6.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **home:** make the full story link text a setting ([e790632](https://github.com/IslamAlam/atlas-folio/commit/e790632f55ede52d8b81144e824cc2e42b9849f3))
+* make the full story link text a setting and list only Ko-fi ([45b330c](https://github.com/IslamAlam/atlas-folio/commit/45b330c23a9941d7dea8226af6f739a32c47b7a6))
+
+
+### Miscellaneous
+
+* list only Ko-fi in FUNDING.yml ([b51cf7c](https://github.com/IslamAlam/atlas-folio/commit/b51cf7c30f105d1841a37c9c72aeaeb85bb6a911))
+
 ## [1.6.1](https://github.com/IslamAlam/atlas-folio/compare/v1.6.0...v1.6.1) (2026-12-22)
 
 
