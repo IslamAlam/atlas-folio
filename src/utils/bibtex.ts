@@ -1,5 +1,5 @@
 /**
- * Lightweight BibTeX parser for as-folio.
+ * Lightweight BibTeX parser for atlas-folio.
  *
  * Handles the common entry types and custom fields used in the publications page.
  * Supports nested braces in values and LaTeX-encoded characters.
@@ -69,7 +69,9 @@ export function parseBibtex(src: string): BibEntry[] {
     const keyMatch = body.match(/^\s*([\w:-]+)\s*,/);
     if (!keyMatch) {
       if (import.meta.env.DEV) {
-        console.warn(`[as-folio] BibTeX: could not parse citation key in @${type} entry — skipped`);
+        console.warn(
+          `[atlas-folio] BibTeX: could not parse citation key in @${type} entry — skipped`,
+        );
       }
       continue;
     }
@@ -265,7 +267,7 @@ export function getKind(entry: BibEntry): string {
 // ─── Clean BibTeX output ──────────────────────────────────────────────────────
 
 /**
- * as-folio display-only fields that should be excluded from the copyable
+ * atlas-folio display-only fields that should be excluded from the copyable
  * BibTeX citation block. These are template metadata, not standard BibTeX.
  */
 export const BIBTEX_INTERNAL_FIELDS = new Set([
@@ -296,7 +298,7 @@ export const BIBTEX_INTERNAL_FIELDS = new Set([
 ]);
 
 /**
- * Build a clean BibTeX citation string with as-folio internal fields removed.
+ * Build a clean BibTeX citation string with atlas-folio internal fields removed.
  * Use this whenever displaying or copying citations to end users.
  */
 /**
