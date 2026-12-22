@@ -248,7 +248,7 @@ function siteCard(avatar: string | undefined) {
 }
 
 export async function getStaticPaths(): Promise<GetStaticPathsResult> {
-  const posts = await getCollection('posts', (p) => !p.data.hidden && !p.data.draft);
+  const posts = await getCollection('posts');
   const projects = await getCollection('projects');
 
   return [

@@ -40,7 +40,7 @@ const githubUrl = github ? `https://github.com/${github}` : undefined;
 
 // Generated OG image (falls back to hero image if present)
 const ogImagePath = img
-  ? new URL(img, site.url).toString()
+  ? new URL(withBase(img), site.url).toString()
   : new URL(`${site.base}/og/project/${project.id}.png`, site.url).toString();
 
 // Resolve related publications if citation keys are provided
