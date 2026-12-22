@@ -87,7 +87,7 @@ const projects = defineCollection({
     img: z.string().optional(),
     /** Alt text for image. */
     img_alt: z.string().optional(),
-    /** External URL (e.g. GitHub repo). */
+    /** External link (e.g. paper or website), shown as a button on the project page. */
     url: z.string().url().optional(),
     /** GitHub repo in format owner/repo — auto-links to repo. */
     github: z.string().optional(),
