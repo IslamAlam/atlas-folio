@@ -152,7 +152,8 @@ yarn format         # Prettier
 - `src/pages/og/[...path].png.ts` — dynamic OG image generation at build time via
   Satori (SVG) + `@resvg/resvg-js` (SVG→PNG). Generates `/og/blog/<id>.png`,
   `/og/project/<slug>.png`, and one default `/og/site.png` (used as `site.og.image`, built from
-  name + job title + affiliation). Add a new static-path entry here rather than a one-off image
+  photo + name + job title + research summary by `siteCard()`; the demo's `site.og.image` is a static
+  card about the theme instead). Add a new static-path entry here rather than a one-off image
   generator elsewhere — it reuses the existing `ogCard()` layout and font-loading.
 
 ### Analytics

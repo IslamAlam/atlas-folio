@@ -5,9 +5,10 @@
  * Generated URLs:
  *   /og/blog/<post-id>.png    (linked from Post.astro og:image)
  *   /og/project/<slug>.png   (linked from [slug].astro og:image)
+ *   /og/site.png             (site-wide default: photo, name and research summary)
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { site } from '@config/site';
@@ -16,6 +17,7 @@ import type { APIContext, GetStaticPathsResult } from 'astro';
 import { getCollection } from 'astro:content';
 import React from 'react';
 import satori from 'satori';
+import sharp from 'sharp';
 
 // Load fonts once at module level (build-time only — never runs in the browser)
 const fontRoot = resolve('node_modules/@fontsource/roboto/files');
@@ -39,6 +41,7 @@ const FONTS = [
 
 const W = 1200;
 const H = 630;
+const AVATAR = 320;
 const ACCENT = '#4e76a0'; // default accent; overridden below if theme.color is set
 
 function accentColor(): string {
@@ -46,17 +49,17 @@ function accentColor(): string {
   return c && c !== 'auto' ? c : ACCENT;
 }
 
-/** Build a satori element tree for the OG card */
-function ogCard(title: string, description: string | undefined, type: string, label?: string) {
+/** Shorten to at most `max` characters, cutting at a word. */
+function clip(value: string, max: number): string {
+  if (value.length <= max) return value;
+  return value.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
+}
+
+/** Build a satori element tree for the OG card of a post or project */
+function ogCard(title: string, description: string | undefined, type: string) {
   const accent = accentColor();
-  const authorLine =
-    label ??
-    `${site.author.name}${type === 'post' ? ' · Blog' : type === 'project' ? ' · Projects' : ''}`;
-  const desc = description
-    ? description.length > 140
-      ? description.slice(0, 137) + '…'
-      : description
-    : '';
+  const authorLine = `${site.author.name}${type === 'post' ? ' · Blog' : type === 'project' ? ' · Projects' : ''}`;
+  const desc = clip(description ?? '', 140);
   const hostname = site.url.replace(/^https?:\/\//, '');
 
   return React.createElement(
@@ -182,6 +185,68 @@ function ogCard(title: string, description: string | undefined, type: string, la
   );
 }
 
+/** The profile photo as a PNG data URI (satori can't read WebP), or undefined without a local photo. */
+async function avatarDataUri(): Promise<string | undefined> {
+  const avatar = site.author.avatar;
+  if (!avatar?.startsWith('/')) return undefined;
+  const file = resolve('public', avatar.slice(1));
+  if (!existsSync(file)) return undefined;
+  const png = await sharp(file)
+    .resize(AVATAR * 2, AVATAR * 2, { fit: 'cover' })
+    .png()
+    .toBuffer();
+  return `data:image/png;base64,${png.toString('base64')}`;
+}
+
+/** Site-wide card: large type on a dark background, so it stays readable as a small thumbnail. */
+function siteCard(avatar: string | undefined) {
+  const { name, jobTitle, affiliation, researchSummary } = site.author;
+  const text = (value: string, style: React.CSSProperties) =>
+    value ? React.createElement('div', { style }, value) : null;
+
+  return React.createElement(
+    'div',
+    {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        width: W,
+        height: H,
+        padding: '0 72px',
+        boxSizing: 'border-box',
+        backgroundImage: 'linear-gradient(120deg, #0b1a26 0%, #0f2b42 60%, #12486b 100%)',
+        color: '#ffffff',
+        fontFamily: 'Roboto',
+      },
+    },
+    React.createElement(
+      'div',
+      { style: { display: 'flex', flexDirection: 'column', width: avatar ? 680 : 1056 } },
+      text(name, { fontSize: 84, fontWeight: 700, lineHeight: 1.05, letterSpacing: '-0.02em' }),
+      text([jobTitle, affiliation].filter(Boolean).join(' · '), {
+        fontSize: 30,
+        lineHeight: 1.35,
+        color: '#8fd0f5',
+        marginTop: 24,
+      }),
+      text(clip(researchSummary || site.description, 170), {
+        fontSize: 32,
+        lineHeight: 1.4,
+        color: '#e3eef6',
+        marginTop: 28,
+      }),
+    ),
+    avatar &&
+      React.createElement('img', {
+        src: avatar,
+        width: AVATAR,
+        height: AVATAR,
+        style: { borderRadius: AVATAR / 2, border: '6px solid #ffffff' },
+      }),
+  );
+}
+
 export async function getStaticPaths(): Promise<GetStaticPathsResult> {
   const posts = await getCollection('posts', (p) => !p.data.hidden && !p.data.draft);
   const projects = await getCollection('projects');
@@ -189,17 +254,7 @@ export async function getStaticPaths(): Promise<GetStaticPathsResult> {
   return [
     // Default site-wide card — used as the OG/Twitter image fallback for
     // any page that doesn't have its own (site.og.image in site.ts).
-    {
-      params: { path: 'site' },
-      props: {
-        title: site.og.title || site.author.name,
-        description: site.description,
-        type: 'website',
-        label: [site.og.title && site.author.name, site.author.jobTitle, site.author.affiliation]
-          .filter(Boolean)
-          .join(' · '),
-      },
-    },
+    { params: { path: 'site' }, props: { type: 'website' } },
     ...posts.map((post) => ({
       params: { path: `blog/${post.id}` },
       props: {
@@ -220,14 +275,15 @@ export async function getStaticPaths(): Promise<GetStaticPathsResult> {
 }
 
 export async function GET({ props }: APIContext) {
-  const { title, description, type, label } = props as {
+  const { title, description, type } = props as {
     title: string;
     description?: string;
     type: string;
-    label?: string;
   };
 
-  const svg = await satori(ogCard(title, description, type, label), {
+  const card =
+    type === 'website' ? siteCard(await avatarDataUri()) : ogCard(title, description, type);
+  const svg = await satori(card, {
     width: W,
     height: H,
     fonts: FONTS,

@@ -348,11 +348,15 @@ export const site = {
   og: {
     /** Include Open Graph meta tags. */
     enabled: true,
-    /** Default OG image path (in public/, or a build-time-generated route like /og/site.png). */
-    image: '/og/site.png' as string,
-    /** Title of the home page's link preview and of the /og/site.png card. Leave empty to use `author.name`. */
+    /**
+     * Default link preview image. The demo uses a card about the theme itself; set this to
+     * '/og/site.png' for one generated from your photo, name and research summary, or to your
+     * own JPG or PNG in public/ (1200×630).
+     */
+    image: '/assets/img/atlas-folio-card.jpg' as string,
+    /** Title of the home page's link preview. Leave empty to use `author.name`. */
     title: 'atlas-folio: an Astro theme for academic websites' as string,
-    /** Small label in the bottom corner of the generated cards. Leave empty to hide it. */
+    /** Small label in the bottom corner of the generated post and project cards. Leave empty to hide it. */
     cardLabel: 'atlas-folio' as string,
   },
 

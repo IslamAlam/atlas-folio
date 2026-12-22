@@ -30,7 +30,7 @@ developed on its own since then. It is the engine behind [imansour.net](https://
 | CV PDF                | Built in the visitor's browser from `cv.yml` with pdf-lib, round photo included. Always matches the CV page, nothing to regenerate.                                               | Static PDF you upload      |
 | Content checks        | `yarn check:content` validates `papers.bib` fields and keys, preview and PDF file names and news file names. Runs on pre-commit and in CI.                                        | No                         |
 | Contact page          | `/contact/`: an accessible list of every configured social link, from the same source as the icon row                                                                             | No                         |
-| Site OG image         | A default `/og/site.png` made from name, job title and affiliation                                                                                                                | Per-post images only       |
+| Site OG image         | `/og/site.png`, made from your photo, name and research summary                                                                                                                   | Per-post images only       |
 | Publications          | Preview thumbnails with a naming convention, thesis examiners, open-access PDF links                                                                                              | Thumbnails, no conventions |
 | Deploy                | Cloudflare Workers static assets (`wrangler.jsonc`), security headers in `public/_headers`                                                                                        | GitHub Pages and others    |
 
@@ -89,8 +89,8 @@ your own as described below.
 ## Make it yours
 
 1. **`src/config/site.ts`**: name, job title, affiliation, socials, navbar, analytics, color
-   themes and feature flags. Every option has a JSDoc comment. Clear `og.title` and `og.cardLabel`,
-   which name the theme in the demo's link previews.
+   themes and feature flags. Every option has a JSDoc comment. For your own link
+   preview, set `og.image` to `/og/site.png` and clear `og.title` and `og.cardLabel`.
 2. **`src/data/about.mdx`** and **`about-short.mdx`**: the full bio for `/about/` and the short one
    on the home page.
 3. **`src/data/papers.bib`**: your publications. The header comment lists every supported field.

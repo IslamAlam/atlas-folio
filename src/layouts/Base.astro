@@ -6,6 +6,7 @@ import IdentityCard from '@components/IdentityCard.astro';
 import Navbar from '@components/Navbar.astro';
 import SearchTrigger from '@components/search/SearchTrigger.astro';
 import { site } from '@config/site';
+import { getOgImageSize } from '@utils/og-image';
 import { ClientRouter } from 'astro:transitions';
 
 interface Props {
@@ -37,6 +38,10 @@ const resolvedImage = image?.startsWith('/')
   ? `${import.meta.env.BASE_URL}${image.slice(1)}`
   : image;
 const ogImage = resolvedImage ? new URL(resolvedImage, site.url).toString() : undefined;
+// Post.astro passes an absolute URL on this site, so compare by path.
+const ogImageSize = ogImage?.startsWith(`${site.url}/`)
+  ? await getOgImageSize(new URL(ogImage).pathname, site.base)
+  : undefined;
 
 // Theme color override — only injected when site.theme.color is not 'auto'.
 // !important is required: this <style> is emitted early in <head>, before the
@@ -115,7 +120,10 @@ const personJsonLd = isHome ? JSON.stringify({
           <meta property="og:description" content={description} />
           <meta property="og:url" content={canonicalURL} />
           <meta property="og:type" content="website" />
+          <meta property="og:site_name" content={site.title} />
           {ogImage && <meta property="og:image" content={ogImage} />}
+          {ogImageSize && <meta property="og:image:width" content={String(ogImageSize.width)} />}
+          {ogImageSize && <meta property="og:image:height" content={String(ogImageSize.height)} />}
           <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
           <meta name="twitter:title" content={ogTitle} />
           <meta name="twitter:description" content={description} />
