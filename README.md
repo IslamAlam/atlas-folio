@@ -65,11 +65,14 @@ corepack enable
 git clone https://github.com/<you>/<your-site>.git
 cd <your-site>
 
-cp .env.example .env   # set ASTRO_SITE to your domain
-
 yarn install
+yarn setup              # asks for your details and removes the demo content
 yarn dev                # http://localhost:4321
 ```
+
+`yarn setup` writes your name, links and site address to the config, lets you pick the pages in the
+menu, and clears the Einstein demo. It lists what it will change and asks before doing it. To look
+around the demo first, run it later, or use `--keep-demo` to fill in your details only.
 
 Useful checks before pushing:
 
@@ -81,8 +84,7 @@ yarn build          # production build, includes Pagefind indexing
 yarn test:e2e       # Playwright smoke tests against the build
 ```
 
-The demo content uses Albert Einstein as its persona, taken from as-folio's demo. Replace it with
-your own as described below.
+The demo content uses Albert Einstein as its persona, taken from as-folio's demo.
 
 ---
 

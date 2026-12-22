@@ -37,6 +37,11 @@ This guide walks through every aspect of personalizing your atlas-folio site.
 
 ---
 
+> Starting from the template? `yarn setup` fills in your details and removes the demo content.
+> `yarn setup --dry-run` shows what it would do. The rest of this guide covers every option by hand.
+
+---
+
 ## 1. Deployment config
 
 Deployment is env-first. These values flow through the app like this:
