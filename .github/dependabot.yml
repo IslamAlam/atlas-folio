@@ -10,14 +10,19 @@ updates:
     labels:
       - 'dependencies'
     groups:
-      # Batch low-risk patch/minor bumps into one PR instead of one-per-package —
-      # this repo has a lot of small deps (fontsource fonts, astro-icon sets,
-      # etc.) that would otherwise flood the PR list. Major bumps (more likely
-      # to be breaking) stay as individual PRs for closer review.
-      minor-and-patch:
-        update-types:
-          - 'minor'
-          - 'patch'
+      # Everything arrives in one weekly PR, major bumps included. If a major
+      # breaks CI, comment `@dependabot ignore <package> major version` on the PR
+      # to drop it from the group.
+      all-npm:
+        applies-to: version-updates
+        patterns:
+          - '*'
+      # Security fixes run outside the weekly schedule, and a group without
+      # `applies-to` skips them, so they need a group of their own.
+      security-npm:
+        applies-to: security-updates
+        patterns:
+          - '*'
     commit-message:
       prefix: 'chore'
       include: 'scope'
@@ -32,6 +37,15 @@ updates:
     labels:
       - 'dependencies'
       - 'ci'
+    groups:
+      all-actions:
+        applies-to: version-updates
+        patterns:
+          - '*'
+      security-actions:
+        applies-to: security-updates
+        patterns:
+          - '*'
     commit-message:
       prefix: 'chore'
       include: 'scope'
