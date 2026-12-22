@@ -179,9 +179,14 @@ function formatNameList(raw: string): string {
  * en dashes (e.g. page ranges, "AI--Physical") — that's correct in the
  * copyable citation block (getCleanBibtex), but reads as a literal double
  * hyphen when rendered as page text, so display-only getters clean it up.
+ * Escaped characters (`89\%`) lose their backslash for the same reason.
  */
 function cleanBibText(value: string): string {
-  return value.replace(/[{}]/g, '').replace(/---/g, '—').replace(/--/g, '–');
+  return value
+    .replace(/[{}]/g, '')
+    .replace(/\\([%&_#$])/g, '$1')
+    .replace(/---/g, '—')
+    .replace(/--/g, '–');
 }
 
 /** Get the venue (journal, booktitle, publisher, howpublished). */
@@ -198,6 +203,11 @@ export function getVenue(entry: BibEntry): string {
 /** Get title with LaTeX braces stripped (e.g. {Word} → Word) and -- converted to an en dash. */
 export function getTitle(entry: BibEntry): string {
   return cleanBibText(entry.fields.title ?? '');
+}
+
+/** Get the abstract, cleaned for display. Empty when the entry has none. */
+export function getAbstract(entry: BibEntry): string {
+  return cleanBibText(entry.fields.abstract ?? '');
 }
 
 /** Get a boolean custom field (returns true if value is 'true'). */

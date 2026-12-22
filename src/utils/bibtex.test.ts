@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { getAuthors, getBoolField, getTitle, getVenue, getYear, parseBibtex } from './bibtex';
+import {
+  getAbstract,
+  getAuthors,
+  getBoolField,
+  getTitle,
+  getVenue,
+  getYear,
+  parseBibtex,
+} from './bibtex';
 
 describe('parseBibtex', () => {
   it('parses a basic article entry', () => {
@@ -119,6 +127,18 @@ describe('parseBibtex', () => {
     const entries = parseBibtex(bib);
     expect(entries[0].fields.selected).toBe('true');
     expect(entries[0].fields.abbr).toBe('J. Ex.');
+  });
+});
+
+describe('getAbstract', () => {
+  it('shows escaped characters without the backslash', () => {
+    const [entry] = parseBibtex('@article{a2020, abstract = {IoU of 89\\% --- on A\\&B}}');
+    expect(getAbstract(entry)).toBe('IoU of 89% — on A&B');
+  });
+
+  it('returns an empty string when there is no abstract', () => {
+    const [entry] = parseBibtex('@article{a2020, title = {T}}');
+    expect(getAbstract(entry)).toBe('');
   });
 });
 

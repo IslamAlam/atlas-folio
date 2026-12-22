@@ -5,6 +5,7 @@ import { linkAuthors, moreAuthorsSuffix } from '../../utils/authors';
 import type { BibEntry } from '../../utils/bibtex';
 import {
   CitationStyles,
+  getAbstract,
   getAuthors,
   getBoolField,
   getCleanBibtex,
@@ -102,7 +103,7 @@ function PublicationEntry({
   const authorList = authorsRaw ? authorsRaw.split(', ') : [];
   const venue = getVenue(entry);
   const year = getYear(entry);
-  const abstract = entry.fields.abstract ?? '';
+  const abstract = getAbstract(entry);
   const doi = entry.fields.doi ?? '';
   const arxiv = entry.fields.arxiv ?? '';
   const hal = entry.fields.hal ?? '';
