@@ -54,11 +54,40 @@ test('reading progress bar follows the scroll in every post opened from the blog
   for (let visit = 0; visit < 2; visit++) {
     await post.click();
     await expect(bar).toHaveAttribute('aria-valuenow', '0');
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect(bar).toHaveAttribute('aria-valuenow', '100');
+    // Lazy images can make the page taller after a scroll, so scroll until the end is reached.
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect(bar).toHaveAttribute('aria-valuenow', '100', { timeout: 500 });
+    }).toPass({ timeout: 10_000 });
     await page.goBack();
     await expect(bar).toHaveCount(0);
   }
+});
+
+test('reading progress bar updates when the page grows without a scroll', async ({ page }) => {
+  const bar = page.locator('#reading-progress');
+  // The bar's own value is compared with the real position, whatever images are still loading.
+  const position = () =>
+    page.evaluate(() => {
+      const { scrollHeight } = document.documentElement;
+      return String(Math.round((window.scrollY / (scrollHeight - window.innerHeight)) * 100));
+    });
+
+  await page.goto('/blog/');
+  await page.locator('main a.post-title').first().click();
+  await expect(bar).toHaveAttribute('aria-valuenow', '0');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(bar).not.toHaveAttribute('aria-valuenow', '0');
+
+  await page.evaluate(() => {
+    const block = document.createElement('div');
+    block.style.height = '5000px';
+    document.querySelector('main')?.append(block);
+  });
+  await expect(async () => {
+    expect(Number(await position())).toBeLessThan(100);
+    expect(await bar.getAttribute('aria-valuenow')).toBe(await position());
+  }).toPass({ timeout: 5000 });
 });
 
 test('publications page loads', async ({ page }) => {

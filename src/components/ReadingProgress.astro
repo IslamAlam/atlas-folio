@@ -37,5 +37,8 @@
 
   window.addEventListener('scroll', update, { passive: true });
   document.addEventListener('astro:page-load', update);
+  // Lazy-loaded images make the page taller without a scroll event. <html> is the one
+  // element that survives a View Transition, so a single observer covers every page.
+  new ResizeObserver(update).observe(document.documentElement);
   update();
 </script>
