@@ -152,6 +152,7 @@ export const site = {
       { label: 'Projects', href: '/projects/' },
       { label: 'Blog', href: '/blog/' },
       { label: 'Gallery', href: '/gallery/' },
+      { label: 'Travel', href: '/travel/' },
       {
         label: 'More',
         children: [
@@ -160,7 +161,6 @@ export const site = {
           { label: 'People', href: '/people/' },
           { label: 'Books', href: '/books/' },
           { label: 'Repositories', href: '/repositories/' },
-          { label: 'Travel', href: '/travel/' },
           { label: 'Contact', href: '/contact/' },
         ],
       },
@@ -244,7 +244,7 @@ export const site = {
     /** Show news/announcements section on the about page. */
     enabled: true,
     /** Enable vertical scroll if more than 3 items. */
-    scrollable: true,
+    scrollable: false,
     /** Max news items to show (undefined = show all). */
     limit: 5 as number | undefined,
   },
