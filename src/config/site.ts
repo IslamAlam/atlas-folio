@@ -143,7 +143,7 @@ export const site = {
      * `href` values are relative to the site root (base is prepended automatically).
      */
     items: [
-      { label: 'About', href: '/' },
+      { label: 'About', href: '/about/' },
       { label: 'CV', href: '/cv/' },
       { label: 'Publications', href: '/publications/' },
       { label: 'Projects', href: '/projects/' },
