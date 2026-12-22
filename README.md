@@ -94,7 +94,8 @@ your own as described below.
 2. **`src/data/about.mdx`** and **`about-short.mdx`**: the full bio for `/about/` and the short one
    on the home page.
 3. **`src/data/papers.bib`**: your publications. The header comment lists every supported field.
-   `yarn check:content` tells you if a key or file name doesn't follow the conventions.
+   `yarn import:orcid <your ORCID iD>` fills it from your ORCID record, and `yarn check:content`
+   tells you if a key or file name doesn't follow the conventions.
 4. **`src/data/cv.yml`** ([RenderCV](https://docs.rendercv.com) format), or
    **`src/data/resume.json`** ([JSON Resume](https://jsonresume.org)) with
    `site.cv.format = 'jsonresume'`.
