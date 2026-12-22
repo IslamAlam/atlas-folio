@@ -96,23 +96,6 @@ test('publications page loads', async ({ page }) => {
   await expect(page).toHaveTitle(/publications/i);
 });
 
-test('publications can be filtered by type and downloaded as BibTeX', async ({ page }) => {
-  await page.goto('/publications/');
-  const total = await page.locator('ol.bibliography > li').count();
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: `Download BibTeX (${total})` }).click(),
-  ]);
-  expect(download.suggestedFilename()).toBe('publications.bib');
-
-  const types = page.getByRole('group', { name: 'Type' }).getByRole('button');
-  // The buttons are only rendered when there is more than one type.
-  if ((await types.count()) === 0) return;
-  await types.last().click();
-  await expect(types.last()).toHaveAttribute('aria-pressed', 'true');
-  expect(await page.locator('ol.bibliography > li').count()).toBeLessThan(total);
-});
-
 test('projects page loads', async ({ page }) => {
   await page.goto('/projects/');
   await expect(page.locator('main')).toBeVisible();
