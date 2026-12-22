@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+
 import mdx from '@astrojs/mdx';
 import partytown from '@astrojs/partytown';
 import react from '@astrojs/react';
@@ -9,6 +11,10 @@ import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 
 import travelCountries from './src/data/travel-countries.json' with { type: 'json' };
+
+// Astro doesn't load `.env` into `process.env` for this file, so do it here.
+// Variables already set in the shell or CI win over the file.
+if (existsSync('.env')) process.loadEnvFile('.env');
 
 /**
  * Remark plugin: rewrite root-relative src/href inside raw HTML blocks in .md files.
