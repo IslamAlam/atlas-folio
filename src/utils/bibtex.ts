@@ -192,11 +192,13 @@ function cleanBibText(value: string): string {
     .replace(/--/g, '–');
 }
 
-/** Get the venue (journal, booktitle, publisher, howpublished). */
+/** Get the venue: journal, book, school or institution, publisher, or howpublished. */
 export function getVenue(entry: BibEntry): string {
   const raw =
     entry.fields.journal ??
     entry.fields.booktitle ??
+    entry.fields.school ??
+    entry.fields.institution ??
     entry.fields.publisher ??
     entry.fields.howpublished ??
     '';

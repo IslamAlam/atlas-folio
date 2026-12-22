@@ -239,6 +239,14 @@ describe('getAuthors', () => {
 });
 
 describe('getVenue', () => {
+  it.each([
+    ['phdthesis', 'school', 'ETH Zurich'],
+    ['techreport', 'institution', 'ETH Zurich'],
+  ])('returns where a %s was written', (type, field, value) => {
+    const [entry] = parseBibtex(`@${type}{a2020, ${field} = {${value}}}`);
+    expect(getVenue(entry)).toBe(value);
+  });
+
   it('returns journal when present (highest priority)', () => {
     const entry = {
       type: 'article',

@@ -46,9 +46,20 @@ export interface Publication {
 
 export type PublicationId = { doi: string; arxiv?: string };
 
+function decodeLink(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value; // a stray % that isn't an escape
+  }
+}
+
 /** Read a DOI or arXiv ID, bare or inside a URL. Returns null for anything else. */
 export function parsePublicationId(input: string): PublicationId | null {
-  const text = input.trim().replace(/^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)/i, '');
+  const trimmed = input.trim();
+  const link = /^https?:\/\/(?:dx\.)?doi\.org\/(.+)$/i.exec(trimmed);
+  // Only links are percent-encoded; a bare DOI is taken literally.
+  const text = link ? decodeLink(link[1]) : trimmed.replace(/^doi:\s*/i, '');
   const arxiv =
     /^(?:arxiv:|https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf)\/|10\.48550\/arxiv\.)?(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?\/?$/i.exec(
       text,

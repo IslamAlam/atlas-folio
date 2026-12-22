@@ -67,6 +67,12 @@ describe('parsePublicationId', () => {
     }),
   );
 
+  it('decodes DOI links but takes a bare DOI literally', () => {
+    expect(parsePublicationId('https://doi.org/10.1000/a%28b%29')?.doi).toBe('10.1000/a(b)');
+    expect(parsePublicationId('https://doi.org/10.1000/a%b')?.doi).toBe('10.1000/a%b');
+    expect(parsePublicationId('10.1000/a%28b')?.doi).toBe('10.1000/a%28b');
+  });
+
   it.each(['', 'hello', 'https://example.com/paper'])('rejects "%s"', (input) =>
     expect(parsePublicationId(input)).toBeNull(),
   );
