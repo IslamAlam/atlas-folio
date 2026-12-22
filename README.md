@@ -74,7 +74,8 @@ yarn dev                # http://localhost:4321
 
 `yarn setup` writes your name, links and site address to the config, lets you pick the pages in the
 menu, and clears the Einstein demo. It lists what it will change and asks before doing it. To look
-around the demo first, run it later, or use `--keep-demo` to fill in your details only.
+around the demo first, run it later, or use `--keep-demo` to fill in your details only. Then
+`yarn import:orcid` adds the papers on your ORCID record.
 
 Useful checks before pushing:
 
