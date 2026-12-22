@@ -6,6 +6,9 @@
  *   'jsonresume' — src/data/resume.json  (JSONResume schema v1)
  */
 
+import type { BibEntry } from './bibtex';
+import { getAuthors, getBoolField, getTitle, getVenue, getYear, sortByDate } from './bibtex';
+
 // ─── RenderCV types ──────────────────────────────────────────────────────────
 
 export interface RenderCVEntry {
@@ -39,6 +42,8 @@ export interface RenderCV {
     phone?: string;
     website?: string;
     summary?: string;
+    /** Heading of the publications section; set by getRenderCVData(), not in cv.yml. */
+    publications_title?: string;
     social_networks?: Array<{ network: string; username: string }>;
     sections: {
       education?: RenderCVEntry[];
@@ -131,6 +136,35 @@ export interface JSONResume {
   skills?: JSONResumeSkill[];
   languages?: JSONResumeLanguage[];
   interests?: JSONResumeInterest[];
+}
+
+// ─── Publications from papers.bib ────────────────────────────────────────────
+
+/** Where the CV's publications come from (`site.cv.publications`). */
+export type CVPublicationSource = 'selected' | 'all' | 'cv.yml';
+
+const THESIS_VENUE: Record<string, string> = {
+  phdthesis: 'PhD thesis',
+  mastersthesis: "Master's thesis",
+};
+
+/** papers.bib entries as RenderCV publications, newest first. */
+export function cvPublications(
+  entries: BibEntry[],
+  source: Exclude<CVPublicationSource, 'cv.yml'>,
+): RenderCVEntry[] {
+  return sortByDate(entries)
+    .filter((entry) => source === 'all' || getBoolField(entry, 'selected'))
+    .map((entry) => ({
+      title: getTitle(entry),
+      authors: getAuthors(entry).split(', ').filter(Boolean),
+      journal: [THESIS_VENUE[entry.type], getVenue(entry)].filter(Boolean).join(', '),
+      date: entry.fields.date ?? (getYear(entry) || undefined),
+      doi: entry.fields.doi,
+      url:
+        entry.fields.html ??
+        (entry.fields.arxiv ? `https://arxiv.org/abs/${entry.fields.arxiv}` : undefined),
+    }));
 }
 
 // ─── Utilities ───────────────────────────────────────────────────────────────

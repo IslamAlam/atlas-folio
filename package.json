@@ -1,7 +1,7 @@
 {
   "name": "atlas-folio",
   "description": "Astro theme for academic websites: BibTeX publications, in-browser CV PDF, photo gallery timeline and travel map. A fork of as-folio.",
-  "version": "1.6.3",
+  "version": "1.7.0",
   "author": "Islam Mansour",
   "homepage": "https://github.com/IslamAlam/atlas-folio",
   "repository": {
@@ -44,6 +44,7 @@
     "astro": ">=6.0.0"
   },
   "scripts": {
+    "setup": "node --strip-types scripts/setup.ts",
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build --timings && pagefind --site dist",
@@ -65,6 +66,7 @@
     "prepare": "husky",
     "citations:update": "node --strip-types scripts/update-citations.ts",
     "new:pub": "node --strip-types scripts/new-publication.ts",
+    "import:orcid": "node --strip-types scripts/import-orcid.ts",
     "check:content": "vitest run src/data"
   },
   "lint-staged": {
@@ -95,7 +97,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.5.2",
     "astro-icon": "^1.2.0",
-    "js-yaml": "^5.6.0",
+    "js-yaml": "^5.6.1",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^2.0.0",
     "medium-zoom": "^1.1.2",

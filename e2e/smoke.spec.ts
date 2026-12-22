@@ -47,6 +47,7 @@ test('reading progress bar follows the scroll in every post opened from the blog
 }) => {
   const bar = page.locator('#reading-progress');
   const post = page.locator('main a.post-title').first();
+  await page.setViewportSize({ width: 1280, height: 300 }); // so even a short post scrolls
 
   await page.goto('/blog/');
   // The second visit is the one that matters: the bar's script has already run by then, and
@@ -72,6 +73,7 @@ test('reading progress bar updates when the page grows without a scroll', async 
       const { scrollHeight } = document.documentElement;
       return String(Math.round((window.scrollY / (scrollHeight - window.innerHeight)) * 100));
     });
+  await page.setViewportSize({ width: 1280, height: 300 }); // so even a short post scrolls
 
   await page.goto('/blog/');
   await page.locator('main a.post-title').first().click();

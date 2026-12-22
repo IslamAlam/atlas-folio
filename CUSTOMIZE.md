@@ -37,6 +37,11 @@ This guide walks through every aspect of personalizing your atlas-folio site.
 
 ---
 
+> Starting from the template? `yarn setup` fills in your details and removes the demo content.
+> `yarn setup --dry-run` shows what it would do. The rest of this guide covers every option by hand.
+
+---
+
 ## 1. Deployment config
 
 Deployment is env-first. These values flow through the app like this:
@@ -297,6 +302,7 @@ Edit `src/data/papers.bib`. Standard BibTeX format with extra atlas-folio fields
   selected    = {true},               % show on the home page under Selected Publications
   abbr        = {J. Ex.},             % short venue badge (e.g. NeurIPS, Nature)
   abstract    = {Your abstract.},
+  topics      = {Relativity, Optics}, % filter buttons on /publications/
   annotation  = {Short note shown below authors as italic tooltip.},
   additional_info = {Workshop version also presented at ICML.},
   preview     = {paper-thumb.jpg},    % relative to publications.previewDir
@@ -327,6 +333,10 @@ Edit `src/data/papers.bib`. Standard BibTeX format with extra atlas-folio fields
 
 The publication page groups entries by year, newest first. BibTeX is parsed at build time — no runtime dependency.
 
+Above the list, visitors can filter by type (from the entry type: journal, conference, thesis and so
+on) and by topic (from `topics`). A row only appears when there are at least two options. "Download
+BibTeX" saves whatever is listed at that moment as one `.bib` file.
+
 ### Adding a publication
 
 `yarn new:pub` writes a new entry to `papers.bib` in the format above, with a valid citation key:
@@ -340,6 +350,21 @@ yarn new:pub                             # no DOI: asks for the details
 Add `--selected` to show it on the home page, `--abbr TGRS` to set the venue badge, or `--dry-run`
 to print the entry without saving it. The badge is otherwise reused from an earlier paper in the
 same venue or guessed from the venue name, so check it. Papers already in the file are refused.
+
+### Importing from ORCID
+
+`yarn import:orcid` adds every publication on an ORCID record that `papers.bib` doesn't have yet:
+
+```bash
+yarn import:orcid 0000-0002-1825-0097             # an ORCID iD or orcid.org link
+yarn import:orcid                                 # uses socials.orcid_id from site.ts
+yarn import:orcid 0000-0002-1825-0097 --dry-run   # print the entries without saving them
+```
+
+It reads the public part of the record, then gets each paper's details from doi.org the way
+`yarn new:pub` does. A preprint and its published version become one entry. Works without a DOI or
+arXiv ID are listed at the end so you can add them with `yarn new:pub`. Check the `abbr` badges
+afterwards, and mark the papers for your home page with `selected = {true}`.
 
 ### Dead-link check
 
@@ -386,6 +411,10 @@ publications: {
     supp: 'Supp',
     searchPlaceholder: 'Search publications…',
     noResults: 'No publications match your search.',
+    type: 'Type',
+    topic: 'Topic',
+    all: 'All',
+    download: 'Download BibTeX',
   },
 },
 ```
@@ -517,6 +546,14 @@ cv:
         highlights:
           - Teaching and research
 ```
+
+Publications don't go in this file. They come from `papers.bib`, on the page and in the PDF, and
+`site.cv.publications` picks which ones:
+
+- `'selected'` (default): entries marked `selected = {true}`
+- `'all'`: every entry
+- `'cv.yml'`: a list you type under `sections.publications` (`title`, `authors`, `journal`, `date`,
+  `doi`)
 
 ### JSONResume format (`src/data/resume.json`)
 

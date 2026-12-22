@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatCVDate, formatDateRange } from './cv';
+import { parseBibtex } from './bibtex';
+import { cvPublications, formatCVDate, formatDateRange } from './cv';
+import { buildCVPdfBytes } from './cv-pdf';
 
 describe('formatCVDate', () => {
   it('formats ISO year-month string', () => {
@@ -70,5 +72,48 @@ describe('formatDateRange', () => {
     const result = formatDateRange('2020', undefined);
     // end is undefined → "Present"; s !== e → "2020 – Present"
     expect(result).toMatch(/2020/);
+  });
+});
+
+describe('cvPublications', () => {
+  const entries = parseBibtex(`
+@article{doe2023, title = {Old {SAR} Paper}, author = {Doe, Jane}, journal = {TGRS}, year = {2023}, html = {https://example.com/p}}
+@phdthesis{doe2025thesis, title = {Thesis}, author = {Doe, Jane}, school = {ETH Zurich}, year = {2025}, doi = {10.1000/x}, selected = {true}}
+@inproceedings{roe2025, title = {Talk}, author = {Roe, R. and Doe, Jane}, booktitle = {IGARSS}, date = {2025-07}}
+`);
+
+  it('lists every entry, newest first', () => {
+    expect(cvPublications(entries, 'all').map((p) => p.title)).toEqual([
+      'Talk',
+      'Thesis',
+      'Old SAR Paper',
+    ]);
+  });
+
+  it('keeps only selected entries and names the kind of thesis', () => {
+    expect(cvPublications(entries, 'selected')).toEqual([
+      {
+        title: 'Thesis',
+        authors: ['Jane Doe'],
+        journal: 'PhD thesis, ETH Zurich',
+        date: 2025,
+        doi: '10.1000/x',
+        url: undefined,
+      },
+    ]);
+  });
+
+  it('falls back to the paper link without a DOI', () => {
+    expect(cvPublications(entries, 'all')[2].url).toBe('https://example.com/p');
+  });
+});
+
+describe('buildCVPdfBytes', () => {
+  it("builds a PDF when a co-author's name has letters the PDF font lacks", async () => {
+    const bytes = await buildCVPdfBytes({
+      name: 'Jane Doe',
+      sections: { publications: [{ title: 'β-decay', authors: ['Gülşen Şahin', '李雷'] }] },
+    });
+    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-');
   });
 });

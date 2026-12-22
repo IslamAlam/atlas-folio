@@ -66,11 +66,14 @@ corepack enable
 git clone https://github.com/<you>/<your-site>.git
 cd <your-site>
 
-cp .env.example .env   # set ASTRO_SITE to your domain
-
 yarn install
+yarn setup              # asks for your details and removes the demo content
 yarn dev                # http://localhost:4321
 ```
+
+`yarn setup` writes your name, links and site address to the config, lets you pick the pages in the
+menu, and clears the Einstein demo. It lists what it will change and asks before doing it. To look
+around the demo first, run it later, or use `--keep-demo` to fill in your details only.
 
 Useful checks before pushing:
 
@@ -82,8 +85,7 @@ yarn build          # production build, includes Pagefind indexing
 yarn test:e2e       # Playwright smoke tests against the build
 ```
 
-The demo content uses Albert Einstein as its persona, taken from as-folio's demo. Replace it with
-your own as described below.
+The demo content uses Albert Einstein as its persona, taken from as-folio's demo.
 
 ---
 
@@ -95,7 +97,8 @@ your own as described below.
 2. **`src/data/about.mdx`** and **`about-short.mdx`**: the full bio for `/about/` and the short one
    on the home page.
 3. **`src/data/papers.bib`**: your publications. The header comment lists every supported field.
-   `yarn check:content` tells you if a key or file name doesn't follow the conventions.
+   `yarn import:orcid <your ORCID iD>` fills it from your ORCID record, and `yarn check:content`
+   tells you if a key or file name doesn't follow the conventions.
 4. **`src/data/cv.yml`** ([RenderCV](https://docs.rendercv.com) format), or
    **`src/data/resume.json`** ([JSON Resume](https://jsonresume.org)) with
    `site.cv.format = 'jsonresume'`.

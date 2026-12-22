@@ -67,35 +67,7 @@ cv:
           - Evaluated patent applications while conducting independent research
           - Published four landmark papers in 1905 (Annus Mirabilis)
 
-    publications:
-      - title: 'On the Electrodynamics of Moving Bodies'
-        authors:
-          - Albert Einstein
-        doi: 10.1002/andp.19053221004
-        date: 1905-06
-        journal: Annalen der Physik
-
-      - title: 'Does the Inertia of a Body Depend Upon Its Energy Content?'
-        authors:
-          - Albert Einstein
-        doi: 10.1002/andp.19053231314
-        date: 1905-09
-        journal: Annalen der Physik
-
-      - title: 'Can Quantum-Mechanical Description of Physical Reality Be Considered Complete?'
-        authors:
-          - Albert Einstein
-          - Boris Podolsky
-          - Nathan Rosen
-        doi: 10.1103/PhysRev.47.777
-        date: 1935-05
-        journal: Physical Review
-
-      - title: 'On the General Theory of Relativity'
-        authors:
-          - Albert Einstein
-        date: 1915-11
-        journal: Prussian Academy of Sciences
+    # Publications come from papers.bib (see site.cv.publications in src/config/site.ts).
 
     awards:
       - name: Nobel Prize in Physics

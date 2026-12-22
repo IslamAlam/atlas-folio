@@ -23,33 +23,19 @@ import { parseArgs } from 'node:util';
 
 import { parseBibtex } from '../src/utils/bibtex.ts';
 import {
-  type CslWork,
-  doiUrl,
   findDuplicate,
   formatEntry,
   insertEntry,
   parsePublicationId,
   type Publication,
   publicationFromCsl,
-  type PublicationId,
 } from '../src/utils/new-publication.ts';
+import { fetchWork } from './fetch-work.ts';
 
 const BIB_PATH = join(process.cwd(), 'src/data/papers.bib');
-const TIMEOUT_MS = 20_000;
 
 const USAGE = `Usage: yarn new:pub [DOI or arXiv ID] [--abbr BADGE] [--selected] [--dry-run]
 Leave out the DOI to type the details in.`;
-
-async function fetchWork(id: PublicationId): Promise<CslWork> {
-  const res = await fetch(doiUrl(id.doi), {
-    headers: { Accept: 'application/vnd.citationstyles.csl+json' },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (res.status === 404) throw new Error(`doi.org doesn't know ${id.doi}. Check for a typo.`);
-  if (!res.ok)
-    throw new Error(`doi.org answered HTTP ${res.status} for ${id.doi}. Try again later.`);
-  return (await res.json()) as CslWork;
-}
 
 async function askForDetails(): Promise<Publication> {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
