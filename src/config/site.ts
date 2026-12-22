@@ -6,6 +6,7 @@
  * All configuration is fully typed — your editor will catch mistakes.
  */
 
+import type { CVPublicationSource } from '../utils/cv';
 import type { PaletteId } from '../utils/palettes';
 
 // ─── Navigation types (exported for use in Navbar.astro / SearchTrigger) ────
@@ -199,6 +200,13 @@ export const site = {
      *   builder for this format; set `pdfPath` to offer a static PDF instead.
      */
     format: 'rendercv' as 'rendercv' | 'jsonresume',
+    /**
+     * Publications on the CV page and in its PDF (only for `format: 'rendercv'`):
+     * 'selected' → entries in papers.bib marked `selected = {true}`
+     * 'all'      → every entry in papers.bib
+     * 'cv.yml'   → the list typed in cv.yml under `sections.publications`
+     */
+    publications: 'selected' as CVPublicationSource,
     /**
      * Static CV PDF under public/, e.g. '/assets/pdf/cv.pdf'. Only used when `format` is
      * 'jsonresume'; leave undefined for 'rendercv'.

@@ -518,6 +518,14 @@ cv:
           - Teaching and research
 ```
 
+Publications don't go in this file. They come from `papers.bib`, on the page and in the PDF, and
+`site.cv.publications` picks which ones:
+
+- `'selected'` (default): entries marked `selected = {true}`
+- `'all'`: every entry
+- `'cv.yml'`: a list you type under `sections.publications` (`title`, `authors`, `journal`, `date`,
+  `doi`)
+
 ### JSONResume format (`src/data/resume.json`)
 
 Standard [JSONResume](https://jsonresume.org/) schema. Set `site.cv.format: 'jsonresume'`.

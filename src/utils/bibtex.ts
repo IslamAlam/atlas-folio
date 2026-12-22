@@ -146,6 +146,20 @@ export function getDateSortKey(entry: BibEntry): string {
   return `${year}${(month ?? '').padStart(2, '0')}${(day ?? '').padStart(2, '0')}`;
 }
 
+/** Sort entries newest first: by year, then by `date`. Undated ones keep their order in the file. */
+export function sortByDate(entries: BibEntry[]): BibEntry[] {
+  return [...entries].sort((a, b) => {
+    const yearCmp = getYear(b) - getYear(a);
+    if (yearCmp !== 0) return yearCmp;
+
+    const dateA = getDateSortKey(a);
+    const dateB = getDateSortKey(b);
+    if (dateA && dateB) return dateB.localeCompare(dateA);
+    if (dateA) return -1;
+    return dateB ? 1 : 0;
+  });
+}
+
 /** Get formatted authors string: "First Last, First Last, ..." */
 export function getAuthors(entry: BibEntry): string {
   return formatNameList(entry.fields.author ?? '');
