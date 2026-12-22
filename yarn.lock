@@ -1424,12 +1424,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@iconify-json/tabler@npm:^1.2.52":
-  version: 1.2.52
-  resolution: "@iconify-json/tabler@npm:1.2.52"
+"@iconify-json/tabler@npm:^1.2.53":
+  version: 1.2.53
+  resolution: "@iconify-json/tabler@npm:1.2.53"
   dependencies:
     "@iconify/types": "npm:*"
-  checksum: 10c0/cf65bd097d567c7d66739e8d1b8cc8c6f26b740e946acb7cbdab096a2bbf42833667e3ec0699ec2f8701fce73fb5210aed1041763690c9246b8f6d48c063f7f3
+  checksum: 10c0/4e4d4bad02e5ba82e2980db916448a2ce35c0eccf825539359d7b3d7c9d4f5737084a3fa1aa9b84fad7dcd23fb83f1c8c87c06fc8bb0f93cd967b0812fbca1a9
   languageName: node
   linkType: hard
 
@@ -4125,7 +4125,7 @@ __metadata:
     "@iconify-json/fa-regular": "npm:^1.2.2"
     "@iconify-json/fa-solid": "npm:^1.2.2"
     "@iconify-json/flag": "npm:^1.2.18"
-    "@iconify-json/tabler": "npm:^1.2.52"
+    "@iconify-json/tabler": "npm:^1.2.53"
     "@microsoft/clarity": "npm:^1.0.2"
     "@playwright/test": "npm:^1.66.1"
     "@resvg/resvg-js": "npm:^2.6.2"
