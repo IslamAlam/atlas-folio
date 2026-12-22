@@ -55,10 +55,7 @@ citiesByCountry.forEach((list) => {
         </div>
       </div>
 
-      <p class="intro">
-        I love getting outdoors — cycling, hiking, and road trips, all part of backpacking and
-        traveling, have taken me to all of these places. Zoom and pan to explore.
-      </p>
+      {site.pages.travel.intro && <p class="intro">{site.pages.travel.intro}</p>}
 
       <div id="travel-map" class="travel-map"></div>
 

@@ -30,6 +30,7 @@ const {
 } = Astro.props;
 
 const pageTitle = title === site.author.name ? title : `${title} | ${site.author.name}`;
+const ogTitle = isHome && site.og.title ? site.og.title : pageTitle;
 const canonicalURL = new URL(Astro.url.pathname, site.url);
 // Prepend base path to root-relative images before resolving to absolute URL
 const resolvedImage = image?.startsWith('/')
@@ -110,13 +111,13 @@ const personJsonLd = isHome ? JSON.stringify({
     {
       site.og.enabled && (
         <>
-          <meta property="og:title" content={pageTitle} />
+          <meta property="og:title" content={ogTitle} />
           <meta property="og:description" content={description} />
           <meta property="og:url" content={canonicalURL} />
           <meta property="og:type" content="website" />
           {ogImage && <meta property="og:image" content={ogImage} />}
           <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
-          <meta name="twitter:title" content={pageTitle} />
+          <meta name="twitter:title" content={ogTitle} />
           <meta name="twitter:description" content={description} />
           {ogImage && <meta name="twitter:image" content={ogImage} />}
           {site.socials.x_username && <meta name="twitter:site" content={`@${site.socials.x_username}`} />}

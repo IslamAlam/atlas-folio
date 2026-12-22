@@ -163,19 +163,20 @@ function ogCard(title: string, description: string | undefined, type: string, la
           { style: { fontSize: 20, color: '#aaaaaa', fontWeight: 400 } },
           hostname,
         ),
-        React.createElement(
-          'div',
-          {
-            style: {
-              fontSize: 16,
-              color: accent,
-              fontWeight: 700,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
+        site.og.cardLabel &&
+          React.createElement(
+            'div',
+            {
+              style: {
+                fontSize: 16,
+                color: accent,
+                fontWeight: 700,
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+              },
             },
-          },
-          'as-folio',
-        ),
+            site.og.cardLabel,
+          ),
       ),
     ),
   );
@@ -191,10 +192,12 @@ export async function getStaticPaths(): Promise<GetStaticPathsResult> {
     {
       params: { path: 'site' },
       props: {
-        title: site.author.name,
+        title: site.og.title || site.author.name,
         description: site.description,
         type: 'website',
-        label: [site.author.jobTitle, site.author.affiliation].filter(Boolean).join(' · '),
+        label: [site.og.title && site.author.name, site.author.jobTitle, site.author.affiliation]
+          .filter(Boolean)
+          .join(' · '),
       },
     },
     ...posts.map((post) => ({
