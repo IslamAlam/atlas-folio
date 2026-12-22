@@ -6,6 +6,40 @@ import { describe, expect, it } from 'vitest';
 import { PALETTE_VARIABLES, PALETTES, resolvePalettes } from './palettes';
 
 const css = readFileSync(resolve(__dirname, '../styles/_palettes.css'), 'utf8');
+const baseCss = readFileSync(resolve(__dirname, '../styles/_colors.css'), 'utf8');
+
+/** Text/background pairs that must reach WCAG AA (4.5:1) in every palette and mode. */
+const CONTRAST_PAIRS: [string, string][] = [
+  ['--global-text-color', '--global-bg-color'],
+  ['--global-text-color-light', '--global-bg-color'],
+  ['--global-theme-color', '--global-bg-color'],
+  // Tag pills and the current pagination page
+  ['--global-hover-text-color', '--global-theme-color'],
+  // Category pills (PostMeta, category pages)
+  ['--global-hover-text-color', '--global-text-color-light'],
+  ['--global-footer-text-color', '--global-footer-bg-color'],
+];
+
+/**
+ * The classic palette's variables from _colors.css: the light `:root` blocks, plus the dark
+ * block on top for `dark`, with `var(--x)` references resolved.
+ */
+function classicValues(dark: boolean): Map<string, string> {
+  const vars = new Map<string, string>();
+  const read = (body: string) => {
+    for (const m of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) vars.set(m[1], m[2].trim());
+  };
+  for (const m of baseCss.matchAll(/:root\s*\{([^}]*)\}/g)) read(m[1]);
+  if (dark) {
+    const start = baseCss.indexOf("html[data-theme='dark'] {");
+    read(baseCss.slice(start, baseCss.indexOf('}', start)));
+  }
+  const resolveVar = (value: string, depth = 0): string => {
+    const ref = /^var\((--[\w-]+)\)$/.exec(value);
+    return ref && depth < 10 ? resolveVar(vars.get(ref[1]) ?? '', depth + 1) : value;
+  };
+  return new Map([...vars].map(([k, v]) => [k, resolveVar(v)]));
+}
 
 /** The variables (name → value) set by the block whose selector is exactly `selector`. */
 function blockValues(selector: string): Map<string, string> | undefined {
@@ -64,20 +98,29 @@ describe('palettes', () => {
         `html[data-palette='${id}'][data-theme='dark']`,
       ]) {
         const v = blockValues(selector);
-        const pairs: [string, string][] = [
-          ['--global-text-color', '--global-bg-color'],
-          ['--global-text-color-light', '--global-bg-color'],
-          ['--global-theme-color', '--global-bg-color'],
-          ['--global-hover-text-color', '--global-theme-color'],
-          ['--global-footer-text-color', '--global-footer-bg-color'],
-        ];
-        for (const [fg, bg] of pairs) {
+        for (const [fg, bg] of CONTRAST_PAIRS) {
           const ratio = contrast(v?.get(fg) ?? '', v?.get(bg) ?? '');
           expect(ratio, `${selector}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
         }
       }
     });
   }
+
+  it('classic meets WCAG AA text contrast (4.5:1) in both modes', () => {
+    for (const dark of [false, true]) {
+      const v = classicValues(dark);
+      for (const [fg, bg] of CONTRAST_PAIRS) {
+        const [a, b] = [v.get(fg) ?? '', v.get(bg) ?? ''];
+        // Skip pairs whose value isn't a plain #rrggbb (e.g. color-mix); none of the pairs above are.
+        expect(a, `classic ${dark ? 'dark' : 'light'}: ${fg}`).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(b, `classic ${dark ? 'dark' : 'light'}: ${bg}`).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(
+          contrast(a, b),
+          `classic ${dark ? 'dark' : 'light'}: ${fg} on ${bg}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
 
   it('has no CSS block for a palette that is not in PALETTES', () => {
     const ids = new Set<string>(PALETTES.map((p) => p.id));

@@ -1,3 +1,21 @@
-This is the short bio shown on the home page, from `src/data/about-short.mdx`. Keep it to two short paragraphs: what you work on now, and where you trained. The [full story](/about/) lives in `src/data/about.mdx`.
+import AboutExploreCards from '@components/AboutExploreCards.astro';
+// Short bio for the home page. Keep it to two short paragraphs: what you work on now, and where
+// you trained. The full story lives in src/data/about.mdx (the /about/ page), and the one-line
+// research summary above this comes from site.author.researchSummary in src/config/site.ts
+// (leave it empty to hide it). The cards are optional: delete them or pass your own `cards`.
 
-The research summary in large type above comes from `site.author.researchSummary` in `src/config/site.ts`. Leave it empty to hide it.
+I'm a theoretical physicist at the Institute for Advanced Study in Princeton, where I work on a unified field theory that would bring gravitation and electromagnetism into a single geometric framework.
+
+Before Princeton I directed the Kaiser Wilhelm Institute for Physics in Berlin. I earned my doctorate at the University of Zurich in 1905, the same year I wrote the papers on light quanta, Brownian motion and special relativity while working at the Swiss patent office in Bern.
+
+<AboutExploreCards
+  cards={[
+    {
+      href: '/travel/',
+      title: 'Travel map',
+      subtitle: 'Where I have lived and lectured, from Bern to Tokyo',
+    },
+    { href: '/cv/', title: 'Curriculum vitae', subtitle: 'Read it here or download it as a PDF' },
+    { href: '/gallery/', title: 'Gallery', subtitle: 'Photo albums, sorted by year' },
+  ]}
+/>
