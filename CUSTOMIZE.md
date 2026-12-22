@@ -495,7 +495,7 @@ img: /assets/img/projects/my-project.jpg
 img_alt: 'Screenshot of the project'
 github: username/repo # links to GitHub
 github_stars: username/repo # shows live star count
-url: https://project-website.com # external URL
+url: https://project-website.com # button on the project page
 importance: 1 # sort order (lower = first)
 category: open source # groups cards under this heading
 redirect: https://external-url.com # redirect instead of showing project page
