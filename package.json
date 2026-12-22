@@ -44,6 +44,7 @@
     "astro": ">=6.0.0"
   },
   "scripts": {
+    "setup": "node --strip-types scripts/setup.ts",
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build --timings && pagefind --site dist",

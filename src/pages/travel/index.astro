@@ -3,8 +3,21 @@ import { site } from '@config/site';
 import Page from '@layouts/Page.astro';
 import { Icon } from 'astro-icon/components';
 
-import cities from '../../data/travel-cities.json';
-import countries from '../../data/travel-countries.json';
+import citiesData from '../../data/travel-cities.json';
+import countriesData from '../../data/travel-countries.json';
+
+interface TravelCity {
+  city: string;
+  region?: string;
+  country: string;
+  countryCode: string;
+  lat: number;
+  lon: number;
+}
+
+// Typed here because an empty list ([]) would otherwise have no known shape.
+const cities: TravelCity[] = citiesData;
+const countries: { countryCode: string; country: string }[] = countriesData;
 
 const countryCount = countries.length;
 const cityCount = cities.length;
@@ -25,7 +38,6 @@ const mapCities = cities.map((c) => ({
 
 // Group cities by country so the country list below can show a city count
 // and each expanded country lists its cities. Computed once at build time.
-type TravelCity = (typeof cities)[number];
 const citiesByCountry = new Map<string, TravelCity[]>();
 cities.forEach((c) => {
   if (!citiesByCountry.has(c.countryCode)) citiesByCountry.set(c.countryCode, []);

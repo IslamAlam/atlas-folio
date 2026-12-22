@@ -23,6 +23,17 @@ const NEWS_DIR = path.join(ROOT, 'src/content/announcements');
 const bibRaw = readFileSync(BIB_PATH, 'utf8');
 const entries = parseBibtex(bibRaw);
 
+const listFiles = (dir: string) => readdirSync(dir).filter((f) => !f.startsWith('.'));
+const previewFiles = listFiles(PREVIEW_DIR);
+const pdfFiles = listFiles(PDF_DIR);
+const newsFiles = listFiles(NEWS_DIR);
+const coauthors = Object.entries(
+  (yaml.load(readFileSync(path.join(ROOT, 'src/data/coauthors.yml'), 'utf8')) ?? {}) as Record<
+    string,
+    { url?: string; scholar?: string; orcid?: string }
+  >,
+);
+
 /** YYYY-venue-topic.jpg: year first, then at least two lowercase hyphenated parts. */
 const PREVIEW_NAME = /^(\d{4})(-[a-z0-9]+){2,}\.jpg$/;
 /** Lowercase words joined by hyphens, e.g. 2022-eusar-forest-height.pdf. */
@@ -80,7 +91,6 @@ const isUrl = (v: string) => /^https?:\/\/\S+$/.test(v);
 describe('papers.bib', () => {
   it('parses every entry (none silently dropped)', () => {
     const declared = bibRaw.match(/^\s*@\w+\s*\{/gm) ?? [];
-    expect(entries.length).toBeGreaterThan(0);
     expect(entries.length).toBe(declared.length);
   });
 
@@ -161,19 +171,18 @@ describe('papers.bib', () => {
   });
 });
 
-describe('publication previews', () => {
-  const files = readdirSync(PREVIEW_DIR).filter((f) => !f.startsWith('.'));
+describe.skipIf(previewFiles.length === 0)('publication previews', () => {
   const referenced = new Set(entries.map((e) => e.fields.preview).filter(Boolean));
 
-  it.each(files)('%s is named YYYY-venue-topic.jpg', (file) => {
+  it.each(previewFiles)('%s is named YYYY-venue-topic.jpg', (file) => {
     expect(file).toMatch(PREVIEW_NAME);
   });
 
-  it.each(files)('%s is used by a papers.bib entry', (file) => {
+  it.each(previewFiles)('%s is used by a papers.bib entry', (file) => {
     expect(referenced.has(file)).toBe(true);
   });
 
-  it.each(files)('%s is web-sized', async (file) => {
+  it.each(previewFiles)('%s is web-sized', async (file) => {
     const full = path.join(PREVIEW_DIR, file);
     const { width = 0, height = 0 } = await sharp(full).metadata();
     expect(width).toBeLessThanOrEqual(MAX_PREVIEW_WIDTH);
@@ -182,18 +191,14 @@ describe('publication previews', () => {
   });
 });
 
-describe('public PDFs', () => {
-  const files = readdirSync(PDF_DIR).filter((f) => !f.startsWith('.'));
-
-  it.each(files)('%s is lowercase-hyphenated', (file) => {
+describe.skipIf(pdfFiles.length === 0)('public PDFs', () => {
+  it.each(pdfFiles)('%s is lowercase-hyphenated', (file) => {
     expect(file).toMatch(PDF_NAME);
   });
 });
 
-describe('news (announcements)', () => {
-  const files = readdirSync(NEWS_DIR).filter((f) => !f.startsWith('.'));
-
-  it.each(files)('%s is named YYYY-MM-slug.md and matches its date', (file) => {
+describe.skipIf(newsFiles.length === 0)('news (announcements)', () => {
+  it.each(newsFiles)('%s is named YYYY-MM-slug.md and matches its date', (file) => {
     const m = NEWS_NAME.exec(file);
     expect(m, 'name it YYYY-MM-slug.md').not.toBeNull();
     const front = readFileSync(path.join(NEWS_DIR, file), 'utf8').match(/^---\n([\s\S]*?)\n---/);
@@ -204,11 +209,8 @@ describe('news (announcements)', () => {
   });
 });
 
-describe('coauthors.yml', () => {
-  const coauthors = yaml.load(readFileSync(path.join(ROOT, 'src/data/coauthors.yml'), 'utf8')) as
-    Record<string, { url?: string; scholar?: string; orcid?: string }> | undefined;
-
-  it.each(Object.entries(coauthors ?? {}))('%s has valid links', (_name, entry) => {
+describe.skipIf(coauthors.length === 0)('coauthors.yml', () => {
+  it.each(coauthors)('%s has valid links', (_name, entry) => {
     if (entry.url) expect(entry.url).toMatch(/^https?:\/\/\S+$/);
     if (entry.orcid) expect(entry.orcid).toMatch(/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/);
   });
