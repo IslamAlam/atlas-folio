@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.10.0](https://github.com/IslamAlam/atlas-folio/compare/v1.9.3...v1.10.0) (2026-12-23)
+
+
+### Features
+
+* count citations through arXiv for papers without a DOI ([3d9c895](https://github.com/IslamAlam/atlas-folio/commit/3d9c8958e3c27b018623230705cb1a078166e207))
+* label the OpenAlex citation count "Cited by" ([ad5dce9](https://github.com/IslamAlam/atlas-folio/commit/ad5dce9b4095f98c497ddcb865d018920a97e7bc))
+* show the citation badges in one size and order ([1a7aced](https://github.com/IslamAlam/atlas-folio/commit/1a7aced0c4f685942ac4806207f9626c4c7c67a7))
+* show the Google Scholar icon and "cite" at zero citations ([fdd92a7](https://github.com/IslamAlam/atlas-folio/commit/fdd92a75e0ac854e9d3c15ea76b88a64e2f9f727))
+* show the Google Scholar icon and "cite" at zero citations ([1160f62](https://github.com/IslamAlam/atlas-folio/commit/1160f621eeb2815796b140b9cf39ab5da76171f2))
+
+
+### Bug Fixes
+
+* make the Dimensions citation badge show up in the publication list ([781ae56](https://github.com/IslamAlam/atlas-folio/commit/781ae5682c5bdd237cb345e772f5fdeadb3339aa))
+* make the Dimensions citation badge show up in the publication list ([a9ce5dc](https://github.com/IslamAlam/atlas-folio/commit/a9ce5dc2be10e7ce0667c685accb5cb4a1cda592))
+
 ## [1.9.3](https://github.com/IslamAlam/atlas-folio/compare/v1.9.2...v1.9.3) (2026-12-22)
 
 
