@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.10.1](https://github.com/IslamAlam/atlas-folio/compare/v1.10.0...v1.10.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* refuse talk dates that aren't in the calendar ([fa86dd1](https://github.com/IslamAlam/atlas-folio/commit/fa86dd1699c65b904556cbb7ef1a066dacae4c09))
+* refuse talk dates that aren't in the calendar ([9ad963b](https://github.com/IslamAlam/atlas-folio/commit/9ad963b29d2cd3994c1cd214e50772a378c346bb))
+
 ## [1.10.0](https://github.com/IslamAlam/atlas-folio/compare/v1.9.3...v1.10.0) (2026-12-23)
 
 
