@@ -17,6 +17,10 @@ describe('parseTalks', () => {
 
   it('names a wrong date or a misspelled field', () => {
     expect(() => parseTalks('- { id: a, title: T, event: E, date: June }')).toThrow('YYYY-MM');
+    expect(() => parseTalks('- { id: a, title: T, event: E, date: "2023-02-29" }')).toThrow(
+      'calendar',
+    );
+    expect(parseTalks('- { id: a, title: T, event: E, date: "2024-02-29" }')).toHaveLength(1);
     expect(() => parseTalks('- { id: a, title: T, event: E, date: 2024, slide: x }')).toThrow(
       'slide',
     );
