@@ -1,13 +1,13 @@
 /**
  * update-citations.ts
  *
- * Fetches up-to-date citation counts for every publication that has both a
- * `doi` and a `google_scholar_id` field in papers.bib, then writes the results
+ * Fetches up-to-date citation counts for every publication that has a
+ * `google_scholar_id` and a `doi` (or else an `arxiv` ID) in papers.bib, then writes the results
  * to src/data/citations.yml.
  *
  * Citation counts come from the OpenAlex API (https://openalex.org) — a fully
- * open, no-auth scholarly graph. The counts are a close approximation to Google
- * Scholar's numbers and are updated within days of a new citation appearing.
+ * open, no-auth scholarly graph. The counts can differ from Google Scholar's,
+ * which has no public API.
  *
  * Usage:
  *   yarn citations:update
@@ -20,7 +20,7 @@ import { join } from 'node:path';
 
 import * as yaml from 'js-yaml';
 
-import { parseBibtex } from '../src/utils/bibtex.ts';
+import { getCitationDoi, parseBibtex } from '../src/utils/bibtex.ts';
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -84,12 +84,12 @@ async function main(): Promise<void> {
   const bibRaw = readFileSync(bibPath, 'utf8');
   const entries = parseBibtex(bibRaw);
 
-  // Find entries that have both a google_scholar_id and a doi
-  const targets = entries.filter((e) => e.fields.google_scholar_id && e.fields.doi);
+  // Find entries that have a google_scholar_id and a DOI or arXiv ID
+  const targets = entries.filter((e) => e.fields.google_scholar_id && getCitationDoi(e));
 
   if (targets.length === 0) {
     console.log(
-      'No entries with both google_scholar_id and doi found in papers.bib — nothing to update.',
+      'No entries with a google_scholar_id and a doi or arxiv found in papers.bib — nothing to update.',
     );
     return;
   }
@@ -113,7 +113,7 @@ async function main(): Promise<void> {
   console.log(`\nFetching citation counts for ${targets.length} publication(s) via OpenAlex…\n`);
 
   for (const entry of targets) {
-    const doi = entry.fields.doi!;
+    const doi = getCitationDoi(entry);
     const gid = entry.fields.google_scholar_id!;
 
     process.stdout.write(`  [${entry.key}] DOI: ${doi} … `);
@@ -136,11 +136,10 @@ async function main(): Promise<void> {
 
   // Write updated citations.yml
   const header = [
-    '# Google Scholar citation counts for the publications page.',
+    '# Citation counts for the "Cited by" badges on the publications page.',
     '#',
     '# Keys are google_scholar_id values from papers.bib.',
-    '# Counts sourced from OpenAlex (https://openalex.org) — a close approximation',
-    '# to Google Scholar citation counts, updated within days of a new citation.',
+    '# Counts come from OpenAlex (https://openalex.org) and can differ from Google Scholar.',
     '#',
     `# Last updated: ${new Date().toISOString().split('T')[0]}`,
     '# To refresh: yarn citations:update',

@@ -326,7 +326,7 @@ Edit `src/data/papers.bib`. Standard BibTeX format with extra atlas-folio fields
   % ── Citation metric badges (all optional) ───────────────────────────────
   google_scholar_id = {PAPER_ID},   % paper-level Scholar ID (from citation_for_view= in URL)
   altmetric         = {true},       % {true} uses DOI; or supply an explicit Altmetric ID
-  dimensions        = {true},       % {true} uses DOI
+  dimensions        = {true},       % {true} uses the DOI, or else the arXiv ID; hidden at zero citations
   inspirehep_id     = {12345},      % InspireHEP literature record ID
 }
 ```
@@ -464,7 +464,7 @@ Supported keys per entry: `url` (profile link), `scholar` (Google Scholar ID), `
 
 ### Citation counts
 
-Citation counts for Google Scholar badges come from `src/data/citations.yml`, keyed by the `google_scholar_id` BibTeX field:
+The “Cited by” badges link to Google Scholar, but their counts come from [OpenAlex](https://openalex.org) and can differ from Scholar's. They are stored in `src/data/citations.yml`, keyed by the `google_scholar_id` BibTeX field:
 
 ```yaml
 # src/data/citations.yml — auto-generated, do not edit by hand
@@ -476,6 +476,8 @@ qyhmnyLat1gC: 14200 # EPR paper
 ```bash
 yarn citations:update
 ```
+
+Papers are looked up by `doi`, or by `arxiv` when they have no DOI.
 
 This calls the [OpenAlex API](https://openalex.org) (free, no auth) to fetch current counts for every paper that has both `doi` and `google_scholar_id` set. Results are written back to `citations.yml`.
 

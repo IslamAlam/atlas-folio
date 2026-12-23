@@ -4,6 +4,7 @@ import {
   getAbstract,
   getAuthors,
   getBoolField,
+  getCitationDoi,
   getCleanBibtex,
   getKind,
   getTitle,
@@ -290,6 +291,18 @@ describe('getTopics', () => {
 
   it('stays out of the copyable citation', () => {
     expect(getCleanBibtex(entry)).not.toContain('topics');
+  });
+});
+
+describe('getCitationDoi', () => {
+  it.each([
+    [{ doi: '10.1000/x', arxiv: '2604.17920' }, '10.1000/x'],
+    [{ arxiv: '2604.17920' }, '10.48550/arXiv.2604.17920'],
+    [{ arxiv: 'arXiv:2604.17920v2' }, '10.48550/arXiv.2604.17920'],
+    [{}, ''],
+  ])('%j → %s', (fields, doi) => {
+    const entry = { type: 'article', key: 'k', fields: fields as Record<string, string> };
+    expect(getCitationDoi(entry)).toBe(doi);
   });
 });
 

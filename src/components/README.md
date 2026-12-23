@@ -285,17 +285,23 @@ search, year filtering, and expandable abstract/BibTeX panels.
 
 ---
 
-### `BadgeSet.astro`
+### `BadgeSet.tsx`
 
-Renders Altmetric, Dimensions, Google Scholar, and InspireHEP badge iframes for a
-publication.
+The row of metric badges for one publication, in this order: "Cited by" (OpenAlex
+count, links to Google Scholar), Altmetric,
+Dimensions, InspireHEP. All are 110×20 (set under `.badges` in `global.css`). The Altmetric and
+Dimensions widget scripts are loaded by the page; papers without mentions or citations show no
+badge for them.
 
 **Props:**
 
 - `doi?: string`
-- `scholarId?: string`
-- `inspireId?: string`
-- `badges: { altmetric, dimensions, googleScholar, inspirehep }`
+- `arxiv?: string` — Altmetric lookup when there is no DOI
+- `citationDoi?: string` — DOI for the Dimensions count, from `getCitationDoi()`
+- `altmetricId?: string` — Explicit Altmetric ID, overrides DOI/arXiv
+- `scholarUserId?: string`, `googleScholarId?: string`, `scholarCount?: number`
+- `inspirehepId?: string`
+- `showGoogleScholar`, `showAltmetric`, `showDimensions`, `showInspireHEP` — all `boolean`
 
 ---
 

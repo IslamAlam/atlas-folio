@@ -1,5 +1,5 @@
 ---
-import { InspireHEPBadge } from '@components/publications/InspireHEPBadge.tsx';
+import { BadgeSet } from '@components/publications/BadgeSet.tsx';
 import { site } from '@config/site';
 import Page from '@layouts/Page.astro';
 import type { CoauthorMap } from '@utils/authors';
@@ -8,6 +8,7 @@ import { withBase } from '@utils/base';
 import {
   getAbstract,
   getAuthors,
+  getCitationDoi,
   getCleanBibtex,
   getExaminers,
   getTitle,
@@ -79,25 +80,8 @@ const authorLinks = linkAuthors(authorsRaw.split(', '), coauthors, authorLastNam
 const examinersRaw = getExaminers(entry);
 const examinerLinks = examinersRaw ? linkAuthors(examinersRaw.split(', '), coauthors, '') : [];
 
-// Google Scholar badge — two variants for light/dark theme
 const citations = (yaml.load(citationsRaw) ?? {}) as Record<string, number>;
 const scholarCount = googleScholarId ? citations[googleScholarId] : undefined;
-const scholarLabel =
-  scholarCount !== undefined
-    ? scholarCount >= 1000
-      ? `${Math.round(scholarCount / 100) / 10}K`
-      : String(scholarCount)
-    : 'cite';
-const scholarProfileUrl =
-  googleScholarId && scholarUserId
-    ? `https://scholar.google.com/citations?view_op=view_citation&hl=en&user=${scholarUserId}&citation_for_view=${scholarUserId}:${googleScholarId}`
-    : undefined;
-const scholarBadgeLight = scholarProfileUrl
-  ? `https://img.shields.io/badge/scholar-${encodeURIComponent(scholarLabel)}-4285F4?logo=googlescholar&labelColor=f6f8fa&style=flat`
-  : undefined;
-const scholarBadgeDark = scholarProfileUrl
-  ? `https://img.shields.io/badge/scholar-${encodeURIComponent(scholarLabel)}-4c8bf5?logo=googlescholar&labelColor=21262d&logoColor=8ab4f8&style=flat`
-  : undefined;
 
 // Altmetric: explicit ID overrides DOI/arXiv when value is not "true"
 const altmetricExplicitId =
@@ -107,7 +91,8 @@ const showAltmetric = !!(
   altmetricField &&
   (altmetricExplicitId || doi || arxiv)
 );
-const showDimensions = !!(site.publications.badges.dimensions && dimensionsField && doi);
+const citationDoi = getCitationDoi(entry);
+const showDimensions = !!(site.publications.badges.dimensions && dimensionsField && citationDoi);
 const showGoogleScholar = !!(
   site.publications.badges.googleScholar &&
   googleScholarId &&
@@ -169,7 +154,9 @@ const breadcrumbLd = {
     {showAltmetric && (
       <script is:inline src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js" />
     )}
-    {showDimensions && <script is:inline async src="https://badge.dimensions.ai/badge.js" />}
+    {showDimensions && (
+      <script is:inline async src="https://badge.dimensions.ai/static/ai/badge.js" />
+    )}
   </Fragment>
 
   <div class="post">
@@ -305,74 +292,21 @@ const breadcrumbLd = {
       <!-- Metric badges row -->
       {hasBadges && (
         <div class="pub-badges">
-          {showAltmetric && (
-            <>
-              {altmetricExplicitId ? (
-                <div
-                  class="altmetric-embed"
-                  data-badge-type="2"
-                  data-badge-popover="right"
-                  data-altmetric-id={altmetricExplicitId}
-                />
-              ) : doi ? (
-                <div
-                  class="altmetric-embed"
-                  data-badge-type="2"
-                  data-badge-popover="right"
-                  data-doi={doi}
-                />
-              ) : (
-                <div
-                  class="altmetric-embed"
-                  data-badge-type="2"
-                  data-badge-popover="right"
-                  data-arxiv-id={arxiv}
-                />
-              )}
-            </>
-          )}
-          {showDimensions && doi && (
-            <span
-              class="__dimensions_badge_embed__"
-              data-doi={doi}
-              data-legend="hover-right"
-              data-style="small_rectangle"
-            />
-          )}
-          {showGoogleScholar && scholarBadgeLight && scholarBadgeDark && scholarProfileUrl && (
-            <a
-              href={scholarProfileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style="line-height:0"
-            >
-              <img
-                src={scholarBadgeLight}
-                alt={
-                  scholarCount !== undefined
-                    ? `Google Scholar: ${scholarCount} citations`
-                    : 'Google Scholar'
-                }
-                class="only-light"
-                loading="lazy"
-                style="height:20px;vertical-align:middle"
-              />
-              <img
-                src={scholarBadgeDark}
-                alt={
-                  scholarCount !== undefined
-                    ? `Google Scholar: ${scholarCount} citations`
-                    : 'Google Scholar'
-                }
-                class="only-dark"
-                loading="lazy"
-                style="height:20px;vertical-align:middle"
-              />
-            </a>
-          )}
-          {showInspireHEP && inspirehepId && (
-            <InspireHEPBadge client:load inspirehepId={inspirehepId} />
-          )}
+          <BadgeSet
+            client:load
+            doi={doi}
+            arxiv={arxiv}
+            citationDoi={citationDoi}
+            altmetricId={altmetricExplicitId}
+            scholarUserId={scholarUserId}
+            googleScholarId={googleScholarId}
+            scholarCount={scholarCount}
+            inspirehepId={inspirehepId}
+            showGoogleScholar={showGoogleScholar}
+            showAltmetric={showAltmetric}
+            showDimensions={showDimensions}
+            showInspireHEP={showInspireHEP}
+          />
         </div>
       )}
 
@@ -432,18 +366,7 @@ const breadcrumbLd = {
   }
 
   .pub-badges {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
     margin-bottom: 1.5rem;
-    min-height: 24px;
-  }
-
-  /* Soften third-party Altmetric/Dimensions widgets in dark mode */
-  html[data-theme='dark'] .pub-badges .altmetric-embed,
-  html[data-theme='dark'] .pub-badges .__dimensions_badge_embed__ {
-    filter: brightness(0.85) contrast(1.1) saturate(0.9);
   }
 
   .btn {

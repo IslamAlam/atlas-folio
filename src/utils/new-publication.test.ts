@@ -174,6 +174,13 @@ describe('formatEntry', () => {
   });
 });
 
+describe('citation badges', () => {
+  it.each([{ doi: '10.1000/x' }, { arxiv: '2504.08909' }])('are turned on for %j', (id) => {
+    const { fields } = parseBibtex(formatEntry({ ...pub, ...id }, entries).text)[0];
+    expect(fields).toMatchObject({ altmetric: 'true', dimensions: 'true' });
+  });
+});
+
 describe('links with special characters', () => {
   it('escapes # and ? in the DOI and keeps the link intact through papers.bib', () => {
     const html = publicationFromCsl({}, { doi: '10.1000/a#b?c' }).html;
