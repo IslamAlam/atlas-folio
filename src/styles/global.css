@@ -1069,9 +1069,15 @@
   }
   .count-badge-name {
     flex: 1;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
     background: var(--global-code-bg-color);
     color: var(--global-text-color);
+  }
+  .count-badge-name svg {
+    height: 14px;
   }
   .count-badge-value {
     min-width: 36px;

@@ -17,6 +17,7 @@ import {
   getVenue,
   getYear,
 } from '../../utils/bibtex';
+import type { BadgeIcon } from '../../utils/scholar-icon';
 import { BadgeSet } from './BadgeSet';
 
 interface Labels {
@@ -58,6 +59,7 @@ interface Props {
   citations?: Record<string, number>;
   /** Google Scholar user ID for badge profile links (site.socials.scholar_userid). */
   scholarUserId?: string;
+  scholarIcon?: BadgeIcon;
   /** Badge visibility flags from site.publications.badges. */
   badges?: BadgeConfig;
 }
@@ -80,6 +82,7 @@ function PublicationEntry({
   coauthors = {},
   citations = {},
   scholarUserId = '',
+  scholarIcon,
   badges,
 }: {
   entry: BibEntry;
@@ -93,6 +96,7 @@ function PublicationEntry({
   coauthors?: CoauthorMap;
   citations?: Record<string, number>;
   scholarUserId?: string;
+  scholarIcon?: BadgeIcon;
   badges?: BadgeConfig;
 }) {
   const [abstractOpen, setAbstractOpen] = useState(false);
@@ -446,6 +450,7 @@ function PublicationEntry({
               citationDoi={citationDoi}
               altmetricId={altmetricExplicitId}
               scholarUserId={scholarUserId}
+              scholarIcon={scholarIcon}
               googleScholarId={googleScholarId}
               scholarCount={scholarCount}
               inspirehepId={inspirehepId}
@@ -569,6 +574,7 @@ export function BibSearch({
   coauthors = {},
   citations = {},
   scholarUserId = '',
+  scholarIcon,
   badges,
 }: Props) {
   const [query, setQuery] = useState('');
@@ -677,6 +683,7 @@ export function BibSearch({
                   coauthors={coauthors}
                   citations={citations}
                   scholarUserId={scholarUserId}
+                  scholarIcon={scholarIcon}
                   badges={badges}
                 />
               ))}

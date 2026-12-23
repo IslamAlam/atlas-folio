@@ -16,6 +16,7 @@ import {
   getYear,
   parseBibtex,
 } from '@utils/bibtex';
+import { scholarIcon } from '@utils/scholar-icon';
 import * as yaml from 'js-yaml';
 
 import citationsRaw from '../../data/citations.yml?raw';
@@ -301,6 +302,7 @@ const breadcrumbLd = {
             scholarUserId={scholarUserId}
             googleScholarId={googleScholarId}
             scholarCount={scholarCount}
+            scholarIcon={scholarIcon}
             inspirehepId={inspirehepId}
             showGoogleScholar={showGoogleScholar}
             showAltmetric={showAltmetric}

@@ -68,3 +68,12 @@ test('metric badges share one size and order, and hide when empty', async ({ pag
   const ranks = order.slice(0, 3).map((name) => rank.indexOf(name));
   expect(ranks).toEqual([...ranks].sort());
 });
+
+test('Scholar badges show an icon, and "cite" instead of a zero count', async ({ page }) => {
+  await page.goto('/publications/');
+  const badges = page.locator('.count-badge[href*="scholar.google.com"]');
+  for (const badge of await badges.all()) {
+    await expect(badge.locator('svg path')).toHaveCount(1);
+    await expect(badge).toHaveText(/^(Cited by[1-9][\d.]*K?|Scholarcite)$/);
+  }
+});
