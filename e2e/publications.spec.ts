@@ -18,3 +18,25 @@ test('publications can be filtered by type and downloaded as BibTeX', async ({ p
   await expect(types.last()).toHaveAttribute('aria-pressed', 'true');
   expect(await page.locator('ol.bibliography > li').count()).toBeLessThan(total);
 });
+
+test('Dimensions badges are filled after the list hydrates', async ({ page }) => {
+  // Stand-in for the external widget: it fills placeholders only when asked to.
+  await page.route('https://badge.dimensions.ai/**', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `window.__dimensions_embed = {
+        addBadges() {
+          document.querySelectorAll('.__dimensions_badge_embed__').forEach((el) => {
+            el.textContent = 'badge';
+          });
+        },
+      };`,
+    }),
+  );
+  await page.goto('/publications/');
+  const badges = page.locator('.__dimensions_badge_embed__');
+  // Nothing to fill when no entry sets `dimensions`.
+  if ((await badges.count()) === 0) return;
+  await expect(badges.first()).toHaveText('badge');
+  await expect(badges.first()).toHaveAttribute('data-hide-zero-citations', 'true');
+});

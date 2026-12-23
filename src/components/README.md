@@ -285,17 +285,18 @@ search, year filtering, and expandable abstract/BibTeX panels.
 
 ---
 
-### `BadgeSet.astro`
+### `BadgeSet.tsx`
 
-Renders Altmetric, Dimensions, Google Scholar, and InspireHEP badge iframes for a
-publication.
+Renders the Altmetric and Dimensions badge placeholders for a publication. The widget
+scripts are loaded by the publications page. Papers without mentions or citations show no badge.
 
 **Props:**
 
 - `doi?: string`
-- `scholarId?: string`
-- `inspireId?: string`
-- `badges: { altmetric, dimensions, googleScholar, inspirehep }`
+- `arxiv?: string` — Altmetric lookup when there is no DOI
+- `altmetricId?: string` — Explicit Altmetric ID, overrides DOI/arXiv
+- `showAltmetric?: boolean`
+- `showDimensions?: boolean`
 
 ---
 

@@ -169,7 +169,9 @@ const breadcrumbLd = {
     {showAltmetric && (
       <script is:inline src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js" />
     )}
-    {showDimensions && <script is:inline async src="https://badge.dimensions.ai/badge.js" />}
+    {showDimensions && (
+      <script is:inline async src="https://badge.dimensions.ai/static/ai/badge.js" />
+    )}
   </Fragment>
 
   <div class="post">
@@ -335,7 +337,7 @@ const breadcrumbLd = {
             <span
               class="__dimensions_badge_embed__"
               data-doi={doi}
-              data-legend="hover-right"
+              data-hide-zero-citations="true"
               data-style="small_rectangle"
             />
           )}

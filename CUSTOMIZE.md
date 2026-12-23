@@ -326,7 +326,7 @@ Edit `src/data/papers.bib`. Standard BibTeX format with extra atlas-folio fields
   % ── Citation metric badges (all optional) ───────────────────────────────
   google_scholar_id = {PAPER_ID},   % paper-level Scholar ID (from citation_for_view= in URL)
   altmetric         = {true},       % {true} uses DOI; or supply an explicit Altmetric ID
-  dimensions        = {true},       % {true} uses DOI
+  dimensions        = {true},       % {true} uses DOI; hidden while the paper has no citations
   inspirehep_id     = {12345},      % InspireHEP literature record ID
 }
 ```

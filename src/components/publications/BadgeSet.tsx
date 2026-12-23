@@ -20,31 +20,32 @@ export function BadgeSet({ doi, arxiv, altmetricId, showAltmetric, showDimension
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const w = window as unknown as Record<string, unknown>;
+    const w = window as unknown as {
+      Altmetric?: { init?: () => void };
+      __dimensions_embed?: { addBadges?: () => void };
+    };
 
     // The Altmetric and Dimensions widget scripts auto-scan the DOM on load,
-    // but React renders the .altmetric-embed placeholders only after hydration.
-    // Poll for the Altmetric global to become available, then re-scan so the
-    // badge placeholders get populated.
+    // but React may render the badge placeholders only after that. Poll for
+    // each script to become available, then ask it once to fill new placeholders.
+    let altmetricPending = !!showAltmetric;
+    let dimensionsPending = !!showDimensions;
     let attempts = 0;
     const maxAttempts = 15; // poll for up to ~7.5 seconds
     const interval = setInterval(() => {
       attempts += 1;
 
-      if (showAltmetric && w['Altmetric']) {
-        (w['Altmetric'] as { init?: () => void }).init?.();
+      if (altmetricPending && w.Altmetric) {
+        w.Altmetric.init?.();
+        altmetricPending = false;
       }
 
-      if (showDimensions && typeof w['__dimensions_badge_reload'] === 'function') {
-        (w['__dimensions_badge_reload'] as () => void)();
+      if (dimensionsPending && w.__dimensions_embed?.addBadges) {
+        w.__dimensions_embed.addBadges();
+        dimensionsPending = false;
       }
 
-      if (
-        (!showAltmetric || w['Altmetric']) &&
-        (!showDimensions || typeof w['__dimensions_badge_reload'] === 'function')
-      ) {
-        clearInterval(interval);
-      } else if (attempts >= maxAttempts) {
+      if ((!altmetricPending && !dimensionsPending) || attempts >= maxAttempts) {
         clearInterval(interval);
       }
     }, 500);
@@ -93,8 +94,11 @@ export function BadgeSet({ doi, arxiv, altmetricId, showAltmetric, showDimension
         <span
           className="__dimensions_badge_embed__"
           data-doi={doi}
-          data-legend="hover-right"
+          data-hide-zero-citations="true"
           data-style="small_rectangle"
+          // The widget may fill this element before React hydrates; leave its content alone.
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: '' }}
         />
       )}
     </div>

@@ -174,6 +174,16 @@ describe('formatEntry', () => {
   });
 });
 
+describe('citation badges', () => {
+  it('turns on both badges for a DOI, only Altmetric for an arXiv ID', () => {
+    const withDoi = parseBibtex(formatEntry({ ...pub, doi: '10.1000/x' }, entries).text)[0].fields;
+    expect(withDoi).toMatchObject({ altmetric: 'true', dimensions: 'true' });
+    const withArxiv = parseBibtex(formatEntry({ ...pub, arxiv: '2504.08909' }, entries).text)[0];
+    expect(withArxiv.fields.altmetric).toBe('true');
+    expect(withArxiv.fields.dimensions).toBeUndefined();
+  });
+});
+
 describe('links with special characters', () => {
   it('escapes # and ? in the DOI and keeps the link intact through papers.bib', () => {
     const html = publicationFromCsl({}, { doi: '10.1000/a#b?c' }).html;
