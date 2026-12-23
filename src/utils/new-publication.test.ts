@@ -175,12 +175,9 @@ describe('formatEntry', () => {
 });
 
 describe('citation badges', () => {
-  it('turns on both badges for a DOI, only Altmetric for an arXiv ID', () => {
-    const withDoi = parseBibtex(formatEntry({ ...pub, doi: '10.1000/x' }, entries).text)[0].fields;
-    expect(withDoi).toMatchObject({ altmetric: 'true', dimensions: 'true' });
-    const withArxiv = parseBibtex(formatEntry({ ...pub, arxiv: '2504.08909' }, entries).text)[0];
-    expect(withArxiv.fields.altmetric).toBe('true');
-    expect(withArxiv.fields.dimensions).toBeUndefined();
+  it.each([{ doi: '10.1000/x' }, { arxiv: '2504.08909' }])('are turned on for %j', (id) => {
+    const { fields } = parseBibtex(formatEntry({ ...pub, ...id }, entries).text)[0];
+    expect(fields).toMatchObject({ altmetric: 'true', dimensions: 'true' });
   });
 });
 

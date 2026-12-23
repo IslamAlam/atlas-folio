@@ -297,6 +297,7 @@ badge for them.
 
 - `doi?: string`
 - `arxiv?: string` — Altmetric lookup when there is no DOI
+- `citationDoi?: string` — DOI for the Dimensions count, from `getCitationDoi()`
 - `altmetricId?: string` — Explicit Altmetric ID, overrides DOI/arXiv
 - `scholarUserId?: string`, `googleScholarId?: string`, `scholarCount?: number`
 - `inspirehepId?: string`

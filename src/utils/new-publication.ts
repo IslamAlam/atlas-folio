@@ -229,7 +229,7 @@ export function formatEntry(pub: Publication, entries: BibEntry[]): { key: strin
     ['selected', pub.selected ? 'true' : undefined],
     ['bibtex_show', 'true'],
     ['altmetric', pub.doi || pub.arxiv ? 'true' : undefined],
-    ['dimensions', pub.doi ? 'true' : undefined],
+    ['dimensions', pub.doi || pub.arxiv ? 'true' : undefined],
   ];
   const lines = fields
     .map(([name, value]) => [name, escapeValue(value ?? '')])

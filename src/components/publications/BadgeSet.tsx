@@ -6,6 +6,8 @@ import { InspireHEPBadge } from './InspireHEPBadge';
 interface Props {
   doi?: string;
   arxiv?: string;
+  /** DOI Dimensions counts citations for: the paper's own or its arXiv preprint's. */
+  citationDoi?: string;
   /** Explicit Altmetric ID — overrides DOI/arXiv lookup when provided. */
   altmetricId?: string;
   scholarUserId?: string;
@@ -69,6 +71,7 @@ function scanForWidgets(altmetric: boolean, dimensions: boolean) {
 export function BadgeSet({
   doi,
   arxiv,
+  citationDoi,
   altmetricId,
   scholarUserId,
   googleScholarId,
@@ -80,7 +83,7 @@ export function BadgeSet({
   showInspireHEP,
 }: Props) {
   const altmetric = !!showAltmetric && !!(altmetricId || doi || arxiv);
-  const dimensions = !!showDimensions && !!doi;
+  const dimensions = !!showDimensions && !!citationDoi;
 
   useEffect(() => {
     if (altmetric || dimensions) scanForWidgets(altmetric, dimensions);
@@ -116,7 +119,7 @@ export function BadgeSet({
       {dimensions && (
         <span
           className="__dimensions_badge_embed__"
-          data-doi={doi}
+          data-doi={citationDoi}
           data-hide-zero-citations="true"
           data-style="large_rectangle"
           suppressHydrationWarning

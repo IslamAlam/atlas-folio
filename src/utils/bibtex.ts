@@ -231,6 +231,16 @@ export function getAbstract(entry: BibEntry): string {
   return cleanBibText(entry.fields.abstract ?? '');
 }
 
+/**
+ * DOI to look up citation counts with: the paper's own, or else the one arXiv registers
+ * for its preprint. Only for counts; the paper itself is never shown with the arXiv DOI.
+ */
+export function getCitationDoi(entry: BibEntry): string {
+  const { doi, arxiv } = entry.fields;
+  if (doi) return doi;
+  return arxiv ? `10.48550/arXiv.${arxiv.replace(/^arxiv:/i, '').replace(/v\d+$/, '')}` : '';
+}
+
 /** Get a boolean custom field (returns true if value is 'true'). */
 export function getBoolField(entry: BibEntry, field: string): boolean {
   return entry.fields[field]?.toLowerCase() === 'true';

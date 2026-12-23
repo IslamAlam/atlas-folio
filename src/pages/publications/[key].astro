@@ -8,6 +8,7 @@ import { withBase } from '@utils/base';
 import {
   getAbstract,
   getAuthors,
+  getCitationDoi,
   getCleanBibtex,
   getExaminers,
   getTitle,
@@ -90,7 +91,8 @@ const showAltmetric = !!(
   altmetricField &&
   (altmetricExplicitId || doi || arxiv)
 );
-const showDimensions = !!(site.publications.badges.dimensions && dimensionsField && doi);
+const citationDoi = getCitationDoi(entry);
+const showDimensions = !!(site.publications.badges.dimensions && dimensionsField && citationDoi);
 const showGoogleScholar = !!(
   site.publications.badges.googleScholar &&
   googleScholarId &&
@@ -294,6 +296,7 @@ const breadcrumbLd = {
             client:load
             doi={doi}
             arxiv={arxiv}
+            citationDoi={citationDoi}
             altmetricId={altmetricExplicitId}
             scholarUserId={scholarUserId}
             googleScholarId={googleScholarId}

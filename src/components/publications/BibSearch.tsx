@@ -8,6 +8,7 @@ import {
   getAbstract,
   getAuthors,
   getBoolField,
+  getCitationDoi,
   getCleanBibtex,
   getExaminers,
   getKind,
@@ -138,7 +139,8 @@ function PublicationEntry({
   const hasAltmetricSource = !!(altmetricExplicitId || doi || arxiv);
 
   const showAltmetric = !!(badges?.altmetric && altmetricField && hasAltmetricSource);
-  const showDimensions = !!(badges?.dimensions && dimensionsField && doi);
+  const citationDoi = getCitationDoi(entry);
+  const showDimensions = !!(badges?.dimensions && dimensionsField && citationDoi);
   const showGoogleScholar = !!(badges?.googleScholar && googleScholarId && scholarUserId);
   const showInspireHEP = !!(badges?.inspirehep && inspirehepId);
   const hasBadges = showAltmetric || showDimensions || showGoogleScholar || showInspireHEP;
@@ -441,6 +443,7 @@ function PublicationEntry({
             <BadgeSet
               doi={doi || undefined}
               arxiv={arxiv || undefined}
+              citationDoi={citationDoi}
               altmetricId={altmetricExplicitId}
               scholarUserId={scholarUserId}
               googleScholarId={googleScholarId}
