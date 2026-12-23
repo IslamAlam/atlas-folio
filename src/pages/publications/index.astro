@@ -5,6 +5,7 @@ import Page from '@layouts/Page.astro';
 import type { CoauthorMap } from '@utils/authors';
 import { withBase } from '@utils/base';
 import { parseBibtex, sortByDate } from '@utils/bibtex';
+import { scholarIcon } from '@utils/scholar-icon';
 import * as yaml from 'js-yaml';
 
 import citationsRaw from '../../data/citations.yml?raw';
@@ -58,6 +59,7 @@ const badges = site.publications.badges;
         coauthors={coauthors}
         citations={citations}
         scholarUserId={scholarUserId}
+        scholarIcon={scholarIcon}
         badges={badges}
       />
     </article>

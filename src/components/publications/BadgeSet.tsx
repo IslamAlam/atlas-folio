@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import type { BadgeIcon } from '../../utils/scholar-icon';
 import { GoogleScholarBadge } from './GoogleScholarBadge';
 import { InspireHEPBadge } from './InspireHEPBadge';
 
@@ -14,6 +15,7 @@ interface Props {
   googleScholarId?: string;
   /** OpenAlex citation count from citations.yml. */
   scholarCount?: number;
+  scholarIcon?: BadgeIcon;
   inspirehepId?: string;
   showGoogleScholar?: boolean;
   showAltmetric?: boolean;
@@ -76,6 +78,7 @@ export function BadgeSet({
   scholarUserId,
   googleScholarId,
   scholarCount,
+  scholarIcon,
   inspirehepId,
   showGoogleScholar,
   showAltmetric,
@@ -102,6 +105,7 @@ export function BadgeSet({
           scholarUserId={scholarUserId}
           googleScholarId={googleScholarId}
           count={scholarCount}
+          icon={scholarIcon}
         />
       )}
       {/* The widgets may fill their element before React hydrates; leave the content alone. */}

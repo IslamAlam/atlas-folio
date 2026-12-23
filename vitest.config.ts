@@ -15,6 +15,8 @@ export default defineConfig({
       '@data': path.resolve(__dirname, 'src/data'),
     },
   },
+  // astro/tsconfigs/strict keeps JSX as is; component tests need it compiled.
+  oxc: { jsx: { runtime: 'automatic' } },
   test: {
     globals: true,
     environment: 'happy-dom',
