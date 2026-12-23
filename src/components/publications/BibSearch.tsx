@@ -17,8 +17,6 @@ import {
   getYear,
 } from '../../utils/bibtex';
 import { BadgeSet } from './BadgeSet';
-import { GoogleScholarBadge } from './GoogleScholarBadge';
-import { InspireHEPBadge } from './InspireHEPBadge';
 
 interface Labels {
   abstract?: string;
@@ -440,31 +438,19 @@ function PublicationEntry({
 
           {/* Metric badges row */}
           {hasBadges && (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                flexWrap: 'wrap',
-                marginTop: '0.4rem',
-              }}
-            >
-              <BadgeSet
-                doi={doi || undefined}
-                arxiv={arxiv || undefined}
-                altmetricId={altmetricExplicitId}
-                showAltmetric={showAltmetric}
-                showDimensions={showDimensions}
-              />
-              {showGoogleScholar && (
-                <GoogleScholarBadge
-                  scholarUserId={scholarUserId}
-                  googleScholarId={googleScholarId}
-                  count={scholarCount}
-                />
-              )}
-              {showInspireHEP && <InspireHEPBadge inspirehepId={inspirehepId} />}
-            </div>
+            <BadgeSet
+              doi={doi || undefined}
+              arxiv={arxiv || undefined}
+              altmetricId={altmetricExplicitId}
+              scholarUserId={scholarUserId}
+              googleScholarId={googleScholarId}
+              scholarCount={scholarCount}
+              inspirehepId={inspirehepId}
+              showGoogleScholar={showGoogleScholar}
+              showAltmetric={showAltmetric}
+              showDimensions={showDimensions}
+              showInspireHEP={showInspireHEP}
+            />
           )}
 
           {/* Award hidden block */}

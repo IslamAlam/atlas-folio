@@ -19,24 +19,52 @@ test('publications can be filtered by type and downloaded as BibTeX', async ({ p
   expect(await page.locator('ol.bibliography > li').count()).toBeLessThan(total);
 });
 
-test('Dimensions badges are filled after the list hydrates', async ({ page }) => {
-  // Stand-in for the external widget: it fills placeholders only when asked to.
-  await page.route('https://badge.dimensions.ai/**', (route) =>
+test('metric badges share one size and order, and hide when empty', async ({ page }) => {
+  // Stand-ins for the external widgets: they fill placeholders only when asked to, build
+  // the same elements at the same native sizes, and leave the last placeholder empty.
+  await page.route(/d1bxh8uas1mnw7\.cloudfront\.net|badge\.dimensions\.ai/, (route) =>
     route.fulfill({
       contentType: 'text/javascript',
-      body: `window.__dimensions_embed = {
-        addBadges() {
-          document.querySelectorAll('.__dimensions_badge_embed__').forEach((el) => {
-            el.textContent = 'badge';
-          });
-        },
-      };`,
+      body: route.request().url().includes('dimensions')
+        ? `window.__dimensions_embed = { addBadges() {
+            const css = '.__dimensions_Badge_style_large_rectangle .__dimensions_Badge_Image{position:relative;width:110px;height:22px}';
+            document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
+            [...document.querySelectorAll('.__dimensions_badge_embed__')].slice(0, -1).forEach((el) => {
+              el.innerHTML = '<a><div class="__dimensions_Badge_style_large_rectangle"><div class="__dimensions_Badge_Image"><svg viewBox="0 0 440 90"></svg><div class="__db_score">1</div></div></div></a>';
+            });
+          } };`
+        : `window.Altmetric = { init() {
+            [...document.querySelectorAll('.altmetric-embed')].slice(0, -1).forEach((el) => {
+              el.innerHTML = '<a><img alt="" width="88" height="18"></a>';
+            });
+          } };`,
     }),
   );
   await page.goto('/publications/');
-  const badges = page.locator('.__dimensions_badge_embed__');
-  // Nothing to fill when no entry sets `dimensions`.
-  if ((await badges.count()) === 0) return;
-  await expect(badges.first()).toHaveText('badge');
-  await expect(badges.first()).toHaveAttribute('data-hide-zero-citations', 'true');
+  const altmetric = page.locator('.altmetric-embed');
+  const dimensions = page.locator('.__dimensions_badge_embed__');
+  // Nothing to compare when papers.bib turns on fewer than two of each.
+  if ((await altmetric.count()) < 2 || (await dimensions.count()) < 2) return;
+
+  const size = async (selector: string) => {
+    const box = await page.locator(selector).first().boundingBox();
+    return { width: box?.width, height: box?.height };
+  };
+  const expected = { width: 110, height: 20 };
+  await expect(page.locator('.__dimensions_Badge_Image').first()).toBeVisible();
+  expect(await size('.count-badge')).toEqual(expected);
+  expect(await size('.altmetric-embed img')).toEqual(expected);
+  expect(await size('.__dimensions_Badge_Image')).toEqual(expected);
+
+  await expect(altmetric.last()).toBeHidden();
+  await expect(dimensions.last()).toBeHidden();
+
+  const row = page.locator('.badges').filter({ has: page.locator('.__dimensions_Badge_Image') });
+  const order = await row
+    .first()
+    .locator('.count-badge, .altmetric-embed, .__dimensions_badge_embed__')
+    .evaluateAll((els) => els.map((el) => el.className));
+  const rank = ['count-badge', 'altmetric-embed', '__dimensions_badge_embed__'];
+  const ranks = order.slice(0, 3).map((name) => rank.indexOf(name));
+  expect(ranks).toEqual([...ranks].sort());
 });

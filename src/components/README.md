@@ -287,16 +287,19 @@ search, year filtering, and expandable abstract/BibTeX panels.
 
 ### `BadgeSet.tsx`
 
-Renders the Altmetric and Dimensions badge placeholders for a publication. The widget
-scripts are loaded by the publications page. Papers without mentions or citations show no badge.
+The row of metric badges for one publication, in this order: Google Scholar, Altmetric,
+Dimensions, InspireHEP. All are 110×20 (set under `.badges` in `global.css`). The Altmetric and
+Dimensions widget scripts are loaded by the page; papers without mentions or citations show no
+badge for them.
 
 **Props:**
 
 - `doi?: string`
 - `arxiv?: string` — Altmetric lookup when there is no DOI
 - `altmetricId?: string` — Explicit Altmetric ID, overrides DOI/arXiv
-- `showAltmetric?: boolean`
-- `showDimensions?: boolean`
+- `scholarUserId?: string`, `googleScholarId?: string`, `scholarCount?: number`
+- `inspirehepId?: string`
+- `showGoogleScholar`, `showAltmetric`, `showDimensions`, `showInspireHEP` — all `boolean`
 
 ---
 

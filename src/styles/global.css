@@ -1038,26 +1038,89 @@
     border-radius: 4px;
     overflow-x: auto;
   }
-  .publications ol.bibliography li .badges {
-    padding-bottom: 0.5rem;
+  /* Metric badges. Every badge is 110×20, the native size of Altmetric's type 1. */
+  .badges {
+    --badge-width: 110px;
+    --badge-height: 20px;
+    --badge-radius: 3px;
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     align-items: center;
+    min-height: var(--badge-height);
+    margin-top: 0.4rem;
+  }
+  .publications .badges {
+    padding-bottom: 0.5rem;
+  }
+
+  .count-badge {
+    display: inline-flex;
+    width: var(--badge-width);
+    height: var(--badge-height);
+    border-radius: var(--badge-radius);
+    overflow: hidden;
+    font:
+      11px/20px Verdana,
+      Geneva,
+      'DejaVu Sans',
+      sans-serif;
+    text-decoration: none;
+  }
+  .count-badge-name {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: var(--global-code-bg-color);
+    color: var(--global-text-color);
+  }
+  .count-badge-value {
+    min-width: 36px;
+    padding: 0 4px;
+    text-align: center;
+    background: #3367d6;
+    color: #fff;
+  }
+
+  /* A widget with nothing to count leaves its placeholder empty; drop its gap too. */
+  .badges .altmetric-embed:empty,
+  .badges .__dimensions_badge_embed__:empty {
+    display: none;
+  }
+
+  /* The widgets bring their own unlayered styles, so their sizes need !important here. */
+  .badges .altmetric-embed {
+    line-height: 0;
+  }
+  .badges .altmetric-embed > a > img {
+    width: var(--badge-width) !important;
+    height: var(--badge-height) !important;
+    border-radius: var(--badge-radius);
+  }
+  /* The Dimensions rectangle is 110×22: trim its top and bottom edge instead of squashing it. */
+  .badges .__dimensions_Badge_style_large_rectangle .__dimensions_Badge_Image {
+    width: var(--badge-width) !important;
+    height: var(--badge-height) !important;
+    border-radius: var(--badge-radius);
+    overflow: hidden;
+  }
+  .badges .__dimensions_Badge_style_large_rectangle .__dimensions_Badge_Image > svg {
+    display: block;
+    width: var(--badge-width);
+    max-width: none;
+    height: 22px;
+    margin-top: -1px;
+  }
+  .badges .__dimensions_Badge_style_large_rectangle .__db_score {
+    line-height: var(--badge-height) !important;
   }
 
   /* Soften third-party Altmetric/Dimensions widget colours in dark mode */
-  html[data-theme='dark'] .publications .altmetric-embed,
-  html[data-theme='dark'] .publications .__dimensions_badge_embed__ {
+  html[data-theme='dark'] .badges .altmetric-embed,
+  html[data-theme='dark'] .badges .__dimensions_badge_embed__ {
     filter: brightness(0.85) contrast(1.1) saturate(0.9);
-  }
-
-  /* Ensure badge images sit correctly inside flex rows */
-  .publications .badges img,
-  .publications .badges a {
-    display: inline-flex;
-    align-items: center;
-    line-height: 0;
   }
 
   /* ─── CV card layout (matches al-folio _cv.scss) ─────────────────── */
