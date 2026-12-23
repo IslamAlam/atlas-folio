@@ -287,7 +287,8 @@ search, year filtering, and expandable abstract/BibTeX panels.
 
 ### `BadgeSet.tsx`
 
-The row of metric badges for one publication, in this order: Google Scholar, Altmetric,
+The row of metric badges for one publication, in this order: "Cited by" (OpenAlex
+count, links to Google Scholar), Altmetric,
 Dimensions, InspireHEP. All are 110×20 (set under `.badges` in `global.css`). The Altmetric and
 Dimensions widget scripts are loaded by the page; papers without mentions or citations show no
 badge for them.

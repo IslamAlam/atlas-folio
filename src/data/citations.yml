@@ -1,8 +1,7 @@
-# Google Scholar citation counts for the publications page.
+# Citation counts for the "Cited by" badges on the publications page.
 #
 # Keys are google_scholar_id values from papers.bib.
-# Counts sourced from OpenAlex (https://openalex.org) — a close approximation
-# to Google Scholar citation counts, updated within days of a new citation.
+# Counts come from OpenAlex (https://openalex.org) and can differ from Google Scholar.
 #
 # Last updated: 2026-05-03
 # To refresh: yarn citations:update

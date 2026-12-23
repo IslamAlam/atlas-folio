@@ -6,8 +6,8 @@
  * to src/data/citations.yml.
  *
  * Citation counts come from the OpenAlex API (https://openalex.org) — a fully
- * open, no-auth scholarly graph. The counts are a close approximation to Google
- * Scholar's numbers and are updated within days of a new citation appearing.
+ * open, no-auth scholarly graph. The counts can differ from Google Scholar's,
+ * which has no public API.
  *
  * Usage:
  *   yarn citations:update
@@ -136,11 +136,10 @@ async function main(): Promise<void> {
 
   // Write updated citations.yml
   const header = [
-    '# Google Scholar citation counts for the publications page.',
+    '# Citation counts for the "Cited by" badges on the publications page.',
     '#',
     '# Keys are google_scholar_id values from papers.bib.',
-    '# Counts sourced from OpenAlex (https://openalex.org) — a close approximation',
-    '# to Google Scholar citation counts, updated within days of a new citation.',
+    '# Counts come from OpenAlex (https://openalex.org) and can differ from Google Scholar.',
     '#',
     `# Last updated: ${new Date().toISOString().split('T')[0]}`,
     '# To refresh: yarn citations:update',

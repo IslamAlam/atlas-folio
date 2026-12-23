@@ -464,7 +464,7 @@ Supported keys per entry: `url` (profile link), `scholar` (Google Scholar ID), `
 
 ### Citation counts
 
-Citation counts for Google Scholar badges come from `src/data/citations.yml`, keyed by the `google_scholar_id` BibTeX field:
+The “Cited by” badges link to Google Scholar, but their counts come from [OpenAlex](https://openalex.org) and can differ from Scholar's. They are stored in `src/data/citations.yml`, keyed by the `google_scholar_id` BibTeX field:
 
 ```yaml
 # src/data/citations.yml — auto-generated, do not edit by hand

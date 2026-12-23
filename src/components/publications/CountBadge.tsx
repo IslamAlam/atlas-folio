@@ -1,13 +1,11 @@
 interface Props {
   href: string;
-  /** Source name on the left half, e.g. "Scholar". */
+  /** Source name on the left half, e.g. "Cited by". */
   name: string;
   /** Text on the right half: a formatted count, or a short fallback. */
   value: string;
-  /** Full text for screen readers, e.g. "Google Scholar: 12 citations". */
+  /** Full text for screen readers, e.g. "InspireHEP: 12 citations". */
   title: string;
-  /** Path of a 24×24 icon shown before the name. */
-  iconPath?: string;
 }
 
 export function formatCount(n: number): string {
@@ -15,7 +13,7 @@ export function formatCount(n: number): string {
 }
 
 /** Two-part badge in the same size as the Altmetric and Dimensions widgets (see `.badges`). */
-export function CountBadge({ href, name, value, title, iconPath }: Props) {
+export function CountBadge({ href, name, value, title }: Props) {
   return (
     <a
       href={href}
@@ -25,14 +23,7 @@ export function CountBadge({ href, name, value, title, iconPath }: Props) {
       aria-label={title}
       title={title}
     >
-      <span className="count-badge-name">
-        {iconPath && (
-          <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-            <path fill="currentColor" d={iconPath} />
-          </svg>
-        )}
-        {name}
-      </span>
+      <span className="count-badge-name">{name}</span>
       <span className="count-badge-value">{value}</span>
     </a>
   );

@@ -1069,10 +1069,7 @@
   }
   .count-badge-name {
     flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
+    text-align: center;
     background: var(--global-code-bg-color);
     color: var(--global-text-color);
   }
