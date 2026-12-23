@@ -25,7 +25,10 @@ const talkSchema = z.strictObject({
   type: z.enum(Object.keys(TALK_TYPES) as [TalkType, ...TalkType[]]).default('talk'),
   event: z.string(),
   // A bare year is a number in YAML.
-  date: z.coerce.string().regex(TALK_DATE, 'use "YYYY-MM-DD", "YYYY-MM" or "YYYY", in quotes'),
+  date: z.coerce
+    .string()
+    .regex(TALK_DATE, 'use "YYYY-MM-DD", "YYYY-MM" or "YYYY", in quotes')
+    .refine((date) => new Date(date).toJSON()?.startsWith(date), 'is not a day in the calendar'),
   location: z.string().optional(),
   publication: z.string().optional(),
   slides: z.string().optional(),
