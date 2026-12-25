@@ -333,9 +333,29 @@ Edit `src/data/papers.bib`. Standard BibTeX format with extra atlas-folio fields
 
 The publication page groups entries by year, newest first. BibTeX is parsed at build time — no runtime dependency.
 
-Above the list, visitors can filter by type (from the entry type: journal, conference, thesis and so
-on) and by topic (from `topics`). A row only appears when there are at least two options. "Download
-BibTeX" saves whatever is listed at that moment as one `.bib` file.
+### Filters and BibTeX download
+
+![The demo's publications filtered to journal papers on quantum theory: 4 of 12 are listed](https://raw.githubusercontent.com/IslamAlam/atlas-folio/main/.github/assets/screens/publications.jpg)
+
+Above the list, visitors can filter by type and by topic. The two work together, and with the search
+box. "Download BibTeX" saves whatever is listed at that moment as one `.bib` file.
+
+**Type** comes from the BibTeX entry type, so there is nothing to set:
+
+| Button     | Entry types                                     |
+| ---------- | ----------------------------------------------- |
+| Journal    | `@article`                                      |
+| Conference | `@inproceedings`, `@conference`, `@proceedings` |
+| Thesis     | `@phdthesis`, `@mastersthesis`, `@thesis`       |
+| Book       | `@book`, `@inbook`, `@incollection`             |
+| Report     | `@techreport`, `@report`                        |
+| Preprint   | anything else with an `arxiv` field             |
+| Other      | everything else                                 |
+
+**Topic** comes from the `topics` field, a comma-separated list you write yourself.
+
+A row only appears when there are at least two options. If all your papers are journal articles, there
+is no Type row until you add something else.
 
 ### Adding a publication
 
@@ -809,6 +829,10 @@ toggle; the two work independently, and the choice is remembered in the browser
 
 Built in: **Classic** (the base look plus `theme.color`), **Ocean**, **Forest**, **Paper**,
 **Slate** and **Plum**.
+
+![The six palettes in light mode](https://raw.githubusercontent.com/IslamAlam/atlas-folio/main/.github/assets/screens/themes-light.jpg)
+
+![The six palettes in dark mode](https://raw.githubusercontent.com/IslamAlam/atlas-folio/main/.github/assets/screens/themes-dark.jpg)
 
 ```typescript
 theme: {
