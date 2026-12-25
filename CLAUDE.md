@@ -182,6 +182,20 @@ genuinely unset.
 
 ---
 
+## Template updates
+
+`scripts/update-template.ts` (`yarn update:template`) brings new releases into sites made with "Use
+this template", which share no git history with this repo. It finds the version a copy started from by
+matching its first commit's tree id with ours, then cherry-picks the difference. Rules it relies on:
+
+- New user content or demo files belong in one of its `OWNED` paths; code never does (except
+  `*.test.ts`). Add a path there when you add a new kind of user content.
+- A new `src/data/` file that a page imports reaches existing sites with its list emptied, so pages
+  must build with `[]`.
+- It must import only Node built-ins, because older sites run the file on its own.
+
+---
+
 ## Coding conventions
 
 ### Astro components

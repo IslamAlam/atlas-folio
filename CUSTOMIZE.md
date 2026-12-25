@@ -34,6 +34,7 @@ This guide walks through every aspect of personalizing your atlas-folio site.
 22. [Enabling / disabling features](#22-enabling--disabling-features)
 23. [Custom styles](#23-custom-styles)
 24. [Footer position](#24-footer-position)
+25. [Updating to a new version](#24-updating-to-a-new-version)
 
 ---
 
@@ -1048,3 +1049,49 @@ footer: {
 | `'hidden'` | Footer is not rendered at all                                                             |
 
 When `'sticky'`, the body automatically gains `padding-bottom` to prevent page content from being obscured by the footer. The back-to-top button is also repositioned to sit above it.
+
+---
+
+## 24. Updating to a new version
+
+A site made with "Use this template" doesn't follow the template by itself. To bring in the latest
+release, commit your work, then run:
+
+```bash
+yarn update:template --dry-run   # what would change
+yarn update:template             # update to the latest release
+yarn update:template v1.11.0     # or to one release
+```
+
+It finds the version your copy started from and applies only what the template changed since then,
+so your own edits to the code stay. The result is staged but not committed. Check it with
+`yarn test && yarn build`, then commit, or undo it with `git reset --hard`.
+
+| Files                                                                                                                                                             | What happens                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `src/content/`, `src/data/`, `src/assets/img/gallery/`, `public/assets/img/`, `public/assets/pdf/`, `README.md`, `CHANGELOG.md`, `LICENSE`, `.github/FUNDING.yml` | Never changed. When a new page needs a new file in `src/data/`, the file is added; YAML lists start empty.                     |
+| Everything else, including `src/config/site.ts`                                                                                                                   | Template changes are merged into yours. If you both changed the same lines, the command lists the file and git marks the spot. |
+| `package.json`                                                                                                                                                    | New and updated packages and scripts are added. Your name, version and own packages stay.                                      |
+| Files you deleted                                                                                                                                                 | Stay deleted.                                                                                                                  |
+
+The version is saved in `.atlas-folio.json`. Commit that file: the next update starts from it.
+
+### If your copy doesn't have the command
+
+Copies made before the command existed can run it straight from the template, once. Node 24 or newer
+is needed. After that update, `yarn update:template` is there.
+
+```bash
+git fetch https://github.com/IslamAlam/atlas-folio.git main
+git show FETCH_HEAD:scripts/update-template.ts > .git/update-template.ts
+node .git/update-template.ts
+```
+
+### If it can't find your version
+
+This happens when the first commit isn't an exact copy of the template. The `CHANGELOG.md` in that
+commit starts with the version you copied. Name it once:
+
+```bash
+yarn update:template --from v1.8.0
+```

@@ -45,6 +45,7 @@
   },
   "scripts": {
     "setup": "node scripts/setup.ts",
+    "update:template": "node scripts/update-template.ts",
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build --timings && pagefind --site dist",
