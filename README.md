@@ -30,6 +30,7 @@ developed on its own since then. It is the engine behind [imansour.net](https://
 | Gallery with timeline | `/gallery/`: albums grouped by year, optimized thumbnails, PhotoSwipe lightbox that loads full size only on open                                                                  | No                         |
 | Talks page            | `/talks/`: talks and posters by year. Slides, posters and videos come from `papers.bib` when a talk belongs to a paper.                                                           | No                         |
 | CV PDF                | Built in the visitor's browser from `cv.yml` with pdf-lib, round photo included. Always matches the CV page, nothing to regenerate.                                               | Static PDF you upload      |
+| Updates               | `yarn update:template` brings new releases into a site made from the template, without touching your content                                                                      | By hand                    |
 | Content checks        | `yarn check:content` validates `papers.bib` fields and keys, preview and PDF file names and news file names. Runs on pre-commit and in CI.                                        | No                         |
 | Contact page          | `/contact/`: an accessible list of every configured social link, from the same source as the icon row                                                                             | No                         |
 | Site OG image         | `/og/site.png`, made from your photo, name and research summary                                                                                                                   | Per-post images only       |
@@ -125,6 +126,17 @@ The demo content uses Albert Einstein as its persona, taken from as-folio's demo
    theme maintainer's Ko-fi page, so put your own account there or delete the file.
 
 [CUSTOMIZE.md](CUSTOMIZE.md) is the full reference for every option and content type.
+
+### Get new versions
+
+```bash
+yarn update:template --dry-run   # what would change
+yarn update:template             # update to the latest release
+```
+
+This applies what changed in the template since your copy, and leaves your content, photos, data and
+README alone. Nothing is committed until you have looked at it. If your copy doesn't have the command
+yet, see [Updating to a new version](CUSTOMIZE.md#24-updating-to-a-new-version).
 
 ### Travel map
 
