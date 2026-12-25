@@ -11,6 +11,7 @@ import {
   getCitationDoi,
   getCleanBibtex,
   getExaminers,
+  getKind,
   getTitle,
   getVenue,
   getYear,
@@ -104,16 +105,23 @@ const hasBadges = showAltmetric || showDimensions || showGoogleScholar || showIn
 
 const bibtexBlock = getCleanBibtex(entry);
 
+const isDataset = getKind(entry) === 'Dataset';
+
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'ScholarlyArticle',
-  headline: title,
+  ...(isDataset
+    ? { '@type': 'Dataset', name: title }
+    : { '@type': 'ScholarlyArticle', headline: title }),
   author: authorsRaw.split(', ').map((name) => ({ '@type': 'Person', name })),
   ...(yearStr ? { datePublished: yearStr } : {}),
-  ...(venue ? { isPartOf: { '@type': 'Periodical', name: venue } } : {}),
+  ...(venue
+    ? isDataset
+      ? { publisher: { '@type': 'Organization', name: venue } }
+      : { isPartOf: { '@type': 'Periodical', name: venue } }
+    : {}),
   ...(doi ? { identifier: { '@type': 'PropertyValue', propertyID: 'doi', value: doi } } : {}),
   ...(htmlLink ? { url: htmlLink } : doi ? { url: `https://doi.org/${doi}` } : {}),
-  ...(abstract ? { abstract } : {}),
+  ...(abstract ? { [isDataset ? 'description' : 'abstract']: abstract } : {}),
 };
 
 const canonicalURL = new URL(`${site.base}/publications/${entry.key}/`, site.url).toString();
@@ -142,7 +150,7 @@ const breadcrumbLd = {
       <meta name="citation_author" content={a} />
     ))}
     {yearStr && <meta name="citation_publication_date" content={yearStr} />}
-    {venue && <meta name="citation_journal_title" content={venue} />}
+    {venue && !isDataset && <meta name="citation_journal_title" content={venue} />}
     {entry.fields.volume && <meta name="citation_volume" content={entry.fields.volume} />}
     {doi && <meta name="citation_doi" content={doi} />}
     {pdfHref && (

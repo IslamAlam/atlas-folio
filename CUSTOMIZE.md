@@ -350,6 +350,7 @@ box. "Download BibTeX" saves whatever is listed at that moment as one `.bib` fil
 | Thesis     | `@phdthesis`, `@mastersthesis`, `@thesis`       |
 | Book       | `@book`, `@inbook`, `@incollection`             |
 | Report     | `@techreport`, `@report`                        |
+| Dataset    | `@dataset`                                      |
 | Preprint   | anything else with an `arxiv` field             |
 | Other      | everything else                                 |
 

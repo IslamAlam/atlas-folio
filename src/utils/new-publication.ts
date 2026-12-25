@@ -106,6 +106,7 @@ const CSL_TYPES: Record<string, string> = {
   thesis: 'phdthesis',
   dissertation: 'phdthesis',
   report: 'techreport',
+  dataset: 'dataset',
 };
 
 /** The publisher's page for the paper, or the DOI link when the record doesn't name one. */
@@ -178,6 +179,7 @@ const VENUE_FIELD: Record<string, string> = {
   mastersthesis: 'school',
   techreport: 'institution',
   book: 'publisher',
+  dataset: 'publisher',
   misc: 'howpublished',
 };
 
