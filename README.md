@@ -33,7 +33,7 @@ developed on its own since then. It is the engine behind [imansour.net](https://
 | Content checks        | `yarn check:content` validates `papers.bib` fields and keys, preview and PDF file names and news file names. Runs on pre-commit and in CI.                                        | No                         |
 | Contact page          | `/contact/`: an accessible list of every configured social link, from the same source as the icon row                                                                             | No                         |
 | Site OG image         | `/og/site.png`, made from your photo, name and research summary                                                                                                                   | Per-post images only       |
-| Publications          | Preview thumbnails with a naming convention, thesis examiners, open-access PDF links                                                                                              | Thumbnails, no conventions |
+| Publications          | Filters by type and topic, BibTeX download of the filtered list, preview thumbnails with a naming convention, thesis examiners, open-access PDF links                             | Thumbnails, no conventions |
 | Deploy                | Cloudflare Workers static assets (`wrangler.jsonc`), security headers in `public/_headers`                                                                                        | GitHub Pages and others    |
 
 Everything else from as-folio is still here: blog with MDX and KaTeX, projects, teaching, people,
@@ -44,14 +44,28 @@ single typed config file.
 
 From the [live demo](https://imansour.net/atlas-folio/). Click a picture to open that page.
 
-|                                                                                                                                                                              |                                                                                                                                                                                                     |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [![Travel: a world map with clustered city markers and a list of visited countries with flags](.github/assets/screens/travel.jpg)](https://imansour.net/atlas-folio/travel/) | [![Publications: papers grouped by year with venue badges, citation badges and Abs, Bib and Cite buttons](.github/assets/screens/publications.jpg)](https://imansour.net/atlas-folio/publications/) |
-| **Travel** map, built from a Google Timeline export at city level                                                                                                            | **Publications** from `papers.bib`, with previews and citation badges                                                                                                                               |
-| [![Projects: a grid of project cards with images, grouped by category](.github/assets/screens/projects.jpg)](https://imansour.net/atlas-folio/projects/)                     | [![Bookshelf: book covers grouped by year, with reading status and star ratings](.github/assets/screens/books.jpg)](https://imansour.net/atlas-folio/books/)                                        |
-| **Projects** with cover images and categories                                                                                                                                | **Books** with covers from Open Library, status and ratings                                                                                                                                         |
-| [![CV page with contact details, summary and education, and a Download PDF button](.github/assets/screens/cv.jpg)](https://imansour.net/atlas-folio/cv/)                     | [![Gallery: photo albums grouped by year on a timeline](.github/assets/screens/gallery.jpg)](https://imansour.net/atlas-folio/gallery/)                                                             |
-| **CV** from `cv.yml`, with a PDF made in the browser                                                                                                                         | **Gallery** albums on a timeline                                                                                                                                                                    |
+|                                                                                                                                                                              |                                                                                                                                                                                                                                      |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [![Travel: a world map with clustered city markers and a list of visited countries with flags](.github/assets/screens/travel.jpg)](https://imansour.net/atlas-folio/travel/) | [![Publications: the list filtered to journal papers on quantum theory, with Type and Topic buttons above it and a Download BibTeX button](.github/assets/screens/publications.jpg)](https://imansour.net/atlas-folio/publications/) |
+| **Travel** map, built from a Google Timeline export at city level                                                                                                            | **Publications** from `papers.bib`, filtered by type and topic                                                                                                                                                                       |
+| [![Projects: a grid of project cards with images, grouped by category](.github/assets/screens/projects.jpg)](https://imansour.net/atlas-folio/projects/)                     | [![Bookshelf: book covers grouped by year, with reading status and star ratings](.github/assets/screens/books.jpg)](https://imansour.net/atlas-folio/books/)                                                                         |
+| **Projects** with cover images and categories                                                                                                                                | **Books** with covers from Open Library, status and ratings                                                                                                                                                                          |
+| [![CV page with contact details, summary and education, and a Download PDF button](.github/assets/screens/cv.jpg)](https://imansour.net/atlas-folio/cv/)                     | [![Gallery: photo albums grouped by year on a timeline](.github/assets/screens/gallery.jpg)](https://imansour.net/atlas-folio/gallery/)                                                                                              |
+| **CV** from `cv.yml`, with a PDF made in the browser                                                                                                                         | **Gallery** albums on a timeline                                                                                                                                                                                                     |
+
+### Color themes
+
+Six themes, each with a light and a dark mode. Visitors pick one with the palette button in the
+navbar and switch modes with the sun/moon button next to it. To choose the default theme, or fix one
+for your site, see [Color palettes](CUSTOMIZE.md#color-palettes-theme-picker).
+
+**Light mode**
+
+![The demo home page in light mode in all six color themes: Classic, Ocean, Forest, Paper, Slate and Plum](.github/assets/screens/themes-light.jpg)
+
+**Dark mode**
+
+![The demo home page in dark mode in all six color themes: Classic, Ocean, Forest, Paper, Slate and Plum](.github/assets/screens/themes-dark.jpg)
 
 ---
 

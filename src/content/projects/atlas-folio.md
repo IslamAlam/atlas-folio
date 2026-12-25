@@ -1,6 +1,6 @@
 ---
 title: atlas-folio
-description: The Astro theme behind this demo — publications from BibTeX, an in-browser CV PDF, a gallery, a travel map and six color themes.
+description: The Astro theme behind this demo — publications from BibTeX with type and topic filters, an in-browser CV PDF, a gallery, a travel map and six color themes.
 importance: 10
 category: open source
 github: IslamAlam/atlas-folio
