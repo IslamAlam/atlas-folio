@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.11.0](https://github.com/IslamAlam/atlas-folio/compare/v1.10.1...v1.11.0) (2026-12-26)
+
+
+### Features
+
+* support datasets in the publication list ([37e14f6](https://github.com/IslamAlam/atlas-folio/commit/37e14f6292d8410113b21ac18d01c9690ee3c2b5))
+* support datasets in the publication list ([800f481](https://github.com/IslamAlam/atlas-folio/commit/800f481dde0eed0ab406aa66a293af4c070f6f6e))
+* update a site to a new template release with one command ([a2b0d07](https://github.com/IslamAlam/atlas-folio/commit/a2b0d07475a3df33d9e5fe117b7254255eb30e29))
+* update a site to a new template release with one command ([79090ff](https://github.com/IslamAlam/atlas-folio/commit/79090ff39a91c350db3f86ed7313e0f0672b56ce))
+
 ## [1.10.1](https://github.com/IslamAlam/atlas-folio/compare/v1.10.0...v1.10.1) (2026-12-23)
 
 
