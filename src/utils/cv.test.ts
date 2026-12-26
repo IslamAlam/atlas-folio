@@ -103,6 +103,16 @@ describe('cvPublications', () => {
     ]);
   });
 
+  it('labels a dataset, so it does not read as a paper', () => {
+    const [dataset] = cvPublications(
+      parseBibtex(
+        '@dataset{doe2024, title = {Data}, author = {Doe, Jane}, publisher = {Zenodo}, year = {2024}}',
+      ),
+      'all',
+    );
+    expect(dataset.journal).toBe('Dataset, Zenodo');
+  });
+
   it('falls back to the paper link without a DOI', () => {
     expect(cvPublications(entries, 'all')[2].url).toBe('https://example.com/p');
   });

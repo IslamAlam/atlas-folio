@@ -267,9 +267,10 @@ const KINDS: Record<string, string> = {
   incollection: 'Book',
   techreport: 'Report',
   report: 'Report',
+  dataset: 'Dataset',
 };
 
-/** What kind of publication this is, for the filter buttons: Journal, Conference, Thesis… */
+/** What kind of publication this is, for the filter buttons: Journal, Conference, Thesis, Dataset… */
 export function getKind(entry: BibEntry): string {
   return KINDS[entry.type] ?? (entry.fields.arxiv ? 'Preprint' : 'Other');
 }

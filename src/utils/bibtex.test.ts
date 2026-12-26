@@ -311,6 +311,7 @@ describe('getKind', () => {
     ['article', {}, 'Journal'],
     ['inproceedings', {}, 'Conference'],
     ['mastersthesis', {}, 'Thesis'],
+    ['dataset', {}, 'Dataset'],
     ['misc', { arxiv: '2504.08909' }, 'Preprint'],
     ['misc', {}, 'Other'],
   ])('%s %o → %s', (type, fields, kind) => {

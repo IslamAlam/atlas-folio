@@ -143,9 +143,11 @@ export interface JSONResume {
 /** Where the CV's publications come from (`site.cv.publications`). */
 export type CVPublicationSource = 'selected' | 'all' | 'cv.yml';
 
-const THESIS_VENUE: Record<string, string> = {
+/** Named before the venue on the CV, so these don't read as peer-reviewed papers. */
+const CV_KIND: Record<string, string> = {
   phdthesis: 'PhD thesis',
   mastersthesis: "Master's thesis",
+  dataset: 'Dataset',
 };
 
 /** papers.bib entries as RenderCV publications, newest first. */
@@ -158,7 +160,7 @@ export function cvPublications(
     .map((entry) => ({
       title: getTitle(entry),
       authors: getAuthors(entry).split(', ').filter(Boolean),
-      journal: [THESIS_VENUE[entry.type], getVenue(entry)].filter(Boolean).join(', '),
+      journal: [CV_KIND[entry.type], getVenue(entry)].filter(Boolean).join(', '),
       date: entry.fields.date ?? (getYear(entry) || undefined),
       doi: entry.fields.doi,
       url:
