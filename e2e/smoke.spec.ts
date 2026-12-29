@@ -211,3 +211,13 @@ test('404 page returns not-found response', async ({ page }) => {
   const response = await page.goto('/this-page-does-not-exist/');
   expect(response?.status()).toBe(404);
 });
+
+test('footer year follows the current date, also after in-site navigation', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2031-06-15T12:00:00Z'));
+  await page.goto('/');
+  const footer = page.locator('#site-footer');
+  await expect(footer).toContainText('© Copyright 2031');
+  await page.locator('nav a[href$="/cv/"]').first().click();
+  await expect(page).toHaveURL(/\/cv\/$/);
+  await expect(footer).toContainText('© Copyright 2031');
+});

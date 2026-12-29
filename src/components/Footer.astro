@@ -1,6 +1,7 @@
 ---
 import { site } from '@config/site';
 
+// Year of the build. The script below keeps it current between deploys.
 const year = new Date().getFullYear();
 const lastUpdated = new Date().toLocaleDateString('en-US', {
   year: 'numeric',
@@ -20,7 +21,7 @@ const footerStyle = [
 <footer id="site-footer" style={footerStyle}>
   <div class="page-container text-center text-sm">
     <p>
-      &copy; {year}
+      &copy; Copyright <span data-current-year>{year}</span>
       {site.author.name}. {site.footer.text && <span set:html={site.footer.text} />}
       {site.footer.lastUpdated && <span class="ml-2">Last updated: {lastUpdated}.</span>}
     </p>
@@ -36,6 +37,15 @@ const footerStyle = [
     )}
   </div>
 </footer>
+
+<script>
+  const updateYear = () => {
+    const year = document.querySelector('[data-current-year]');
+    if (year) year.textContent = String(new Date().getFullYear());
+  };
+  updateYear();
+  document.addEventListener('astro:page-load', updateYear);
+</script>
 
 <style>
   footer :global(a) {

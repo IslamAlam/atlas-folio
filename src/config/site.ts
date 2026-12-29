@@ -174,10 +174,11 @@ export const site = {
 
   footer: {
     /**
-     * Text shown in footer. HTML is supported.
+     * Text shown after "© Copyright <year> <name>." HTML is supported.
+     * Change "Hosted by" if you deploy somewhere else.
      * Leave empty string to hide.
      */
-    text: `Built with <a href="https://github.com/IslamAlam/atlas-folio" target="_blank" rel="noopener noreferrer">atlas-folio</a>, a fork of <a href="https://github.com/dadangnh/as-folio" target="_blank" rel="noopener noreferrer">as-folio</a>.`,
+    text: `Powered by <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> with <a href="https://github.com/IslamAlam/atlas-folio" target="_blank" rel="noopener noreferrer">atlas-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer">GitHub Pages</a>.`,
     /** Show "Last updated" timestamp in footer. */
     lastUpdated: false,
     /** Path to impressum/legal page (EU GDPR). Leave undefined to hide. */

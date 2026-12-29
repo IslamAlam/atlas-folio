@@ -1058,7 +1058,7 @@ Control where and whether the footer appears with `site.footer.position`:
 
 ```typescript
 footer: {
-  text: 'Powered by atlas-folio.',
+  text: 'Powered by atlas-folio. Hosted by GitHub Pages.', // HTML is supported
   lastUpdated: false,
   impressum: undefined,
   position: 'sticky',   // 'sticky' | 'normal' | 'hidden'
@@ -1070,6 +1070,8 @@ footer: {
 | `'sticky'` | Footer is always visible at the bottom of the viewport (default, matches al-folio)        |
 | `'normal'` | Footer sits at the natural bottom of the page content — only visible after scrolling down |
 | `'hidden'` | Footer is not rendered at all                                                             |
+
+The footer starts with `© Copyright <year> <your name>.`, followed by `site.footer.text`. The year updates itself in the browser, so it stays right without a new deploy. Change "Hosted by" in `text` if you deploy somewhere else.
 
 When `'sticky'`, the body automatically gains `padding-bottom` to prevent page content from being obscured by the footer. The back-to-top button is also repositioned to sit above it.
 
