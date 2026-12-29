@@ -8,9 +8,6 @@ on:
 
 jobs:
   update:
-    # The template's own repo only accepts pull requests on main, so the push below would
-    # be rejected there. Sites made from the template still run this job.
-    if: github.repository != 'IslamAlam/atlas-folio'
     runs-on: ubuntu-latest
     permissions:
       contents: write
