@@ -503,7 +503,15 @@ Papers are looked up by `doi`, or by `arxiv` when they have no DOI.
 
 This calls the [OpenAlex API](https://openalex.org) (free, no auth) to fetch current counts for every paper that has both `doi` and `google_scholar_id` set. Results are written back to `citations.yml`.
 
-`citations.yml` is also refreshed automatically before every production build (`prebuild` hook) and by the weekly GitHub Actions workflow (`.github/workflows/update-citations.yml`). The workflow commits the updated file back to the repo if any counts changed.
+The weekly GitHub Actions workflow (`.github/workflows/update-citations.yml`) does the same and opens a pull request when a count changed. The pull request merges itself, so it also works when your `main` branch only accepts pull requests. It stays open for you to check when:
+
+- a count drops to zero
+- a paper that had citations is no longer found
+- a count can't be fetched after three tries
+
+If a fetch fails and no count changed, there is nothing to put in a pull request, so the run fails instead.
+
+The workflow needs one repository setting: Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests". If `main` also requires a review or a status check, the pull request can't merge itself and waits for you.
 
 ---
 

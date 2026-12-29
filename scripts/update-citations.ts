@@ -11,16 +11,24 @@
  *
  * Usage:
  *   yarn citations:update
+ *   yarn citations:update --report report.md   # also write what changed as Markdown
  *
- * Run automatically via the "Update Citations" GitHub Actions workflow (weekly).
+ * Run weekly by the "Update Citations" GitHub Actions workflow, which reads the `review` step output:
+ * `true` when a count dropped to zero or could not be fetched, so a person should check it.
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseArgs } from 'node:util';
 
 import * as yaml from 'js-yaml';
 
 import { getCitationDoi, parseBibtex } from '../src/utils/bibtex.ts';
+import {
+  applyCitationResults,
+  type CitationLookup,
+  fetchCitationCount,
+} from '../src/utils/citations.ts';
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -39,38 +47,7 @@ const root = process.cwd();
 const bibPath = join(root, 'src/data/papers.bib');
 const citationsPath = join(root, 'src/data/citations.yml');
 
-// ─── OpenAlex fetch ───────────────────────────────────────────────────────────
-
-interface OpenAlexWork {
-  cited_by_count?: number;
-  display_name?: string;
-}
-
-/**
- * Fetch the citation count for a paper from OpenAlex using its DOI.
- * Returns null on network failure or if the paper is not found.
- */
-async function fetchCitationCount(doi: string): Promise<number | null> {
-  const encoded = encodeURIComponent(`https://doi.org/${doi}`);
-  const url = `https://api.openalex.org/works/${encoded}?select=cited_by_count,display_name`;
-  try {
-    const res = await fetch(url, {
-      headers: {
-        'User-Agent': `atlas-folio/1.0 (mailto:${POLITE_POOL_EMAIL})`,
-      },
-    });
-    if (res.status === 404) return null;
-    if (!res.ok) {
-      console.warn(`  ⚠ OpenAlex returned HTTP ${res.status} for DOI ${doi}`);
-      return null;
-    }
-    const data = (await res.json()) as OpenAlexWork;
-    return typeof data.cited_by_count === 'number' ? data.cited_by_count : null;
-  } catch (err) {
-    console.warn(`  ⚠ Network error for DOI ${doi}:`, err);
-    return null;
-  }
-}
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 /** Sleep for `ms` milliseconds. */
 function sleep(ms: number): Promise<void> {
@@ -80,6 +57,8 @@ function sleep(ms: number): Promise<void> {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 async function main(): Promise<void> {
+  const { values: args } = parseArgs({ options: { report: { type: 'string' } } });
+
   // Parse BibTeX
   const bibRaw = readFileSync(bibPath, 'utf8');
   const entries = parseBibtex(bibRaw);
@@ -106,33 +85,34 @@ async function main(): Promise<void> {
     // File may not exist yet — start fresh
   }
 
-  const updated = { ...existing };
-  let fetched = 0;
-  let failed = 0;
+  const lookups: CitationLookup[] = [];
 
   console.log(`\nFetching citation counts for ${targets.length} publication(s) via OpenAlex…\n`);
 
-  for (const entry of targets) {
+  for (const [i, entry] of targets.entries()) {
+    if (i > 0) await sleep(REQUEST_DELAY_MS);
     const doi = getCitationDoi(entry);
-    const gid = entry.fields.google_scholar_id!;
-
     process.stdout.write(`  [${entry.key}] DOI: ${doi} … `);
-
-    const count = await fetchCitationCount(doi);
-
-    if (count !== null) {
-      updated[gid] = count;
-      console.log(`${count.toLocaleString()} citations`);
-      fetched++;
-    } else {
-      console.log('not found — keeping existing value');
-      failed++;
-    }
-
-    if (targets.indexOf(entry) < targets.length - 1) {
-      await sleep(REQUEST_DELAY_MS);
-    }
+    const result = await fetchCitationCount(doi, `atlas-folio/1.0 (mailto:${POLITE_POOL_EMAIL})`);
+    console.log(typeof result === 'number' ? `${result.toLocaleString()} citations` : result);
+    lookups.push({ key: entry.key, id: entry.fields.google_scholar_id!, result });
   }
+
+  const { counts, changes, problems } = applyCitationResults(existing, lookups);
+
+  const list = (title: string, lines: string[]) =>
+    lines.length ? `${title}\n\n${lines.map((line) => `- ${line}`).join('\n')}\n` : '';
+  const report = [list('**Please check:**', problems), list('**New counts:**', changes)]
+    .filter(Boolean)
+    .join('\n');
+  console.log(`\n${report || 'No counts changed.'}`);
+  if (args.report) writeFileSync(args.report, report, 'utf8');
+  if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `review=${problems.length > 0}\n`);
+  }
+
+  // Leave the file alone when only its date would change
+  if (changes.length === 0) return;
 
   // Write updated citations.yml
   const header = [
@@ -146,11 +126,10 @@ async function main(): Promise<void> {
     '',
   ].join('\n');
 
-  const body = yaml.dump(updated, { lineWidth: -1, sortKeys: true });
+  const body = yaml.dump(counts, { lineWidth: -1, sortKeys: true });
   writeFileSync(citationsPath, header + body, 'utf8');
 
-  console.log(`\n✓ Updated ${citationsPath}`);
-  console.log(`  ${fetched} fetched, ${failed} skipped (not in OpenAlex)`);
+  console.log(`✓ Updated ${citationsPath}`);
 }
 
 main().catch((err) => {
