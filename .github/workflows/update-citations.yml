@@ -94,7 +94,7 @@ jobs:
           else
             if ! url="$(gh pr create --base "$BASE" --head "$BRANCH" \
               --title "$title" --body-file "$RUNNER_TEMP/body.md")"; then
-              echo "::error::Could not open a pull request. Turn on Settings → Actions → General → Allow GitHub Actions to create and approve pull requests."
+              echo "::error::Could not open a pull request. Check the Actions setting named at the top of this workflow."
               exit 1
             fi
             number="${url##*/}"
@@ -116,5 +116,5 @@ jobs:
             fi
             sleep "$delay"
           done
-          echo "::error::Pull request #$number could not merge itself. A rule on $BASE, such as a required check or review, may block it."
+          echo "::error::Pull request #$number could not merge itself. A rule on $BASE may block it."
           exit 1
