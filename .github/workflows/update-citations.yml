@@ -94,7 +94,7 @@ jobs:
           else
             if ! url="$(gh pr create --base "$BASE" --head "$BRANCH" \
               --title "$title" --body-file "$RUNNER_TEMP/body.md")"; then
-              echo "::error::Could not open a pull request. Check the Actions setting named at the top of this workflow."
+              echo "::error::Could not open a pull request. See the setting named at the top of this workflow."
               exit 1
             fi
             number="${url##*/}"
