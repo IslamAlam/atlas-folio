@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.11.1](https://github.com/IslamAlam/atlas-folio/compare/v1.11.0...v1.11.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* put the past demo event in the past tense ([ff826b9](https://github.com/IslamAlam/atlas-folio/commit/ff826b962654186dacd5a2013cab085fa1f554f2))
+* put the past demo event in the past tense ([8337c2b](https://github.com/IslamAlam/atlas-folio/commit/8337c2b2fd314b6854845ce5e26a23c2a4e70bed))
+
 ## [1.11.0](https://github.com/IslamAlam/atlas-folio/compare/v1.10.1...v1.11.0) (2026-12-26)
 
 
