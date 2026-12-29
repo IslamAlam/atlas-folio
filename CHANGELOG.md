@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.12.1](https://github.com/IslamAlam/atlas-folio/compare/v1.12.0...v1.12.1) (2026-12-29)
+
+
+### Miscellaneous
+
+* **deps:** Bump the all-npm group across 1 directory with 9 updates ([5551340](https://github.com/IslamAlam/atlas-folio/commit/5551340a5aa6cb9446f21d3dd2682268735883d3))
+* **deps:** Bump the all-npm group across 1 directory with 9 updates ([f79f8f0](https://github.com/IslamAlam/atlas-folio/commit/f79f8f0f15886040cf7a258a7af3cee05d853ccf))
+
 ## [1.12.0](https://github.com/IslamAlam/atlas-folio/compare/v1.11.2...v1.12.0) (2026-12-29)
 
 
