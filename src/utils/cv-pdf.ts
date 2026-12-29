@@ -20,7 +20,7 @@ import {
   StandardFonts,
 } from 'pdf-lib';
 
-import type { RenderCV } from './cv.ts';
+import type { CVPdfLayout, RenderCV } from './cv.ts';
 import { formatCVDate, formatDateRange } from './cv.ts';
 
 // ─── Layout constants ───────────────────────────────────────────────────────
@@ -41,6 +41,31 @@ const SIZE_SECTION = 12.5;
 const SIZE_ENTRY_TITLE = 10.5;
 const SIZE_ENTRY_META = 9.5;
 const SIZE_BODY = 9.5;
+const SIZE_BADGE = 7;
+const SIZE_LOCATION = 8;
+
+/** 'timeline' layout: width of the date and location column. */
+const TIMELINE_SIDE_WIDTH = 118;
+/** 'timeline' layout: space an entry needs to start on the current page. */
+const TIMELINE_MIN_HEIGHT = 44;
+
+/** Font Awesome 5 "map-marker-alt" (384×512), the same pin as on the CV page. */
+const PIN_PATH =
+  'M172.268 501.67C26.97 291.031 0 269.413 0 192C0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67c-9.535 13.774-29.93 13.773-39.464 0M192 272c44.183 0 80-35.817 80-80s-35.817-80-80-80s-80 35.817-80 80s35.817 80 80 80';
+
+/** Red, green and blue from 0 to 1. */
+export type RGBColor = [number, number, number];
+
+const DEFAULT_ACCENT: RGBColor = [0, 0.46, 0.87];
+
+interface PDFEntry {
+  title: string;
+  subtitle?: string;
+  location?: string;
+  summary?: string;
+  dateRange?: string;
+  highlights?: string[];
+}
 
 // ─── PDF builder ────────────────────────────────────────────────────────────
 
@@ -53,6 +78,13 @@ class CVDocument {
   private fontItalic!: PDFFont;
   /** Bottom edge (y) of the header photo, if one was drawn — content must clear it. */
   private photoBottomY: number | null = null;
+  private readonly layout: CVPdfLayout;
+  private readonly accent: ReturnType<typeof rgb>;
+
+  constructor(layout: CVPdfLayout, accent: RGBColor) {
+    this.layout = layout;
+    this.accent = rgb(...accent);
+  }
 
   async init(): Promise<void> {
     this.doc = await PDFDocument.create();
@@ -242,34 +274,36 @@ class CVDocument {
     this.drawRule();
   }
 
-  /** Generic dated entry: bold title (left) + date (right), italic subtitle, bullet highlights. */
-  drawEntry(opts: {
-    title: string;
-    subtitle?: string;
-    dateRange?: string;
-    highlights?: string[];
-  }): void {
+  /** One dated entry, in the chosen layout. */
+  drawEntry(entry: PDFEntry): void {
+    if (this.layout === 'timeline') this.drawTimelineEntry(entry);
+    else this.drawClassicEntry(entry);
+  }
+
+  /** Bold title (left) + date (right), then italic organization and location, bullets. */
+  private drawClassicEntry(entry: PDFEntry): void {
     this.ensureSpace(SIZE_ENTRY_TITLE * 1.4 + 2);
 
     // Reserve room on the first title line for the right-aligned date so long
     // titles wrap instead of overlapping it.
-    const dateWidth = opts.dateRange
-      ? this.fontRegular.widthOfTextAtSize(opts.dateRange, SIZE_ENTRY_META) + 16
+    const dateWidth = entry.dateRange
+      ? this.fontRegular.widthOfTextAtSize(entry.dateRange, SIZE_ENTRY_META) + 16
       : 0;
     const titleLines = this.wrapText(
-      opts.title,
+      entry.title,
       this.fontBold,
       SIZE_ENTRY_TITLE,
       CONTENT_WIDTH - dateWidth,
     );
     titleLines.forEach((line, i) => {
       this.drawLine(line, { x: MARGIN, size: SIZE_ENTRY_TITLE, font: this.fontBold });
-      if (i === 0 && opts.dateRange)
-        this.drawRightAligned(opts.dateRange, SIZE_ENTRY_META, this.fontRegular);
+      if (i === 0 && entry.dateRange)
+        this.drawRightAligned(entry.dateRange, SIZE_ENTRY_META, this.fontRegular);
     });
 
-    if (opts.subtitle) {
-      this.drawWrappedParagraph(opts.subtitle, {
+    const subtitle = [entry.subtitle, entry.location].filter(Boolean).join(', ');
+    if (subtitle) {
+      this.drawWrappedParagraph(subtitle, {
         x: MARGIN,
         maxWidth: CONTENT_WIDTH,
         size: SIZE_ENTRY_META,
@@ -277,11 +311,97 @@ class CVDocument {
         color: COLOR_MUTED,
       });
     }
-    if (opts.highlights && opts.highlights.length > 0) {
-      this.y -= 1;
-      this.drawBullets(opts.highlights, MARGIN + 10, CONTENT_WIDTH - 10);
-    }
+    this.drawEntryBody(entry, MARGIN, CONTENT_WIDTH);
     this.spacer(6);
+  }
+
+  /** Date badge and location in a left column, everything else to its right, like /cv/. */
+  private drawTimelineEntry(entry: PDFEntry): void {
+    // Keep the left column together with the first lines of the entry.
+    this.ensureSpace(TIMELINE_MIN_HEIGHT);
+    const startPage = this.page;
+    const startY = this.y;
+
+    const hasSide = Boolean(entry.dateRange || entry.location);
+    const x = hasSide ? MARGIN + TIMELINE_SIDE_WIDTH : MARGIN;
+    const maxWidth = MARGIN + CONTENT_WIDTH - x;
+
+    if (entry.dateRange) this.drawBadge(entry.dateRange);
+    if (entry.location) this.drawLocation(entry.location);
+    const sideBottom = this.y;
+    this.y = startY;
+
+    this.drawWrappedParagraph(entry.title, {
+      x,
+      maxWidth,
+      size: SIZE_ENTRY_TITLE,
+      font: this.fontBold,
+    });
+    if (entry.subtitle) {
+      this.drawWrappedParagraph(entry.subtitle, {
+        x,
+        maxWidth,
+        size: SIZE_ENTRY_META,
+        font: this.fontRegular,
+      });
+    }
+    this.drawEntryBody(entry, x, maxWidth);
+
+    if (this.page === startPage) this.y = Math.min(this.y, sideBottom);
+    this.spacer(8);
+  }
+
+  /** Italic summary line and bullets, shared by both layouts. */
+  private drawEntryBody(entry: PDFEntry, x: number, maxWidth: number): void {
+    if (entry.summary) {
+      this.drawWrappedParagraph(entry.summary, {
+        x,
+        maxWidth,
+        size: SIZE_BODY,
+        font: this.fontItalic,
+        color: COLOR_MUTED,
+      });
+    }
+    if (entry.highlights && entry.highlights.length > 0) {
+      this.y -= 1;
+      this.drawBullets(entry.highlights, x + 10, maxWidth - 10);
+    }
+  }
+
+  /** Date in white on a rounded rectangle in the accent color. */
+  private drawBadge(text: string): void {
+    const label = text.toUpperCase();
+    const width = this.fontBold.widthOfTextAtSize(label, SIZE_BADGE) + 9;
+    const height = SIZE_BADGE + 5.5;
+    const r = 2.5;
+    this.page.drawSvgPath(
+      `M${r},0 H${width - r} Q${width},0 ${width},${r} V${height - r} Q${width},${height} ${width - r},${height} H${r} Q0,${height} 0,${height - r} V${r} Q0,0 ${r},0 Z`,
+      { x: MARGIN, y: this.y, color: this.accent },
+    );
+    this.page.drawText(label, {
+      x: MARGIN + 4.5,
+      y: this.y - height + 3.6,
+      size: SIZE_BADGE,
+      font: this.fontBold,
+      color: rgb(1, 1, 1),
+    });
+    this.y -= height + 3;
+  }
+
+  /** Map pin in the accent color, then the place, wrapped inside the left column. */
+  private drawLocation(location: string): void {
+    this.page.drawSvgPath(PIN_PATH, {
+      x: MARGIN + 1,
+      y: this.y - 1.5,
+      scale: SIZE_LOCATION / 512,
+      color: this.accent,
+    });
+    this.drawWrappedParagraph(location, {
+      x: MARGIN + 11,
+      maxWidth: TIMELINE_SIDE_WIDTH - 11 - 8,
+      size: SIZE_LOCATION,
+      font: this.fontRegular,
+    });
   }
 
   /** Compact single-line entry: "**label:** details", wrapped as a paragraph. */
@@ -299,26 +419,31 @@ class CVDocument {
     // A single space glyph reads as merged next to some letterforms (e.g. "r:T") at this
     // size — pad the gutter explicitly instead of relying on it alone.
     const labelWidth = this.fontBold.widthOfTextAtSize(`${label}:`, SIZE_BODY) + 5;
-    const detailLines = this.wrapText(
+    const [firstLine = ''] = this.wrapText(
       details,
       this.fontRegular,
       SIZE_BODY,
       CONTENT_WIDTH - labelWidth,
     );
-    detailLines.forEach((line, i) => {
-      if (i === 0) {
-        this.page.drawText(line, {
-          x: MARGIN + labelWidth,
-          y: this.y - SIZE_BODY,
-          size: SIZE_BODY,
-          font: this.fontRegular,
-          color: COLOR_TEXT,
-        });
-        this.y -= SIZE_BODY * 1.4;
-      } else {
-        this.drawLine(line, { x: MARGIN, size: SIZE_BODY, font: this.fontRegular });
-      }
+    this.page.drawText(firstLine, {
+      x: MARGIN + labelWidth,
+      y: this.y - SIZE_BODY,
+      size: SIZE_BODY,
+      font: this.fontRegular,
+      color: COLOR_TEXT,
     });
+    this.y -= SIZE_BODY * 1.4;
+
+    // Only the first line shares its row with the label; the rest get the full width.
+    const rest = details.split(/\s+/).slice(firstLine.split(' ').length).join(' ');
+    if (rest) {
+      this.drawWrappedParagraph(rest, {
+        x: MARGIN,
+        maxWidth: CONTENT_WIDTH,
+        size: SIZE_BODY,
+        font: this.fontRegular,
+      });
+    }
   }
 
   /**
@@ -359,12 +484,15 @@ class CVDocument {
  * only embed PNG/JPG, not the site's source WebP, so decoding is left to the
  * caller (Canvas in the browser) rather than baked in here, keeping this
  * module itself environment-agnostic.
+ *
+ * `options` picks the look (`site.cv.pdfLayout`) and the accent color of the 'timeline' look.
  */
 export async function buildCVPdfBytes(
   cvData: RenderCV['cv'],
   photoPngBytes?: Uint8Array,
+  options: { layout?: CVPdfLayout; accent?: RGBColor } = {},
 ): Promise<Uint8Array> {
-  const doc = new CVDocument();
+  const doc = new CVDocument(options.layout ?? 'timeline', options.accent ?? DEFAULT_ACCENT);
   await doc.init();
   const cv = doc.drawable(cvData);
   const s = cv.sections ?? {};
@@ -375,8 +503,10 @@ export async function buildCVPdfBytes(
     doc.drawSectionHeader('Education');
     for (const e of s.education) {
       doc.drawEntry({
-        title: [e.degree, e.area].filter(Boolean).join(' in '),
-        subtitle: [e.institution, e.location].filter(Boolean).join(', '),
+        title: e.degree ?? e.area ?? '',
+        subtitle: e.institution,
+        location: e.location,
+        summary: e.degree ? e.area : undefined,
         dateRange: formatDateRange(e.start_date, e.end_date),
         highlights: e.highlights,
       });
@@ -388,7 +518,9 @@ export async function buildCVPdfBytes(
     for (const e of s.experience) {
       doc.drawEntry({
         title: e.position ?? '',
-        subtitle: [e.company, e.location].filter(Boolean).join(', '),
+        subtitle: e.company,
+        location: e.location,
+        summary: e.summary,
         dateRange: formatDateRange(e.start_date, e.end_date),
         highlights: e.highlights,
       });
@@ -438,6 +570,14 @@ export async function buildCVPdfBytes(
   if (s.skills?.length) {
     doc.drawSectionHeader('Skills');
     for (const e of s.skills) {
+      doc.drawLabelLine(e.label ?? '', e.details ?? '');
+      doc.spacer(4);
+    }
+  }
+
+  if (s.languages?.length) {
+    doc.drawSectionHeader('Languages');
+    for (const e of s.languages) {
       doc.drawLabelLine(e.label ?? '', e.details ?? '');
       doc.spacer(4);
     }

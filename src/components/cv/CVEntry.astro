@@ -1,9 +1,13 @@
 ---
+import { Icon } from 'astro-icon/components';
+
 interface Props {
   /** Main title line (job title, degree, paper title). */
   title: string;
   /** Secondary line (institution, company, journal). */
   subtitle?: string;
+  /** Third line in italics (field of study, one-line summary). */
+  summary?: string;
   /** Location string — shown below date badge. */
   location?: string;
   /** Date range or single date string (already formatted). */
@@ -14,7 +18,7 @@ interface Props {
   url?: string;
 }
 
-const { title, subtitle, location, dates, highlights = [], url } = Astro.props;
+const { title, subtitle, summary, location, dates, highlights = [], url } = Astro.props;
 ---
 
 <li class="list-group-item">
@@ -37,7 +41,10 @@ const { title, subtitle, location, dates, highlights = [], url } = Astro.props;
           {location && (
             <tr>
               <td>
-                <p class="location">{location}</p>
+                <p class="location">
+                  <Icon name="fa-solid:map-marker-alt" class="location-pin" aria-hidden="true" />
+                  <span>{location}</span>
+                </p>
               </td>
             </tr>
           )}
@@ -55,6 +62,7 @@ const { title, subtitle, location, dates, highlights = [], url } = Astro.props;
         <h3 class="title font-weight-bold">{title}</h3>
       )}
       {subtitle && <p class="entry-subtitle">{subtitle}</p>}
+      {summary && <p class="entry-detail">{summary}</p>}
       {highlights.length > 0 && (
         <ul class="items">
           {highlights.map((h) => (
@@ -94,7 +102,45 @@ const { title, subtitle, location, dates, highlights = [], url } = Astro.props;
     flex: 0 0 155px;
     width: 155px;
     padding-right: 0.5rem;
-    padding-left: 0.5rem;
+    padding-left: 0.75rem;
+  }
+
+  .date-column .table-cv td {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  .date-column .location {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--global-text-color);
+  }
+
+  .location-pin {
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    color: var(--global-theme-color);
+    transform: translateY(0.1rem);
+  }
+
+  .entry-detail {
+    margin: 0 0 0.25rem;
+    font-size: 0.95rem;
+    font-style: italic;
+  }
+
+  .items {
+    list-style: circle;
+  }
+
+  .items li::marker {
+    color: var(--global-text-color-light);
   }
 
   .date-column .badge {
@@ -118,6 +164,18 @@ const { title, subtitle, location, dates, highlights = [], url } = Astro.props;
       width: 100%;
       padding-right: 0.75rem;
       padding-left: 0.75rem;
+    }
+
+    /* Date and place share one line above the title */
+    .date-column tbody {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: 0.75rem;
+    }
+
+    .date-column .location {
+      margin: 0;
     }
 
     .col-xs-10 {

@@ -24,6 +24,8 @@ export interface RenderCVEntry {
   start_date?: string | number;
   end_date?: string | number | 'present';
   location?: string;
+  /** One line shown in italics above the highlights. */
+  summary?: string;
   journal?: string;
   publisher?: string;
   url?: string;
@@ -44,6 +46,8 @@ export interface RenderCV {
     summary?: string;
     /** Heading of the publications section; set by getRenderCVData(), not in cv.yml. */
     publications_title?: string;
+    /** PDF look and accent color (any CSS color); set by getRenderCVData(), not in cv.yml. */
+    pdf?: { layout: CVPdfLayout; accent: string };
     social_networks?: Array<{ network: string; username: string }>;
     sections: {
       education?: RenderCVEntry[];
@@ -142,6 +146,9 @@ export interface JSONResume {
 
 /** Where the CV's publications come from (`site.cv.publications`). */
 export type CVPublicationSource = 'selected' | 'all' | 'cv.yml';
+
+/** Look of the generated CV PDF (`site.cv.pdfLayout`). */
+export type CVPdfLayout = 'timeline' | 'classic';
 
 /** Named before the venue on the CV, so these don't read as peer-reviewed papers. */
 const CV_KIND: Record<string, string> = {

@@ -592,16 +592,22 @@ cv:
     education:
       - institution: MIT
         area: Physics
-        studyType: PhD
-        startDate: '2010-09-01'
-        endDate: '2015-06-01'
+        degree: PhD
+        location: Cambridge, MA
+        start_date: 2010-09
+        end_date: 2015-06
     experience:
       - company: Your University
         position: Professor
-        startDate: '2015-09-01'
-        endDate: 'present'
+        location: Your City, Country
+        summary: One line in italics about the role
+        start_date: 2015-09
+        end_date: present
         highlights:
           - Teaching and research
+    languages:
+      - label: English
+        details: fluent
 ```
 
 Publications don't go in this file. They come from `papers.bib`, on the page and in the PDF, and
@@ -620,6 +626,12 @@ Standard [JSONResume](https://jsonresume.org/) schema. Set `site.cv.format: 'jso
 
 With `rendercv` there is no PDF file to maintain: the "Download PDF" button on `/cv/` and the
 `cv_pdf` social link build it in the browser from `cv.yml` (`src/utils/cv-pdf.ts`).
+
+`site.cv.pdfLayout` picks its look:
+
+- `'timeline'` (default): matches the CV page, with a date badge and the location in a left column.
+  The badges use the light-mode color from `site.theme.color`.
+- `'classic'`: plain single column with the dates on the right
 
 With `jsonresume`, place a PDF in `public/assets/pdf/` and point `site.cv.pdfPath` at it:
 

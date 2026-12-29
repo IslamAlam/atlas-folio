@@ -8,6 +8,7 @@
  */
 
 import type { RenderCV } from './cv';
+import type { RGBColor } from './cv-pdf';
 import { buildCVPdfBytes } from './cv-pdf';
 
 /** "Albert Einstein" → "cv-einstein.pdf": the last word of the name, lowercased and ASCII-only. */
@@ -57,6 +58,22 @@ export async function loadPhotoAsPng(url: string): Promise<Uint8Array | undefine
   }
 }
 
+/** Resolves any CSS color, including `var(--…)`, to the 0–1 RGB values pdf-lib takes. */
+function resolveColor(color: string): RGBColor | undefined {
+  const probe = document.createElement('span');
+  probe.style.color = color;
+  document.body.append(probe);
+  const resolved = getComputedStyle(probe).color;
+  probe.remove();
+
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (!ctx) return undefined;
+  ctx.fillStyle = resolved;
+  ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+  return [r / 255, g / 255, b / 255];
+}
+
 /**
  * Generates the CV PDF and opens it in a new tab, falling back to a forced
  * download if the popup is blocked.
@@ -67,7 +84,10 @@ export async function loadPhotoAsPng(url: string): Promise<Uint8Array | undefine
  */
 export async function openCVPdf(cvData: RenderCV['cv'], photoUrl?: string): Promise<void> {
   const photoPngBytes = photoUrl ? await loadPhotoAsPng(photoUrl) : undefined;
-  const bytes = await buildCVPdfBytes(cvData, photoPngBytes);
+  const bytes = await buildCVPdfBytes(cvData, photoPngBytes, {
+    layout: cvData.pdf?.layout,
+    accent: cvData.pdf && resolveColor(cvData.pdf.accent),
+  });
   const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
   const url = URL.createObjectURL(blob);
 

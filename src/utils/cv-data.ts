@@ -21,7 +21,14 @@ import { cvPublications } from './cv';
  */
 export function getRenderCVData(): RenderCV['cv'] | null {
   if (site.cv.format !== 'rendercv') return null;
-  const { cv } = yaml.load(cvRaw) as RenderCV;
+  const color = site.theme.color.light;
+  const cv = {
+    ...(yaml.load(cvRaw) as RenderCV).cv,
+    pdf: {
+      layout: site.cv.pdfLayout,
+      accent: color === 'auto' ? 'var(--color-purple)' : color,
+    },
+  };
   const source = site.cv.publications;
   if (source === 'cv.yml') return cv;
   const publications = cvPublications(parseBibtex(bibRaw), source);

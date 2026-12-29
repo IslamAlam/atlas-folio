@@ -6,7 +6,7 @@
  * All configuration is fully typed — your editor will catch mistakes.
  */
 
-import type { CVPublicationSource } from '../utils/cv';
+import type { CVPdfLayout, CVPublicationSource } from '../utils/cv';
 import type { PaletteId } from '../utils/palettes';
 
 // ─── Navigation types (exported for use in Navbar.astro / SearchTrigger) ────
@@ -209,6 +209,12 @@ export const site = {
      * 'cv.yml'   → the list typed in cv.yml under `sections.publications`
      */
     publications: 'selected' as CVPublicationSource,
+    /**
+     * Look of the generated CV PDF (only for `format: 'rendercv'`):
+     * 'timeline' → matches the CV page: date badge and location in a left column
+     * 'classic'  → plain single column, dates on the right
+     */
+    pdfLayout: 'timeline' as CVPdfLayout,
     /**
      * Static CV PDF under public/, e.g. '/assets/pdf/cv.pdf'. Only used when `format` is
      * 'jsonresume'; leave undefined for 'rendercv'.
