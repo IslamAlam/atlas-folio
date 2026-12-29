@@ -1,16 +1,28 @@
 name: Update Citations
 
+# Fetches citation counts once a week and opens a pull request when any of them changed.
+# The pull request merges itself, unless a count dropped to zero or could not be fetched:
+# then it stays open for you to check. If a fetch failed and no count changed, there is
+# nothing to open a pull request with, so the run fails instead.
+#
+# Needs Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
+
 on:
   schedule:
     # Runs every Sunday at 02:00 UTC
     - cron: '0 2 * * 0'
   workflow_dispatch:
 
+concurrency:
+  group: update-citations
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
 
     steps:
       - uses: actions/checkout@v7
@@ -26,16 +38,83 @@ jobs:
         run: yarn install --immutable
 
       - name: Fetch citation counts from OpenAlex
-        run: yarn citations:update
+        id: fetch
+        run: yarn citations:update --report "$RUNNER_TEMP/report.md"
 
-      - name: Commit updated citations.yml
+      - name: Open a pull request and merge it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BASE: ${{ github.ref_name }}
+          BRANCH: automation/update-citations
+          TITLE: 'chore: update citation counts'
+          REVIEW: ${{ steps.fetch.outputs.review }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add src/data/citations.yml
-          if git diff --cached --quiet; then
+          # Only a pull request from this repository: a fork can use the same branch name.
+          number="$(gh pr list --head "$BRANCH" --base "$BASE" --json number,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository | not)][0].number // empty')"
+
+          if git diff --quiet -- src/data/citations.yml; then
+            if [ "$REVIEW" = true ]; then
+              echo "::error::Some citation counts need a check. See the list in the previous step."
+              exit 1
+            fi
+            if [ -n "$number" ]; then
+              gh pr close "$number" --delete-branch \
+                --comment "The latest counts match \`$BASE\` again ([run]($RUN_URL))."
+            fi
             echo "No changes to citation counts."
-          else
-            git commit -m "chore: update citation counts [skip ci]"
-            git push
+            exit 0
           fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add src/data/citations.yml
+          git commit -m "$TITLE [skip ci]"
+          git push --force origin "$BRANCH"
+
+          title="$TITLE"
+          if [ "$REVIEW" = true ]; then
+            title="$TITLE (needs a check)"
+          fi
+          {
+            cat "$RUNNER_TEMP/report.md"
+            echo
+            if [ "$REVIEW" = true ]; then
+              echo "Merge this to accept the counts, or close it to keep the current ones."
+              echo
+            fi
+            echo "Opened by the [Update Citations workflow]($RUN_URL)."
+          } > "$RUNNER_TEMP/body.md"
+
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          else
+            if ! url="$(gh pr create --base "$BASE" --head "$BRANCH" \
+              --title "$title" --body-file "$RUNNER_TEMP/body.md")"; then
+              echo "::error::Could not open a pull request. Turn on Settings → Actions → General → Allow GitHub Actions to create and approve pull requests."
+              exit 1
+            fi
+            number="${url##*/}"
+          fi
+
+          if [ "$REVIEW" = true ]; then
+            # Assigning notifies the owner. It isn't possible when an organization owns the repository.
+            gh pr edit "$number" --add-assignee "$GITHUB_REPOSITORY_OWNER" || true
+            echo "::warning::Pull request #$number is waiting for you to check the counts."
+            exit 0
+          fi
+
+          # GitHub can need a few seconds before a new pull request is mergeable.
+          sha="$(git rev-parse HEAD)"
+          for delay in 5 10 20 0; do
+            if gh pr merge "$number" --squash --delete-branch --match-head-commit "$sha" \
+              --subject "$TITLE (#$number) [skip ci]" --body ""; then
+              exit 0
+            fi
+            sleep "$delay"
+          done
+          echo "::error::Pull request #$number could not merge itself. A rule on $BASE, such as a required check or review, may block it."
+          exit 1
