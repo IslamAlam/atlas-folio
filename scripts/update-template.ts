@@ -48,6 +48,7 @@ const OWNED = [
   '.release-please-manifest.json',
   '.github/FUNDING.yml',
   '.github/assets/',
+  '.github/ISSUE_TEMPLATE/',
   STATE_FILE,
 ];
 

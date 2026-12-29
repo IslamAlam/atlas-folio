@@ -100,5 +100,13 @@ jobs:
           if [ -n "$number" ]; then
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$number" -F body=@"$RUNNER_TEMP/body.md" --jq .html_url
           else
-            gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$TITLE" -F body=@"$RUNNER_TEMP/body.md" --jq .html_url
+            number="$(gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$TITLE" \
+              -F body=@"$RUNNER_TEMP/body.md" --jq .number)"
+            echo "Opened issue #$number."
           fi
+
+          # Creating a label that already exists fails, which is fine.
+          gh api "repos/$GITHUB_REPOSITORY/labels" -f name="dead links" -f color=fbca04 \
+            -f description="Broken links found by the weekly check" > /dev/null 2>&1 || true
+          gh api "repos/$GITHUB_REPOSITORY/issues/$number/labels" -f "labels[]=dead links" > /dev/null \
+            || echo "::warning::Could not label issue #$number."

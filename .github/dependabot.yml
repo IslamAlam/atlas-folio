@@ -1,3 +1,5 @@
+# No `labels` here on purpose: Dependabot then adds `dependencies` and a language label, and
+# creates them when missing. Labels listed here must already exist, or it comments on every PR.
 version: 2
 updates:
   # JS/TS dependencies (yarn.lock). Yarn 4 (Berry) is supported natively.
@@ -7,8 +9,6 @@ updates:
       interval: 'weekly'
       day: 'monday'
     open-pull-requests-limit: 10
-    labels:
-      - 'dependencies'
     groups:
       # Everything arrives in one weekly PR, major bumps included. If a major
       # breaks CI, comment `@dependabot ignore <package> major version` on the PR
@@ -40,9 +40,6 @@ updates:
     schedule:
       interval: 'weekly'
       day: 'monday'
-    labels:
-      - 'dependencies'
-      - 'ci'
     groups:
       all-actions:
         applies-to: version-updates

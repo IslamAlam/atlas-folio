@@ -392,7 +392,7 @@ afterwards, and mark the papers for your home page with `selected = {true}`.
 
 `.github/workflows/link-check.yml` builds the site every Monday and checks every link on it with
 [lychee](https://lychee.cli.rs/). Dead links are listed in one GitHub issue, "Dead links on the
-site", which is updated on each run and closed once they all work. Run it any time from the
+site" (label `dead links`), which is updated on each run and closed once they all work. Run it any time from the
 Actions tab. Links that block automated visitors (403, 429 and similar) don't count as dead. To
 ignore a link, add a pattern to `exclude` in `lychee.toml`.
 
@@ -508,6 +508,8 @@ The weekly GitHub Actions workflow (`.github/workflows/update-citations.yml`) do
 - a count drops to zero
 - a paper that had citations is no longer found
 - a count can't be fetched after three tries
+
+It then has the `needs check` label. Every citation pull request has the `citations` label.
 
 If a fetch fails and no count changed, there is nothing to put in a pull request, so the run fails instead.
 
@@ -1076,12 +1078,12 @@ It finds the version your copy started from and applies only what the template c
 so your own edits to the code stay. The result is staged but not committed. Check it with
 `yarn test && yarn build`, then commit, or undo it with `git reset --hard`.
 
-| Files                                                                                                                                                             | What happens                                                                                                                   |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `src/content/`, `src/data/`, `src/assets/img/gallery/`, `public/assets/img/`, `public/assets/pdf/`, `README.md`, `CHANGELOG.md`, `LICENSE`, `.github/FUNDING.yml` | Never changed. When a new page needs a new file in `src/data/`, the file is added; YAML lists start empty.                     |
-| Everything else, including `src/config/site.ts`                                                                                                                   | Template changes are merged into yours. If you both changed the same lines, the command lists the file and git marks the spot. |
-| `package.json`                                                                                                                                                    | New and updated packages and scripts are added. Your name, version and own packages stay.                                      |
-| Files you deleted                                                                                                                                                 | Stay deleted.                                                                                                                  |
+| Files                                                                                                                                                                                        | What happens                                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `src/content/`, `src/data/`, `src/assets/img/gallery/`, `public/assets/img/`, `public/assets/pdf/`, `README.md`, `CHANGELOG.md`, `LICENSE`, `.github/FUNDING.yml`, `.github/ISSUE_TEMPLATE/` | Never changed. When a new page needs a new file in `src/data/`, the file is added; YAML lists start empty.                     |
+| Everything else, including `src/config/site.ts`                                                                                                                                              | Template changes are merged into yours. If you both changed the same lines, the command lists the file and git marks the spot. |
+| `package.json`                                                                                                                                                                               | New and updated packages and scripts are added. Your name, version and own packages stay.                                      |
+| Files you deleted                                                                                                                                                                            | Stay deleted.                                                                                                                  |
 
 The version is saved in `.atlas-folio.json`. Commit that file: the next update starts from it.
 

@@ -1,0 +1,37 @@
+name: Bug report
+description: Something in the theme doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What goes wrong?
+      description: What you did, what you expected and what happened instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I see it myself?
+      description: >-
+        The steps, or a link to your site or repository.
+        Say if it also happens on the [demo](https://imansour.net/atlas-folio/).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: atlas-folio version
+      description: From `CHANGELOG.md` or `package.json` when you copied the template.
+      placeholder: 1.12.0
+  - type: input
+    id: environment
+    attributes:
+      label: Browser or Node.js version
+      description: The browser for a problem on the page, or `node --version` for a problem with a command.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message
+      description: Paste any output from the terminal or the browser console.
+      render: text
