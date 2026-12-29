@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.12.0](https://github.com/IslamAlam/atlas-folio/compare/v1.11.2...v1.12.0) (2026-12-29)
+
+
+### Features
+
+* update citation counts through a pull request that merges itself ([af07d9b](https://github.com/IslamAlam/atlas-folio/commit/af07d9b271da9ae543d03cbfa4c2e1fd8db8f7ff))
+
+
+### Bug Fixes
+
+* load the WOFF2 fonts for link preview images ([e8c65d7](https://github.com/IslamAlam/atlas-folio/commit/e8c65d7bc4a095014af0fbfe90b3b6a2da3e8845))
+* load the WOFF2 fonts for link preview images ([07cfa7b](https://github.com/IslamAlam/atlas-folio/commit/07cfa7becfbe6dd1ce44e0fd7f1d94c1d91f7b5e))
+
 ## [1.11.2](https://github.com/IslamAlam/atlas-folio/compare/v1.11.1...v1.11.2) (2026-12-29)
 
 
