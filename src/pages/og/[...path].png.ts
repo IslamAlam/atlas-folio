@@ -21,8 +21,8 @@ import sharp from 'sharp';
 
 // Load fonts once at module level (build-time only — never runs in the browser)
 const fontRoot = resolve('node_modules/@fontsource/roboto/files');
-const fontRegular = readFileSync(resolve(fontRoot, 'roboto-latin-400-normal.woff'));
-const fontBold = readFileSync(resolve(fontRoot, 'roboto-latin-700-normal.woff'));
+const fontRegular = readFileSync(resolve(fontRoot, 'roboto-latin-400-normal.woff2'));
+const fontBold = readFileSync(resolve(fontRoot, 'roboto-latin-700-normal.woff2'));
 
 const FONTS = [
   {
