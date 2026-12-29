@@ -69,6 +69,9 @@ const DEMO_FILES = [
   '.github/FUNDING.yml',
 ];
 
+/** The theme's own issue forms, which make no sense on a personal site. */
+const ISSUE_FORMS = '.github/ISSUE_TEMPLATE';
+
 interface Question {
   key: keyof Answers;
   option: string;
@@ -273,7 +276,9 @@ async function main(): Promise<void> {
 
     const removed = given['keep-demo']
       ? []
-      : [...DEMO_FOLDERS.flatMap(filesIn), ...DEMO_FILES.filter((file) => existsSync(file))];
+      : [...DEMO_FOLDERS, ISSUE_FORMS]
+          .flatMap(filesIn)
+          .concat(DEMO_FILES.filter((file) => existsSync(file)));
     const today = new Date().toISOString().slice(0, 10);
     const written: Record<string, string> = given['keep-demo'] ? {} : starterFiles(answers, today);
 

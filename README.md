@@ -123,7 +123,8 @@ The demo content uses Albert Einstein as its persona, taken from as-folio's demo
 6. **Content collections** under `src/content/`: posts, projects, news (`announcements`),
    teaching, people, books and gallery albums. Delete the demo entries you don't need.
 7. **`.github/FUNDING.yml`**: the Sponsor button on your repository. Your copy starts with the
-   theme maintainer's Ko-fi page, so put your own account there or delete the file.
+   theme maintainer's Ko-fi page, so put your own account there or delete the file. The issue forms
+   in `.github/ISSUE_TEMPLATE/` are about the theme too, so delete that folder.
 
 [CUSTOMIZE.md](CUSTOMIZE.md) is the full reference for every option and content type.
 

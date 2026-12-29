@@ -100,6 +100,22 @@ jobs:
             number="${url##*/}"
           fi
 
+          # Labels are a convenience, so a problem with them never stops the update.
+          # Creating a label that already exists fails, which is fine.
+          gh api "repos/$GH_REPO/labels" -f name="citations" -f color=0e8a16 \
+            -f description="Citation count updates" > /dev/null 2>&1 || true
+          gh api "repos/$GH_REPO/issues/$number/labels" -f "labels[]=citations" > /dev/null \
+            || echo "::warning::Could not label pull request #$number."
+          if [ "$REVIEW" = true ]; then
+            gh api "repos/$GH_REPO/labels" -f name="needs check" -f color=d93f0b \
+              -f description="Automation left this for a person to decide" > /dev/null 2>&1 || true
+            gh api "repos/$GH_REPO/issues/$number/labels" -f "labels[]=needs check" > /dev/null \
+              || echo "::warning::Could not label pull request #$number."
+          else
+            # Left over from an earlier run that needed a check.
+            gh api -X DELETE "repos/$GH_REPO/issues/$number/labels/needs%20check" > /dev/null 2>&1 || true
+          fi
+
           if [ "$REVIEW" = true ]; then
             # Assigning notifies the owner. It isn't possible when an organization owns the repository.
             gh pr edit "$number" --add-assignee "$GITHUB_REPOSITORY_OWNER" || true
