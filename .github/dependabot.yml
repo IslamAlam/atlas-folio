@@ -26,6 +26,12 @@ updates:
     commit-message:
       prefix: 'chore'
       include: 'scope'
+    ignore:
+      # typescript-eslint and @astrojs/check don't support TypeScript 7 yet, so the
+      # major bump can't be installed and makes the weekly run fail. Remove this
+      # once both allow it.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
 
   # Keep the GitHub Actions pinned in .github/workflows/*.yml up to date too
   # (actions/checkout, actions/setup-node, etc.) — same bot, different ecosystem.
