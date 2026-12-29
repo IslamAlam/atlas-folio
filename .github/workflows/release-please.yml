@@ -9,6 +9,12 @@ permissions:
 
 name: release-please
 
+# Merges that land seconds apart would otherwise race to update the same release PR.
+# Queue the runs instead; the newest one covers every commit on main.
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
 jobs:
   release-please:
     runs-on: ubuntu-latest
