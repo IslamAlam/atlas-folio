@@ -4,6 +4,7 @@ import '@styles/global.css';
 import Footer from '@components/Footer.astro';
 import IdentityCard from '@components/IdentityCard.astro';
 import Navbar from '@components/Navbar.astro';
+import ReadingProgress from '@components/ReadingProgress.astro';
 import SearchTrigger from '@components/search/SearchTrigger.astro';
 import { site } from '@config/site';
 import { getOgImageSize } from '@utils/og-image';
@@ -309,6 +310,7 @@ const personJsonLd = isHome ? JSON.stringify({
       Skip to main content
     </a>
 
+    {site.features.progressBar === true && <ReadingProgress />}
     <Navbar />
 
     <!-- ⌘K Search (ninja-keys + Pagefind) — persisted across View Transitions -->

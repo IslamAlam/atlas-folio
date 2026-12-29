@@ -631,7 +631,7 @@ With `rendercv` there is no PDF file to maintain: the "Download PDF" button on `
 
 - `'timeline'` (default): matches the CV page, with a date badge and the location in a left column.
   The badges use the light-mode color from `site.theme.color`.
-- `'classic'`: plain single column with the dates on the right
+- `'classic'`: single column with the dates and locations on the right, easy to print
 
 With `jsonresume`, place a PDF in `public/assets/pdf/` and point `site.cv.pdfPath` at it:
 
@@ -1017,7 +1017,7 @@ All feature flags live in the `features` block of `site.ts`:
 features: {
   darkmode: true,       // dark/light toggle in navbar
   search: true,         // ⌘K search
-  progressBar: true,    // reading progress bar on posts
+  progressBar: true,    // scroll progress bar: true (every page), 'posts' or false
   backToTop: true,      // floating back-to-top button
   masonry: true,        // auto masonry layout for projects
   mediumZoom: true,     // click-to-zoom on images

@@ -61,7 +61,7 @@ test('reading progress bar follows the scroll in every post opened from the blog
       await expect(bar).toHaveAttribute('aria-valuenow', '100', { timeout: 500 });
     }).toPass({ timeout: 10_000 });
     await page.goBack();
-    await expect(bar).toHaveCount(0);
+    await expect(post).toBeVisible();
   }
 });
 
@@ -91,6 +91,20 @@ test('reading progress bar updates when the page grows without a scroll', async 
     expect(await bar.getAttribute('aria-valuenow')).toBe(await position());
   }).toPass({ timeout: 5000 });
 });
+
+for (const path of ['/', '/cv/', '/publications/']) {
+  test(`reading progress bar fills on ${path}`, async ({ page }) => {
+    const bar = page.locator('#reading-progress');
+    await page.setViewportSize({ width: 1280, height: 300 });
+    await page.goto(path);
+    await expect(bar).toHaveCount(1);
+    await expect(bar).toHaveAttribute('aria-valuenow', '0');
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect(bar).toHaveAttribute('aria-valuenow', '100', { timeout: 500 });
+    }).toPass({ timeout: 10_000 });
+  });
+}
 
 test('publications page loads', async ({ page }) => {
   await page.goto('/publications/');

@@ -212,7 +212,7 @@ export const site = {
     /**
      * Look of the generated CV PDF (only for `format: 'rendercv'`):
      * 'timeline' → matches the CV page: date badge and location in a left column
-     * 'classic'  → plain single column, dates on the right
+     * 'classic'  → single column, dates and locations on the right
      */
     pdfLayout: 'timeline' as CVPdfLayout,
     /**
@@ -284,8 +284,11 @@ export const site = {
     darkmode: true,
     /** Enable ⌘K search. */
     search: true,
-    /** Enable reading progress bar on blog posts. */
-    progressBar: true,
+    /**
+     * Bar at the top of the window that fills as the page is scrolled.
+     * true → every page, 'posts' → blog posts only, false → off
+     */
+    progressBar: true as boolean | 'posts',
     /** Show back-to-top button. */
     backToTop: true,
     /** Enable automatic masonry layout for project cards. */
