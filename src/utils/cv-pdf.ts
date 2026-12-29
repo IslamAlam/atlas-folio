@@ -14,6 +14,7 @@ import {
   endPath,
   moveTo,
   PDFDocument,
+  PDFString,
   popGraphicsState,
   pushGraphicsState,
   rgb,
@@ -42,12 +43,20 @@ const SIZE_ENTRY_TITLE = 10.5;
 const SIZE_ENTRY_META = 9.5;
 const SIZE_BODY = 9.5;
 const SIZE_BADGE = 7;
+const SIZE_FOOTER = 8;
 const SIZE_LOCATION = 8;
 
 /** 'timeline' layout: width of the date and location column. */
 const TIMELINE_SIDE_WIDTH = 118;
-/** 'timeline' layout: space an entry needs to start on the current page. */
-const TIMELINE_MIN_HEIGHT = 44;
+/** Space an entry needs to start on the current page, so its title never ends a page alone. */
+const ENTRY_MIN_HEIGHT = 58;
+
+/** Profile addresses shown in the header, by RenderCV network name. */
+const PROFILE_URLS: Record<string, string> = {
+  GitHub: 'https://github.com/',
+  LinkedIn: 'https://www.linkedin.com/in/',
+  ORCID: 'https://orcid.org/',
+};
 
 /** Font Awesome 5 "map-marker-alt" (384×512), the same pin as on the CV page. */
 const PIN_PATH =
@@ -56,10 +65,20 @@ const PIN_PATH =
 /** Red, green and blue from 0 to 1. */
 export type RGBColor = [number, number, number];
 
+/** A piece of a paragraph in one font. */
+interface TextRun {
+  text: string;
+  font: PDFFont;
+}
+
 const DEFAULT_ACCENT: RGBColor = [0, 0.46, 0.87];
 
 interface PDFEntry {
   title: string;
+  /** Opened by a click on the title. */
+  url?: string;
+  /** Authors of a publication, shown before the subtitle with the CV's owner in bold. */
+  authors?: string[];
   subtitle?: string;
   location?: string;
   summary?: string;
@@ -78,6 +97,7 @@ class CVDocument {
   private fontItalic!: PDFFont;
   /** Bottom edge (y) of the header photo, if one was drawn — content must clear it. */
   private photoBottomY: number | null = null;
+  private ownerName = '';
   private readonly layout: CVPdfLayout;
   private readonly accent: ReturnType<typeof rgb>;
 
@@ -168,18 +188,87 @@ class CVDocument {
     }
   }
 
-  private drawBullets(items: string[], x: number, maxWidth: number): void {
-    for (const item of items) {
-      const lines = this.wrapText(item, this.fontRegular, SIZE_BODY, maxWidth - 12);
+  private drawBullets(items: { text: string; url?: string }[], x: number, maxWidth: number): void {
+    // Bullet and text are one string, so software that reads the PDF keeps them together.
+    const bullet = '•  ';
+    const indent = this.fontRegular.widthOfTextAtSize(bullet, SIZE_BODY);
+    for (const { text, url } of items) {
+      const lines = this.wrapText(text, this.fontRegular, SIZE_BODY, maxWidth - indent);
+      this.ensureSpace(Math.min(lines.length, 3) * SIZE_BODY * 1.4);
       lines.forEach((line, i) => {
-        this.drawLine(i === 0 ? `•  ${line}` : `   ${line}`, {
-          x,
+        this.drawLine(i === 0 ? bullet + line : line, {
+          x: i === 0 ? x : x + indent,
           size: SIZE_BODY,
           font: this.fontRegular,
-          color: COLOR_TEXT,
         });
+        if (url) this.linkLastLine(line, x + indent, SIZE_BODY, this.fontRegular, url);
       });
     }
+  }
+
+  /** Wrapped paragraph that mixes fonts, e.g. one bold name in a list of authors. */
+  private drawRuns(
+    runs: TextRun[],
+    opts: { x: number; maxWidth: number; size: number; color?: ReturnType<typeof rgb> },
+  ): void {
+    // A little over one space: PDF viewers that swap in a similar font would close the gap.
+    const space = this.fontRegular.widthOfTextAtSize(' ', opts.size) + 1;
+    const words = runs.flatMap(({ text, font }) =>
+      text
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((word) => ({ text: word, font })),
+    );
+
+    let line: TextRun[] = [];
+    let lineWidth = 0;
+    const flush = () => {
+      this.ensureSpace(opts.size * 1.4);
+      const y = this.y - opts.size;
+      let { x } = opts;
+      for (const run of line) {
+        this.page.drawText(run.text, {
+          x,
+          y,
+          size: opts.size,
+          font: run.font,
+          color: opts.color ?? COLOR_TEXT,
+        });
+        x += run.font.widthOfTextAtSize(run.text, opts.size) + space;
+      }
+      this.lastBaselineY = y;
+      this.y -= opts.size * 1.4;
+      line = [];
+      lineWidth = 0;
+    };
+
+    for (const word of words) {
+      const width = word.font.widthOfTextAtSize(word.text, opts.size);
+      if (line.length > 0 && lineWidth + space + width > opts.maxWidth) flush();
+      lineWidth += (line.length > 0 ? space : 0) + width;
+      const last = line[line.length - 1];
+      if (last?.font === word.font) last.text += ` ${word.text}`;
+      else line.push({ ...word });
+    }
+    if (line.length > 0) flush();
+  }
+
+  /** Makes a rectangle on the current page open `url`. */
+  private addLink(x: number, y: number, width: number, height: number, url: string): void {
+    const { context } = this.doc;
+    const annotation = context.obj({
+      Type: 'Annot',
+      Subtype: 'Link',
+      Rect: [x, y, x + width, y + height],
+      Border: [0, 0, 0],
+      A: { Type: 'Action', S: 'URI', URI: PDFString.of(url) },
+    });
+    this.page.node.addAnnot(context.register(annotation));
+  }
+
+  /** Makes the most recently drawn line of text open `url`. */
+  private linkLastLine(text: string, x: number, size: number, font: PDFFont, url: string): void {
+    this.addLink(x, this.lastBaselineY - 2, font.widthOfTextAtSize(text, size), size + 2, url);
   }
 
   spacer(height: number): void {
@@ -195,7 +284,7 @@ class CVDocument {
       thickness: 0.75,
       color: COLOR_RULE,
     });
-    this.y -= 10;
+    this.y -= 7;
   }
 
   /** Points for a circular clip path approximated with 4 Bezier arcs (standard 0.5523 magic-number technique). */
@@ -235,6 +324,25 @@ class CVDocument {
     return diameter + 24; // photo + ring + gap before wrapped text
   }
 
+  /** One muted line of contact details, separated by dots. */
+  private drawContactLine(parts: { text?: string; url?: string }[]): void {
+    const shown = parts.filter((part) => part.text);
+    if (shown.length === 0) return;
+    const separator = '   ·   ';
+    const width = (text: string) => this.fontRegular.widthOfTextAtSize(text, SIZE_CONTACT);
+    this.drawLine(shown.map((part) => part.text).join(separator), {
+      x: MARGIN,
+      size: SIZE_CONTACT,
+      font: this.fontRegular,
+      color: COLOR_MUTED,
+    });
+    let x = MARGIN;
+    for (const { text = '', url } of shown) {
+      if (url) this.linkLastLine(text, x, SIZE_CONTACT, this.fontRegular, url);
+      x += width(text + separator);
+    }
+  }
+
   async drawHeader(cv: RenderCV['cv'], photoPngBytes?: Uint8Array): Promise<void> {
     const reserved = photoPngBytes ? await this.drawPhoto(photoPngBytes, 72) : 0;
     const textWidth = CONTENT_WIDTH - reserved;
@@ -242,16 +350,21 @@ class CVDocument {
     this.drawLine(cv.name, { x: MARGIN, size: SIZE_NAME, font: this.fontBold });
     this.y -= 2;
 
-    const contactParts = [cv.location, cv.email, cv.website].filter(Boolean) as string[];
-    if (contactParts.length > 0) {
-      this.drawLine(contactParts.join('   ·   '), {
-        x: MARGIN,
-        size: SIZE_CONTACT,
-        font: this.fontRegular,
-        color: COLOR_MUTED,
-      });
-    }
-    this.y -= 4;
+    this.ownerName = cv.name;
+    this.drawContactLine([
+      { text: cv.location },
+      { text: cv.email, url: `mailto:${cv.email}` },
+      { text: cv.website?.replace(/^https?:\/\//, ''), url: cv.website },
+    ]);
+    this.drawContactLine(
+      (cv.social_networks ?? [])
+        .filter(({ network }) => network in PROFILE_URLS)
+        .map(({ network, username }) => {
+          const url = `${PROFILE_URLS[network]}${username}`;
+          return { text: url.replace(/^https:\/\/(www\.)?/, ''), url };
+        }),
+    );
+    this.y -= 7;
 
     if (cv.summary) {
       this.drawWrappedParagraph(cv.summary, {
@@ -270,7 +383,14 @@ class CVDocument {
 
   drawSectionHeader(title: string): void {
     this.spacer(4);
-    this.drawLine(title, { x: MARGIN, size: SIZE_SECTION, font: this.fontBold });
+    // Never leave a heading at the bottom of a page without its first entry.
+    this.ensureSpace(SIZE_SECTION * 1.4 + 10 + ENTRY_MIN_HEIGHT);
+    this.drawLine(title, {
+      x: MARGIN,
+      size: SIZE_SECTION,
+      font: this.fontBold,
+      color: this.accent,
+    });
     this.drawRule();
   }
 
@@ -280,45 +400,28 @@ class CVDocument {
     else this.drawClassicEntry(entry);
   }
 
-  /** Bold title (left) + date (right), then italic organization and location, bullets. */
+  /** Title and organization on the left, date and location on the right, then the details. */
   private drawClassicEntry(entry: PDFEntry): void {
-    this.ensureSpace(SIZE_ENTRY_TITLE * 1.4 + 2);
+    this.ensureSpace(ENTRY_MIN_HEIGHT);
 
-    // Reserve room on the first title line for the right-aligned date so long
-    // titles wrap instead of overlapping it.
-    const dateWidth = entry.dateRange
-      ? this.fontRegular.widthOfTextAtSize(entry.dateRange, SIZE_ENTRY_META) + 16
-      : 0;
-    const titleLines = this.wrapText(
-      entry.title,
-      this.fontBold,
-      SIZE_ENTRY_TITLE,
-      CONTENT_WIDTH - dateWidth,
-    );
-    titleLines.forEach((line, i) => {
-      this.drawLine(line, { x: MARGIN, size: SIZE_ENTRY_TITLE, font: this.fontBold });
-      if (i === 0 && entry.dateRange)
+    // Reserve room for the right-aligned text so long lines wrap instead of overlapping it.
+    const reserve = (text?: string) =>
+      text ? this.fontRegular.widthOfTextAtSize(text, SIZE_ENTRY_META) + 16 : 0;
+
+    this.drawEntryTitle(entry, MARGIN, CONTENT_WIDTH - reserve(entry.dateRange), () => {
+      if (entry.dateRange)
         this.drawRightAligned(entry.dateRange, SIZE_ENTRY_META, this.fontRegular);
     });
-
-    const subtitle = [entry.subtitle, entry.location].filter(Boolean).join(', ');
-    if (subtitle) {
-      this.drawWrappedParagraph(subtitle, {
-        x: MARGIN,
-        maxWidth: CONTENT_WIDTH,
-        size: SIZE_ENTRY_META,
-        font: this.fontItalic,
-        color: COLOR_MUTED,
-      });
-    }
+    this.drawEntrySubtitle(entry, MARGIN, CONTENT_WIDTH - reserve(entry.location));
+    if (entry.location) this.drawRightAligned(entry.location, SIZE_ENTRY_META, this.fontRegular);
     this.drawEntryBody(entry, MARGIN, CONTENT_WIDTH);
-    this.spacer(6);
+    this.spacer(5);
   }
 
   /** Date badge and location in a left column, everything else to its right, like /cv/. */
   private drawTimelineEntry(entry: PDFEntry): void {
     // Keep the left column together with the first lines of the entry.
-    this.ensureSpace(TIMELINE_MIN_HEIGHT);
+    this.ensureSpace(ENTRY_MIN_HEIGHT);
     const startPage = this.page;
     const startY = this.y;
 
@@ -331,24 +434,60 @@ class CVDocument {
     const sideBottom = this.y;
     this.y = startY;
 
-    this.drawWrappedParagraph(entry.title, {
-      x,
-      maxWidth,
-      size: SIZE_ENTRY_TITLE,
-      font: this.fontBold,
-    });
-    if (entry.subtitle) {
-      this.drawWrappedParagraph(entry.subtitle, {
-        x,
-        maxWidth,
-        size: SIZE_ENTRY_META,
-        font: this.fontRegular,
-      });
-    }
+    this.drawEntryTitle(entry, x, maxWidth);
+    this.drawEntrySubtitle(entry, x, maxWidth);
     this.drawEntryBody(entry, x, maxWidth);
 
     if (this.page === startPage) this.y = Math.min(this.y, sideBottom);
     this.spacer(8);
+  }
+
+  /** Bold title, clickable if the entry has a URL. `afterFirstLine` can add to its first line. */
+  private drawEntryTitle(
+    entry: PDFEntry,
+    x: number,
+    maxWidth: number,
+    afterFirstLine?: () => void,
+  ): void {
+    const lines = this.wrapText(entry.title, this.fontBold, SIZE_ENTRY_TITLE, maxWidth);
+    lines.forEach((line, i) => {
+      this.drawLine(line, { x, size: SIZE_ENTRY_TITLE, font: this.fontBold });
+      if (entry.url) this.linkLastLine(line, x, SIZE_ENTRY_TITLE, this.fontBold, entry.url);
+      if (i === 0) afterFirstLine?.();
+    });
+  }
+
+  /** Organization, or a publication's authors (the CV's owner in bold) and venue in italics. */
+  private drawEntrySubtitle(entry: PDFEntry, x: number, maxWidth: number): void {
+    const opts = { x, maxWidth, size: SIZE_ENTRY_META };
+    if (!entry.authors?.length) {
+      if (entry.subtitle) {
+        this.drawWrappedParagraph(entry.subtitle, { ...opts, font: this.fontRegular });
+      }
+      return;
+    }
+    const last = entry.authors.length - 1;
+    const runs = entry.authors.map((author, i) => ({
+      text: author + (i < last ? ',' : entry.subtitle ? '.' : ''),
+      font: this.isOwner(author) ? this.fontBold : this.fontRegular,
+    }));
+    if (entry.subtitle) runs.push({ text: entry.subtitle, font: this.fontItalic });
+    this.drawRuns(runs, opts);
+  }
+
+  /** Same last name and first initial as the CV's owner, e.g. "I. Mansour". */
+  private isOwner(author: string): boolean {
+    const key = (name: string) => {
+      const words = name.trim().split(/\s+/);
+      return `${words[0]?.[0]} ${words[words.length - 1]}`.toLowerCase();
+    };
+    return key(author) === key(this.ownerName);
+  }
+
+  /** Compact list of names, each optionally clickable. */
+  drawNameList(items: { text: string; url?: string }[]): void {
+    this.drawBullets(items, MARGIN, CONTENT_WIDTH);
+    this.spacer(4);
   }
 
   /** Italic summary line and bullets, shared by both layouts. */
@@ -364,7 +503,11 @@ class CVDocument {
     }
     if (entry.highlights && entry.highlights.length > 0) {
       this.y -= 1;
-      this.drawBullets(entry.highlights, x + 10, maxWidth - 10);
+      this.drawBullets(
+        entry.highlights.map((text) => ({ text })),
+        x + 8,
+        maxWidth - 8,
+      );
     }
   }
 
@@ -404,46 +547,16 @@ class CVDocument {
     });
   }
 
-  /** Compact single-line entry: "**label:** details", wrapped as a paragraph. */
+  /** "**label:** details", wrapped as a paragraph. */
   drawLabelLine(label: string, details: string): void {
     if (!label && !details) return;
-    // First line: bold label prefix, rest of text regular (approximate by drawing bold label then regular remainder).
-    this.ensureSpace(SIZE_BODY * 1.4);
-    this.page.drawText(`${label}:`, {
-      x: MARGIN,
-      y: this.y - SIZE_BODY,
-      size: SIZE_BODY,
-      font: this.fontBold,
-      color: COLOR_TEXT,
-    });
-    // A single space glyph reads as merged next to some letterforms (e.g. "r:T") at this
-    // size — pad the gutter explicitly instead of relying on it alone.
-    const labelWidth = this.fontBold.widthOfTextAtSize(`${label}:`, SIZE_BODY) + 5;
-    const [firstLine = ''] = this.wrapText(
-      details,
-      this.fontRegular,
-      SIZE_BODY,
-      CONTENT_WIDTH - labelWidth,
+    this.drawRuns(
+      [
+        { text: `${label}:`, font: this.fontBold },
+        { text: details, font: this.fontRegular },
+      ],
+      { x: MARGIN, maxWidth: CONTENT_WIDTH, size: SIZE_BODY },
     );
-    this.page.drawText(firstLine, {
-      x: MARGIN + labelWidth,
-      y: this.y - SIZE_BODY,
-      size: SIZE_BODY,
-      font: this.fontRegular,
-      color: COLOR_TEXT,
-    });
-    this.y -= SIZE_BODY * 1.4;
-
-    // Only the first line shares its row with the label; the rest get the full width.
-    const rest = details.split(/\s+/).slice(firstLine.split(' ').length).join(' ');
-    if (rest) {
-      this.drawWrappedParagraph(rest, {
-        x: MARGIN,
-        maxWidth: CONTENT_WIDTH,
-        size: SIZE_BODY,
-        font: this.fontRegular,
-      });
-    }
   }
 
   /**
@@ -470,7 +583,24 @@ class CVDocument {
     return convert(value) as T;
   }
 
+  /** Name and page number at the bottom of every page of a longer CV. */
+  private drawFooters(): void {
+    const pages = this.doc.getPages();
+    if (pages.length < 2) return;
+    pages.forEach((page, i) => {
+      const style = { y: 28, size: SIZE_FOOTER, font: this.fontRegular, color: COLOR_MUTED };
+      const number = `Page ${i + 1} of ${pages.length}`;
+      const width = this.fontRegular.widthOfTextAtSize(number, SIZE_FOOTER);
+      page.drawText(this.ownerName, { x: MARGIN, ...style });
+      page.drawText(number, { x: MARGIN + CONTENT_WIDTH - width, ...style });
+    });
+  }
+
   async save(): Promise<Uint8Array> {
+    this.drawFooters();
+    this.doc.setTitle(`${this.ownerName} - Curriculum Vitae`, { showInWindowTitleBar: true });
+    this.doc.setAuthor(this.ownerName);
+    this.doc.setLanguage('en');
     return this.doc.save();
   }
 }
@@ -532,7 +662,9 @@ export async function buildCVPdfBytes(
     for (const e of s.publications) {
       doc.drawEntry({
         title: e.title ?? '',
-        subtitle: [e.authors?.join(', '), e.journal].filter(Boolean).join(' — '),
+        url: e.doi ? `https://doi.org/${e.doi}` : e.url,
+        authors: e.authors,
+        subtitle: e.journal,
         dateRange: formatCVDate(e.date),
       });
     }
@@ -552,26 +684,19 @@ export async function buildCVPdfBytes(
 
   if (s.memberships?.length) {
     doc.drawSectionHeader('Memberships');
-    for (const e of s.memberships) {
-      doc.drawEntry({
-        title: e.name ?? '',
-        subtitle: e.url,
-      });
-    }
+    doc.drawNameList(s.memberships.map((e) => ({ text: e.name ?? '', url: e.url })));
   }
 
   if (s.peer_review?.length) {
     doc.drawSectionHeader('Peer Review');
-    for (const e of s.peer_review) {
-      doc.drawEntry({ title: e.name ?? '' });
-    }
+    doc.drawNameList(s.peer_review.map((e) => ({ text: e.name ?? '', url: e.url })));
   }
 
   if (s.skills?.length) {
     doc.drawSectionHeader('Skills');
     for (const e of s.skills) {
       doc.drawLabelLine(e.label ?? '', e.details ?? '');
-      doc.spacer(4);
+      doc.spacer(3);
     }
   }
 
@@ -579,7 +704,7 @@ export async function buildCVPdfBytes(
     doc.drawSectionHeader('Languages');
     for (const e of s.languages) {
       doc.drawLabelLine(e.label ?? '', e.details ?? '');
-      doc.spacer(4);
+      doc.spacer(3);
     }
   }
 
@@ -587,7 +712,7 @@ export async function buildCVPdfBytes(
     doc.drawSectionHeader('Interests');
     for (const e of s.interests) {
       doc.drawLabelLine(e.label ?? '', e.details ?? '');
-      doc.spacer(4);
+      doc.spacer(3);
     }
   }
 
