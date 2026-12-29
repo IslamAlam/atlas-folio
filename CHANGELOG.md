@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.2](https://github.com/IslamAlam/atlas-folio/compare/v1.11.1...v1.11.2) (2026-12-29)
+
+
+### Miscellaneous
+
+* **deps:** move to the patched parse5 ([446a3d9](https://github.com/IslamAlam/atlas-folio/commit/446a3d981379169a911c25b530d86fc4ff047c34))
+
 ## [1.11.1](https://github.com/IslamAlam/atlas-folio/compare/v1.11.0...v1.11.1) (2026-12-29)
 
 
