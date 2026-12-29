@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.15.0](https://github.com/IslamAlam/atlas-folio/compare/v1.14.0...v1.15.0) (2026-12-29)
+
+
+### Features
+
+* **cv:** add location pins, summary lines, languages and a matching PDF ([de8d21c](https://github.com/IslamAlam/atlas-folio/commit/de8d21c7c22fa660f4b9320dde4eca531a628f88))
+* **cv:** add location pins, summary lines, languages and a matching PDF ([e0a021a](https://github.com/IslamAlam/atlas-folio/commit/e0a021a27805c3f517842b2d973f1f299f5e929e))
+* **cv:** polish the classic PDF and add links and page numbers ([1fbf6ca](https://github.com/IslamAlam/atlas-folio/commit/1fbf6ca0c233ceae228928d0c4ff81a8d4fa581d))
+* **footer:** copyright line with a self-updating year ([ae552f4](https://github.com/IslamAlam/atlas-folio/commit/ae552f438942f6499a0a5b0b36b83fe4097d9dee))
+* **progress-bar:** move the bar to the navbar's bottom edge ([0b9e468](https://github.com/IslamAlam/atlas-folio/commit/0b9e4685f2232623957719b0f42f917c5c0204b6))
+* show the scroll progress bar on every page ([e25021e](https://github.com/IslamAlam/atlas-folio/commit/e25021ea8df162b2bd5a71f75e40244006004d81))
+
 ## [1.14.0](https://github.com/IslamAlam/atlas-folio/compare/v1.13.0...v1.14.0) (2026-12-29)
 
 
