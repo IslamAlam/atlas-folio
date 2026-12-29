@@ -1,6 +1,5 @@
 ---
 import PostMeta from '@components/blog/PostMeta.astro';
-import ReadingProgress from '@components/ReadingProgress.astro';
 import TOC from '@components/TOC.astro';
 import { site } from '@config/site';
 import { readingTime as calcReadingTime } from '@utils/reading-time';
@@ -32,9 +31,7 @@ const authors = postData.distillAuthors ?? [];
 const rt = post.body ? calcReadingTime(post.body) : 1;
 ---
 
-<Base title={title} description={description} robots={effectiveRobots}>
-  {site.features.progressBar === 'posts' && <ReadingProgress />}
-
+<Base isPost title={title} description={description} robots={effectiveRobots}>
   <div class="distill-page-container py-8">
     <div class="mx-auto flex max-w-5xl gap-8 px-4">
       <!-- TOC sidebar (desktop only) -->

@@ -1,7 +1,7 @@
 ---
-// Reading progress bar — fixed at top, fills as user scrolls down the page.
-// site.features.progressBar picks the pages: Base.astro includes it on every page,
-// Post.astro and Distill.astro when it is set to 'posts'.
+// Reading progress bar — sits on the navbar's bottom border, fills as user scrolls down.
+// Base.astro places it inside the navbar, on the pages site.features.progressBar picks.
+// Being inside keeps it below the navbar's open menus.
 ---
 
 <div
@@ -13,13 +13,12 @@
   aria-valuemax="100"
   aria-valuenow="0"
   style="
-    position: fixed;
-    top: 0;
+    position: absolute;
+    bottom: -1px;
     left: 0;
     width: 0%;
-    height: 3px;
+    height: 2px;
     background-color: var(--global-theme-color);
-    z-index: 9999;
     transition: width 0.1s linear;
   "
 ></div>

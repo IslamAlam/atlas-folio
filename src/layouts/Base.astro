@@ -20,6 +20,8 @@ interface Props {
   robots?: string;
   /** Whether this is the homepage — injects Person JSON-LD when true */
   isHome?: boolean;
+  /** Whether this is a blog post — shows the progress bar when it is set to 'posts' */
+  isPost?: boolean;
 }
 
 const {
@@ -29,7 +31,11 @@ const {
   noindex = false,
   robots,
   isHome = false,
+  isPost = false,
 } = Astro.props;
+
+const { progressBar } = site.features;
+const showProgressBar = progressBar === true || (progressBar === 'posts' && isPost);
 
 const pageTitle = title === site.author.name ? title : `${title} | ${site.author.name}`;
 const ogTitle = isHome && site.og.title ? site.og.title : pageTitle;
@@ -310,8 +316,7 @@ const personJsonLd = isHome ? JSON.stringify({
       Skip to main content
     </a>
 
-    {site.features.progressBar === true && <ReadingProgress />}
-    <Navbar />
+    <Navbar>{showProgressBar && <ReadingProgress />}</Navbar>
 
     <!-- ⌘K Search (ninja-keys + Pagefind) — persisted across View Transitions -->
     {site.features.search && <SearchTrigger transition:persist />}

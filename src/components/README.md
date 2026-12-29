@@ -145,7 +145,7 @@ No props.
 
 ### `ReadingProgress.astro`
 
-Thin progress bar at the top of the viewport showing scroll position. Shown on
+Thin progress bar on the navbar's bottom edge showing scroll position. Shown on
 every page when `site.features.progressBar` is `true`, or only on blog posts when it is `'posts'`.
 
 No props.

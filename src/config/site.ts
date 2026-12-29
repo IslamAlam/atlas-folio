@@ -286,7 +286,7 @@ export const site = {
     /** Enable ⌘K search. */
     search: true,
     /**
-     * Bar at the top of the window that fills as the page is scrolled.
+     * Bar under the navbar that fills as the page is scrolled.
      * true → every page, 'posts' → blog posts only, false → off
      */
     progressBar: true as boolean | 'posts',

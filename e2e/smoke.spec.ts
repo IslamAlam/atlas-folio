@@ -106,6 +106,29 @@ for (const path of ['/', '/cv/', '/publications/']) {
   });
 }
 
+test('reading progress bar sits on the bottom edge of the navbar, below open menus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 300 });
+  await page.goto('/');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const bar = page.locator('#reading-progress');
+  await expect(bar).not.toHaveAttribute('aria-valuenow', '0');
+  const bottom = (selector: string) =>
+    page.locator(selector).evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(await bottom('#reading-progress')).toBe(await bottom('nav.navbar'));
+
+  await page.locator('.nav-dropdown').first().hover();
+  const menu = page.locator('.nav-dropdown-menu').first();
+  await expect(menu).toHaveCSS('opacity', '1');
+  const onTop = await bar.evaluate((el) => {
+    const open = document.querySelector('.nav-dropdown-menu')!.getBoundingClientRect();
+    const { top } = el.getBoundingClientRect();
+    return document.elementFromPoint(open.left + open.width / 2, top + 1)?.id;
+  });
+  expect(onTop).not.toBe('reading-progress');
+});
+
 test('publications page loads', async ({ page }) => {
   await page.goto('/publications/');
   await expect(page.locator('main')).toBeVisible();
