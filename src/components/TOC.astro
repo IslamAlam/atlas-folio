@@ -29,7 +29,7 @@ if (tocHeadings.length === 0) return;
         <a
           href={`#${h.slug}`}
           class="toc-link block py-0.5 transition-colors"
-          style="color: var(--global-text-color-light); text-decoration: none; line-height: 1.4;"
+          style="text-decoration: none; line-height: 1.4;"
         >
           {h.text}
         </a>
@@ -39,41 +39,23 @@ if (tocHeadings.length === 0) return;
 </nav>
 
 <script>
-  // Highlight the active heading as user scrolls
-  const links = document.querySelectorAll<HTMLAnchorElement>('.toc-link');
-  const headingIds = Array.from(links).map((l) => l.getAttribute('href')?.slice(1) ?? '');
+  import { markCurrentSection } from '@utils/section-links';
 
-  function setActive(id: string) {
-    links.forEach((l) => {
-      const isActive = l.getAttribute('href') === `#${id}`;
-      l.style.color = isActive ? 'var(--global-theme-color)' : 'var(--global-text-color-light)';
-      l.style.fontWeight = isActive ? '600' : '400';
-    });
-  }
-
-  const navbarHeight =
-    parseInt(getComputedStyle(document.documentElement).getPropertyValue('--navbar-height')) || 57;
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          setActive(entry.target.id);
-          break;
-        }
-      }
-    },
-    { rootMargin: `-${navbarHeight}px 0px -80% 0px`, threshold: 0 },
-  );
-
-  headingIds.forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) observer.observe(el);
-  });
+  // Headings stop 66px from the top after a click (scroll-margin-top in _typography.css)
+  markCurrentSection('.toc-link', { line: 80 });
 </script>
 
 <style>
+  .toc-link {
+    color: var(--global-text-color-light);
+  }
+
+  .toc-link[aria-current],
   .toc-link:hover {
-    color: var(--global-theme-color) !important;
+    color: var(--global-theme-color);
+  }
+
+  .toc-link[aria-current] {
+    font-weight: 600;
   }
 </style>

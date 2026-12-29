@@ -450,6 +450,7 @@ if (format === 'rendercv' && rc) {
 )}
 <script>
   import { openCVPdf } from '@utils/cv-pdf-client';
+  import { markCurrentSection } from '@utils/section-links';
 
   function initCVDownload(): void {
     const btn = document.getElementById('cv-pdf-download') as HTMLButtonElement | null;
@@ -471,43 +472,9 @@ if (format === 'rendercv' && rc) {
     });
   }
 
-  /** Section last asked for, by the page's URL or a click in the sidebar list. */
-  let targetHash = window.location.hash;
-
-  /** Marks the section being read in the sidebar list. */
-  function markCurrentSection(): void {
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('.cv-sidebar-toc a')];
-    // Section anchors sit at the top of the window after a click. The line is just below
-    // that: any lower and a short section would hand the mark to the one after it.
-    const line = 40;
-    const top = (link: HTMLAnchorElement) =>
-      document.getElementById(link.hash.slice(1))?.getBoundingClientRect().top ?? Infinity;
-
-    let current = links.filter((link) => top(link) <= line).pop() ?? links[0];
-
-    // The last sections can't scroll up to the line, so at the end of the page mark the
-    // one that was asked for if it is still in view, or else the last one.
-    const { scrollHeight } = document.documentElement;
-    if (window.scrollY > 0 && window.scrollY + window.innerHeight >= scrollHeight - 2) {
-      const target = links.find((link) => link.hash === targetHash);
-      current = target && top(target) >= -1 ? target : links[links.length - 1];
-    }
-
-    for (const link of links) {
-      if (link === current) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    }
-  }
-
-  markCurrentSection();
-  document.addEventListener('scroll', markCurrentSection, { passive: true });
-  document.addEventListener('click', (event) => {
-    const link = (event.target as Element).closest<HTMLAnchorElement>('.cv-sidebar-toc a');
-    if (!link) return;
-    targetHash = link.hash;
-    markCurrentSection();
-  });
-  document.addEventListener('astro:page-load', markCurrentSection);
+  // Section anchors sit at the top of the window after a click. The line is just below
+  // that: any lower and a short section would hand the mark to the one after it.
+  markCurrentSection('.cv-sidebar-toc a', { line: 40, markFirst: true });
 
   initCVDownload();
   document.addEventListener('astro:page-load', initCVDownload);
