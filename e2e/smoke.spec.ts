@@ -61,7 +61,7 @@ test('reading progress bar follows the scroll in every post opened from the blog
       await expect(bar).toHaveAttribute('aria-valuenow', '100', { timeout: 500 });
     }).toPass({ timeout: 10_000 });
     await page.goBack();
-    await expect(bar).toHaveCount(0);
+    await expect(post).toBeVisible();
   }
 });
 
@@ -90,6 +90,43 @@ test('reading progress bar updates when the page grows without a scroll', async 
     expect(Number(await position())).toBeLessThan(100);
     expect(await bar.getAttribute('aria-valuenow')).toBe(await position());
   }).toPass({ timeout: 5000 });
+});
+
+for (const path of ['/', '/cv/', '/publications/']) {
+  test(`reading progress bar fills on ${path}`, async ({ page }) => {
+    const bar = page.locator('#reading-progress');
+    await page.setViewportSize({ width: 1280, height: 300 });
+    await page.goto(path);
+    await expect(bar).toHaveCount(1);
+    await expect(bar).toHaveAttribute('aria-valuenow', '0');
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect(bar).toHaveAttribute('aria-valuenow', '100', { timeout: 500 });
+    }).toPass({ timeout: 10_000 });
+  });
+}
+
+test('reading progress bar sits on the bottom edge of the navbar, below open menus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 300 });
+  await page.goto('/');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const bar = page.locator('#reading-progress');
+  await expect(bar).not.toHaveAttribute('aria-valuenow', '0');
+  const bottom = (selector: string) =>
+    page.locator(selector).evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(await bottom('#reading-progress')).toBe(await bottom('nav.navbar'));
+
+  await page.locator('.nav-dropdown').first().hover();
+  const menu = page.locator('.nav-dropdown-menu').first();
+  await expect(menu).toHaveCSS('opacity', '1');
+  const onTop = await bar.evaluate((el) => {
+    const open = document.querySelector('.nav-dropdown-menu')!.getBoundingClientRect();
+    const { top } = el.getBoundingClientRect();
+    return document.elementFromPoint(open.left + open.width / 2, top + 1)?.id;
+  });
+  expect(onTop).not.toBe('reading-progress');
 });
 
 test('publications page loads', async ({ page }) => {
@@ -196,4 +233,14 @@ test('navbar links are present on homepage', async ({ page }) => {
 test('404 page returns not-found response', async ({ page }) => {
   const response = await page.goto('/this-page-does-not-exist/');
   expect(response?.status()).toBe(404);
+});
+
+test('footer year follows the current date, also after in-site navigation', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2031-06-15T12:00:00Z'));
+  await page.goto('/');
+  const footer = page.locator('#site-footer');
+  await expect(footer).toContainText('© Copyright 2031');
+  await page.locator('nav a[href$="/cv/"]').first().click();
+  await expect(page).toHaveURL(/\/cv\/$/);
+  await expect(footer).toContainText('© Copyright 2031');
 });

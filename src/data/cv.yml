@@ -19,6 +19,7 @@ cv:
       - institution: University of Zurich
         area: Physics
         degree: PhD
+        location: Zurich, Switzerland
         start_date: 1900
         end_date: 1905
         highlights:
@@ -28,6 +29,7 @@ cv:
       - institution: ETH Zurich
         area: Mathematics and Physics Teaching Diploma
         degree: Diploma
+        location: Zurich, Switzerland
         start_date: 1896
         end_date: 1900
 
@@ -60,6 +62,7 @@ cv:
 
       - company: Swiss Patent Office
         position: Technical Expert (Third Class)
+        summary: Examined patent applications, writing physics papers in the evenings
         location: Bern, Switzerland
         start_date: 1902
         end_date: 1909
@@ -89,8 +92,14 @@ cv:
         details: General Relativity, Special Relativity, Quantum Mechanics, Statistical Mechanics
       - label: Mathematics
         details: Differential Geometry, Tensor Calculus, Riemannian Geometry
-      - label: Languages
-        details: German (native), English (fluent), French (proficient)
+
+    languages:
+      - label: German
+        details: native
+      - label: English
+        details: fluent
+      - label: French
+        details: proficient
 
     interests:
       - label: Music

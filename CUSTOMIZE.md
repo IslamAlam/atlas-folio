@@ -592,16 +592,22 @@ cv:
     education:
       - institution: MIT
         area: Physics
-        studyType: PhD
-        startDate: '2010-09-01'
-        endDate: '2015-06-01'
+        degree: PhD
+        location: Cambridge, MA
+        start_date: 2010-09
+        end_date: 2015-06
     experience:
       - company: Your University
         position: Professor
-        startDate: '2015-09-01'
-        endDate: 'present'
+        location: Your City, Country
+        summary: One line in italics about the role
+        start_date: 2015-09
+        end_date: present
         highlights:
           - Teaching and research
+    languages:
+      - label: English
+        details: fluent
 ```
 
 Publications don't go in this file. They come from `papers.bib`, on the page and in the PDF, and
@@ -620,6 +626,12 @@ Standard [JSONResume](https://jsonresume.org/) schema. Set `site.cv.format: 'jso
 
 With `rendercv` there is no PDF file to maintain: the "Download PDF" button on `/cv/` and the
 `cv_pdf` social link build it in the browser from `cv.yml` (`src/utils/cv-pdf.ts`).
+
+`site.cv.pdfLayout` picks its look:
+
+- `'timeline'` (default): matches the CV page, with a date badge and the location in a left column.
+  The badges use the light-mode color from `site.theme.color`.
+- `'classic'`: single column with the dates and locations on the right, easy to print
 
 With `jsonresume`, place a PDF in `public/assets/pdf/` and point `site.cv.pdfPath` at it:
 
@@ -1005,7 +1017,7 @@ All feature flags live in the `features` block of `site.ts`:
 features: {
   darkmode: true,       // dark/light toggle in navbar
   search: true,         // ⌘K search
-  progressBar: true,    // reading progress bar on posts
+  progressBar: true,    // scroll progress bar: true (every page), 'posts' or false
   backToTop: true,      // floating back-to-top button
   masonry: true,        // auto masonry layout for projects
   mediumZoom: true,     // click-to-zoom on images
@@ -1046,7 +1058,7 @@ Control where and whether the footer appears with `site.footer.position`:
 
 ```typescript
 footer: {
-  text: 'Powered by atlas-folio.',
+  text: 'Powered by atlas-folio. Hosted by GitHub Pages.', // HTML is supported
   lastUpdated: false,
   impressum: undefined,
   position: 'sticky',   // 'sticky' | 'normal' | 'hidden'
@@ -1058,6 +1070,8 @@ footer: {
 | `'sticky'` | Footer is always visible at the bottom of the viewport (default, matches al-folio)        |
 | `'normal'` | Footer sits at the natural bottom of the page content — only visible after scrolling down |
 | `'hidden'` | Footer is not rendered at all                                                             |
+
+The footer starts with `© Copyright <year> <your name>.`, followed by `site.footer.text`. The year updates itself in the browser, so it stays right without a new deploy. Change "Hosted by" in `text` if you deploy somewhere else.
 
 When `'sticky'`, the body automatically gains `padding-bottom` to prevent page content from being obscured by the footer. The back-to-top button is also repositioned to sit above it.
 

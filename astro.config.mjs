@@ -150,6 +150,7 @@ export default defineConfig({
           'video',
           'music',
           'map-pin',
+          'map-marker-alt',
           'hashtag',
           'magnifying-glass',
           'thumbtack',

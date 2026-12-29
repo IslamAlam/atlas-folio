@@ -4,6 +4,7 @@ import '@styles/global.css';
 import Footer from '@components/Footer.astro';
 import IdentityCard from '@components/IdentityCard.astro';
 import Navbar from '@components/Navbar.astro';
+import ReadingProgress from '@components/ReadingProgress.astro';
 import SearchTrigger from '@components/search/SearchTrigger.astro';
 import { site } from '@config/site';
 import { getOgImageSize } from '@utils/og-image';
@@ -19,6 +20,8 @@ interface Props {
   robots?: string;
   /** Whether this is the homepage — injects Person JSON-LD when true */
   isHome?: boolean;
+  /** Whether this is a blog post — shows the progress bar when it is set to 'posts' */
+  isPost?: boolean;
 }
 
 const {
@@ -28,7 +31,11 @@ const {
   noindex = false,
   robots,
   isHome = false,
+  isPost = false,
 } = Astro.props;
+
+const { progressBar } = site.features;
+const showProgressBar = progressBar === true || (progressBar === 'posts' && isPost);
 
 const pageTitle = title === site.author.name ? title : `${title} | ${site.author.name}`;
 const ogTitle = isHome && site.og.title ? site.og.title : pageTitle;
@@ -309,7 +316,7 @@ const personJsonLd = isHome ? JSON.stringify({
       Skip to main content
     </a>
 
-    <Navbar />
+    <Navbar>{showProgressBar && <ReadingProgress />}</Navbar>
 
     <!-- ⌘K Search (ninja-keys + Pagefind) — persisted across View Transitions -->
     {site.features.search && <SearchTrigger transition:persist />}

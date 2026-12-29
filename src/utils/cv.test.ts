@@ -1,3 +1,4 @@
+import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 
 import { parseBibtex } from './bibtex';
@@ -125,5 +126,24 @@ describe('buildCVPdfBytes', () => {
       sections: { publications: [{ title: 'β-decay', authors: ['Gülşen Şahin', '李雷'] }] },
     });
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-');
+  });
+
+  it.each(['timeline', 'classic'] as const)('builds the %s layout across pages', async (layout) => {
+    const entry = {
+      company: 'Institute',
+      position: 'Researcher',
+      location: 'Oberpfaffenhofen near Munich, Germany',
+      summary: 'One line about the role',
+      start_date: '2021-03',
+      end_date: 'present',
+      highlights: ['First result', 'Second result'],
+    };
+    const bytes = await buildCVPdfBytes(
+      { name: 'Jane Doe', sections: { experience: Array.from({ length: 20 }, () => entry) } },
+      undefined,
+      { layout },
+    );
+    const pdf = await PDFDocument.load(bytes);
+    expect(pdf.getPageCount()).toBeGreaterThan(1);
   });
 });

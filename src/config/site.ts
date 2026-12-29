@@ -6,7 +6,7 @@
  * All configuration is fully typed — your editor will catch mistakes.
  */
 
-import type { CVPublicationSource } from '../utils/cv';
+import type { CVPdfLayout, CVPublicationSource } from '../utils/cv';
 import type { PaletteId } from '../utils/palettes';
 
 // ─── Navigation types (exported for use in Navbar.astro / SearchTrigger) ────
@@ -174,10 +174,11 @@ export const site = {
 
   footer: {
     /**
-     * Text shown in footer. HTML is supported.
+     * Text shown after "© Copyright <year> <name>." HTML is supported.
+     * Change "Hosted by" if you deploy somewhere else.
      * Leave empty string to hide.
      */
-    text: `Built with <a href="https://github.com/IslamAlam/atlas-folio" target="_blank" rel="noopener noreferrer">atlas-folio</a>, a fork of <a href="https://github.com/dadangnh/as-folio" target="_blank" rel="noopener noreferrer">as-folio</a>.`,
+    text: `Powered by <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> with <a href="https://github.com/IslamAlam/atlas-folio" target="_blank" rel="noopener noreferrer">atlas-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer">GitHub Pages</a>.`,
     /** Show "Last updated" timestamp in footer. */
     lastUpdated: false,
     /** Path to impressum/legal page (EU GDPR). Leave undefined to hide. */
@@ -209,6 +210,12 @@ export const site = {
      * 'cv.yml'   → the list typed in cv.yml under `sections.publications`
      */
     publications: 'selected' as CVPublicationSource,
+    /**
+     * Look of the generated CV PDF (only for `format: 'rendercv'`):
+     * 'timeline' → matches the CV page: date badge and location in a left column
+     * 'classic'  → single column, dates and locations on the right
+     */
+    pdfLayout: 'timeline' as CVPdfLayout,
     /**
      * Static CV PDF under public/, e.g. '/assets/pdf/cv.pdf'. Only used when `format` is
      * 'jsonresume'; leave undefined for 'rendercv'.
@@ -278,8 +285,11 @@ export const site = {
     darkmode: true,
     /** Enable ⌘K search. */
     search: true,
-    /** Enable reading progress bar on blog posts. */
-    progressBar: true,
+    /**
+     * Bar under the navbar that fills as the page is scrolled.
+     * true → every page, 'posts' → blog posts only, false → off
+     */
+    progressBar: true as boolean | 'posts',
     /** Show back-to-top button. */
     backToTop: true,
     /** Enable automatic masonry layout for project cards. */
