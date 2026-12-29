@@ -1,9 +1,9 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 
 import { parseBibtex } from './bibtex';
 import { cvPublications, formatCVDate, formatDateRange } from './cv';
-import { buildCVPdfBytes } from './cv-pdf';
+import { buildCVPdfBytes, textWidth } from './cv-pdf';
 
 describe('formatCVDate', () => {
   it('formats ISO year-month string', () => {
@@ -145,5 +145,14 @@ describe('buildCVPdfBytes', () => {
     );
     const pdf = await PDFDocument.load(bytes);
     expect(pdf.getPageCount()).toBeGreaterThan(1);
+  });
+});
+
+describe('textWidth', () => {
+  it('adds up the full letter widths, because drawn text has no kerning', async () => {
+    const font = await (await PDFDocument.create()).embedFont(StandardFonts.Helvetica);
+    // Helvetica: T is 611 and u is 556 units wide; pdf-lib's own measure subtracts kerning.
+    expect(textWidth(font, 'Tu', 1000)).toBe(1167);
+    expect(font.widthOfTextAtSize('Tu', 1000)).toBeLessThan(1167);
   });
 });
