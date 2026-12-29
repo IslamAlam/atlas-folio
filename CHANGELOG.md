@@ -1,6 +1,12 @@
 # Changelog
 
-## [1.12.1](https://github.com/IslamAlam/atlas-folio/compare/v1.12.0...v1.12.1) (2026-12-29)
+## [1.13.0](https://github.com/IslamAlam/atlas-folio/compare/v1.12.0...v1.13.0) (2026-12-29)
+
+
+### Features
+
+* label automated issues and add issue forms ([3a8bc63](https://github.com/IslamAlam/atlas-folio/commit/3a8bc6331f3c87d09a5fcb15594e8fad35c99ab5))
+* label automated issues and add issue forms ([4218f69](https://github.com/IslamAlam/atlas-folio/commit/4218f6993c29d4e911685292eb5e068fe3cd7541))
 
 
 ### Miscellaneous
