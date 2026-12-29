@@ -3,6 +3,6 @@
 # Keys are google_scholar_id values from papers.bib.
 # Counts come from OpenAlex (https://openalex.org) and can differ from Google Scholar.
 #
-# Last updated: 2026-05-03
+# Last updated: 2026-12-29
 # To refresh: yarn citations:update
-qyhmnyLat1gC: 16608
+qyhmnyLat1gC: 22219
