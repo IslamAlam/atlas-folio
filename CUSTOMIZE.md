@@ -217,7 +217,7 @@ description: "Shown in listings and meta tags"
 tags: [physics, math]
 categories: [science]
 math: true           # enable KaTeX rendering
-toc: true            # sidebar table of contents (default: true)
+toc: true            # table of contents, for posts with three or more headings (default: true)
 pinned: false        # pin to top of blog listing
 hidden: false        # hide from listing (accessible via URL)
 draft: false         # exclude from listings and search index until published

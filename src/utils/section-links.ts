@@ -5,6 +5,22 @@ interface SectionLinksOptions {
   markFirst?: boolean;
 }
 
+/** Scrolls the list just enough to show the link, without moving the page. */
+function showInList(link: HTMLElement): void {
+  let box = link.parentElement;
+  while (
+    box &&
+    (box.scrollHeight <= box.clientHeight || getComputedStyle(box).overflowY !== 'auto')
+  )
+    box = box.parentElement;
+  if (!box) return;
+
+  const { top, bottom } = link.getBoundingClientRect();
+  const area = box.getBoundingClientRect();
+  if (top < area.top) box.scrollTop -= area.top - top;
+  else if (bottom > area.bottom) box.scrollTop += bottom - area.bottom;
+}
+
 /**
  * Marks the link of the section being read with `aria-current`, for in-page link lists such
  * as a table of contents. Call it once per list: it keeps working across View Transitions.
@@ -34,10 +50,14 @@ export function markCurrentSection(
       current = target && top(target) >= -1 ? target : links[links.length - 1];
     }
 
+    const marked = links.find((link) => link.hasAttribute('aria-current'));
+    if (marked === current) return;
+
     for (const link of links) {
       if (link === current) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     }
+    showInList(current ?? links[0]);
   }
 
   function start(): void {

@@ -13,7 +13,7 @@ const posts = defineCollection({
     categories: z.array(z.string()).optional().default([]),
     /** Enable KaTeX math rendering. */
     math: z.boolean().optional().default(false),
-    /** Show table of contents sidebar. */
+    /** Show a table of contents when the post has three or more h2/h3 headings. */
     toc: z.boolean().optional().default(true),
     /** Show related posts section. */
     relatedPosts: z.boolean().optional().default(false),

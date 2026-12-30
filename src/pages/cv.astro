@@ -1,6 +1,7 @@
 ---
 import CVEntry from '@components/cv/CVEntry.astro';
 import CVSection from '@components/cv/CVSection.astro';
+import SectionLinks from '@components/SectionLinks.astro';
 import { site } from '@config/site';
 import Page from '@layouts/Page.astro';
 import { withBase } from '@utils/base';
@@ -64,15 +65,7 @@ if (format === 'rendercv' && rc) {
        sticky rail rather than competing for space. -->
   {tocItems.length > 0 && (
     <Fragment slot="sidebar-extra">
-      <nav class="cv-sidebar-toc" aria-label="CV sections">
-        <ul>
-          {tocItems.map((item) => (
-            <li>
-              <a href={item.href}>{item.label}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <SectionLinks class="cv-sections" label="CV sections" links={tocItems} />
     </Fragment>
   )}
 
@@ -474,7 +467,7 @@ if (format === 'rendercv' && rc) {
 
   // Section anchors sit at the top of the window after a click. The line is just below
   // that: any lower and a short section would hand the mark to the one after it.
-  markCurrentSection('.cv-sidebar-toc a', { line: 40, markFirst: true });
+  markCurrentSection('.cv-sections a', { line: 40, markFirst: true });
 
   initCVDownload();
   document.addEventListener('astro:page-load', initCVDownload);
@@ -549,56 +542,5 @@ if (format === 'rendercv' && rc) {
   .membership-pill--plain {
     color: var(--global-text-color-light);
     cursor: default;
-  }
-
-  /*
-   * CV section TOC — rendered into the identity sidebar's rail (see
-   * cv.astro's sidebar-extra slot / IdentityCard.astro), not its own
-   * column. The rail itself (.identity-rail-inner) already provides
-   * position: sticky + max-height/overflow-y — deliberately not repeated
-   * here, since a second nested sticky+scroll region on top of that would
-   * fight it and produce a confusing double-scrollbar rather than clipping
-   * or breaking anything outright.
-   */
-  .cv-sidebar-toc {
-    width: 100%;
-    margin-top: 1rem;
-  }
-
-  .cv-sidebar-toc ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    border-left: 2px solid var(--global-divider-color);
-  }
-
-  .cv-sidebar-toc li a {
-    display: block;
-    padding: 0.3rem 0 0.3rem 0.75rem;
-    font-size: 0.8rem;
-    color: var(--global-text-color-light);
-    text-decoration: none;
-    transition: color 0.15s ease;
-    line-height: 1.3;
-  }
-
-  .cv-sidebar-toc li a[aria-current] {
-    margin-left: -2px;
-    border-left: 2px solid var(--global-theme-color);
-    font-weight: 600;
-    color: var(--global-theme-color);
-  }
-
-  .cv-sidebar-toc li a:hover {
-    color: var(--global-theme-color);
-  }
-
-  /* Same "don't push content below the fold" reasoning as the identity
-     block's own mobile collapse — a mobile reader scrolls the page
-     linearly instead of jumping via TOC. */
-  @media (max-width: 767.98px) {
-    .cv-sidebar-toc {
-      display: none;
-    }
   }
 </style>

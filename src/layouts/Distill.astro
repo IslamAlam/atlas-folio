@@ -32,64 +32,63 @@ const rt = post.body ? calcReadingTime(post.body) : 1;
 ---
 
 <Base isPost title={title} description={description} robots={effectiveRobots}>
-  <div class="distill-page-container py-8">
-    <div class="mx-auto flex max-w-5xl gap-8 px-4">
-      <!-- TOC sidebar (desktop only) -->
-      {headings.length > 0 && (
-        <aside class="hidden w-52 flex-shrink-0 lg:block">
-          <TOC headings={headings} />
-        </aside>
-      )}
+  {post.data.toc && (
+    <Fragment slot="sidebar-extra">
+      <TOC headings={headings} variant="sidebar" />
+    </Fragment>
+  )}
 
-      <!-- Main distill article -->
-      <article class="distill-article min-w-0 flex-1">
-        <!-- Breadcrumb -->
-        <nav aria-label="Breadcrumb" class="breadcrumb-nav">
-          <a href={`${site.base}/blog/`} class="breadcrumb-link">
-            ← Blog
-          </a>
-        </nav>
+  <div class="page-container py-8">
+    <!-- Main distill article -->
+    <article class="distill-article">
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="breadcrumb-nav">
+        <a href={`${site.base}/blog/`} class="breadcrumb-link">
+          ← Blog
+        </a>
+      </nav>
 
-        <!-- Distill-style header -->
-        <header
-          class="distill-header mb-8 border-b pb-6"
-          style="border-color: var(--global-divider-color);"
-        >
-          <h1 class="distill-title">{title}</h1>
+      <!-- Distill-style header -->
+      <header
+        class="distill-header mb-8 border-b pb-6"
+        style="border-color: var(--global-divider-color);"
+      >
+        <h1 class="distill-title">{title}</h1>
 
-          {description && <p class="distill-description">{description}</p>}
+        {description && <p class="distill-description">{description}</p>}
 
-          <!-- Authors block -->
-          {authors.length > 0 && (
-            <div class="distill-authors">
-              {authors.map((author) => (
-                <div class="distill-author-block">
-                  <span class="distill-author-name">
-                    {author.url ? (
-                      <a href={author.url} target="_blank" rel="noopener noreferrer">
-                        {author.name}
-                      </a>
-                    ) : (
-                      author.name
-                    )}
-                  </span>
-                  {author.affiliations?.name && (
-                    <span class="distill-affiliation">{author.affiliations.name}</span>
+        <!-- Authors block -->
+        {authors.length > 0 && (
+          <div class="distill-authors">
+            {authors.map((author) => (
+              <div class="distill-author-block">
+                <span class="distill-author-name">
+                  {author.url ? (
+                    <a href={author.url} target="_blank" rel="noopener noreferrer">
+                      {author.name}
+                    </a>
+                  ) : (
+                    author.name
                   )}
-                </div>
-              ))}
-            </div>
-          )}
+                </span>
+                {author.affiliations?.name && (
+                  <span class="distill-affiliation">{author.affiliations.name}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
 
-          <PostMeta date={date} tags={tags} categories={categories} readingTime={rt} />
-        </header>
+        <PostMeta date={date} tags={tags} categories={categories} readingTime={rt} />
+      </header>
 
-        <!-- Article body — Distill-styled prose -->
-        <div class="distill-content prose max-w-none" id="distill-post-content">
-          <slot />
-        </div>
-      </article>
-    </div>
+      {post.data.toc && <TOC headings={headings} variant="inline" />}
+
+      <!-- Article body — Distill-styled prose -->
+      <div class="distill-content prose max-w-none" id="distill-post-content">
+        <slot />
+      </div>
+    </article>
   </div>
 
   <!-- Load distillpub scripts at end of body so custom elements upgrade -->

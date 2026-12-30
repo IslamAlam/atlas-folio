@@ -54,6 +54,7 @@ test('reading progress bar follows the scroll in every post opened from the blog
   // the View Transition has replaced the element it first found.
   for (let visit = 0; visit < 2; visit++) {
     await post.click();
+    await expect(page).toHaveURL(/\/blog\/.+/); // the blog list has a bar at 0 too
     await expect(bar).toHaveAttribute('aria-valuenow', '0');
     // Lazy images can make the page taller after a scroll, so scroll until the end is reached.
     await expect(async () => {
