@@ -274,6 +274,56 @@ test('footer stays on screen and never covers the end of the page', async ({ pag
 
 // ── Readability ───────────────────────────────────────────────────────────────
 
+test('footer links are readable in every palette, mode and accent color', async ({ page }) => {
+  await page.goto('/');
+  const results = await page.evaluate(() => {
+    const context = document.createElement('canvas').getContext('2d', {
+      willReadFrequently: true,
+    })!;
+    const luminance = (color: string) => {
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+      const [r, g, b] = Array.from(context.getImageData(0, 0, 1, 1).data, (value) => {
+        const c = value / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const root = document.documentElement;
+    const footer = document.getElementById('site-footer')!;
+    // A link of our own, so the test doesn't depend on the footer text
+    const link = footer.appendChild(document.createElement('a'));
+    link.style.transition = 'none';
+    const measure = (name: string) => {
+      const [hi, lo] = [getComputedStyle(link).color, getComputedStyle(footer).backgroundColor]
+        .map(luminance)
+        .sort((x, y) => y - x);
+      return { name, ratio: (hi + 0.05) / (lo + 0.05) };
+    };
+    // The accent presets documented for site.theme.color
+    const accents = {
+      light: ['#b509ac', '#0076df', '#ff3636', '#009f06', '#f29105'],
+      dark: ['#2698ba', '#68c0d9', '#f29105', '#b7d12a', '#efcc00'],
+    };
+    return (['light', 'dark'] as const).flatMap((mode) => {
+      root.dataset.theme = mode;
+      const palettes = ['classic', 'ocean', 'forest', 'paper', 'slate', 'plum'].map((palette) => {
+        root.dataset.palette = palette;
+        return measure(`${mode} ${palette}`);
+      });
+      root.dataset.palette = 'classic';
+      const presets = accents[mode].map((accent) => {
+        root.style.setProperty('--global-theme-color', accent, 'important');
+        return measure(`${mode} accent ${accent}`);
+      });
+      root.style.removeProperty('--global-theme-color');
+      return [...palettes, ...presets];
+    });
+  });
+  expect(results).toHaveLength(22);
+  expect(results.filter(({ ratio }) => ratio < 4.5)).toEqual([]);
+});
+
 test('homepage shows each contact link once', async ({ page }) => {
   await page.goto('/');
   const hrefs = await page

@@ -47,7 +47,6 @@ export const PALETTE_VARIABLES = [
   '--global-divider-color',
   '--global-footer-bg-color',
   '--global-footer-text-color',
-  '--global-footer-link-color',
 ] as const;
 
 /** The palettes to offer, in the configured order, dropping unknown ids. */
