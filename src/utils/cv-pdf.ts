@@ -88,6 +88,14 @@ interface PDFEntry {
 
 // ─── PDF builder ────────────────────────────────────────────────────────────
 
+/**
+ * Width of `text` as drawText() draws it. pdf-lib's own measure subtracts kerning, which it
+ * then doesn't draw, so right-aligned text would pass the margin. One character has no kerning.
+ */
+export function textWidth(font: PDFFont, text: string, size: number): number {
+  return Array.from(text).reduce((sum, char) => sum + font.widthOfTextAtSize(char, size), 0);
+}
+
 class CVDocument {
   private doc!: PDFDocument;
   private page!: PDFPage;
@@ -130,7 +138,7 @@ class CVDocument {
     let current = '';
     for (const word of words) {
       const candidate = current ? `${current} ${word}` : word;
-      if (font.widthOfTextAtSize(candidate, size) > maxWidth && current) {
+      if (textWidth(font, candidate, size) > maxWidth && current) {
         lines.push(current);
         current = word;
       } else {
@@ -163,7 +171,7 @@ class CVDocument {
 
   /** Draws right-aligned text on the same baseline as the most recently drawn line. */
   private drawRightAligned(text: string, size: number, font: PDFFont): void {
-    const width = font.widthOfTextAtSize(text, size);
+    const width = textWidth(font, text, size);
     this.page.drawText(text, {
       x: MARGIN + CONTENT_WIDTH - width,
       y: this.lastBaselineY,
@@ -191,7 +199,7 @@ class CVDocument {
   private drawBullets(items: { text: string; url?: string }[], x: number, maxWidth: number): void {
     // Bullet and text are one string, so software that reads the PDF keeps them together.
     const bullet = '•  ';
-    const indent = this.fontRegular.widthOfTextAtSize(bullet, SIZE_BODY);
+    const indent = textWidth(this.fontRegular, bullet, SIZE_BODY);
     for (const { text, url } of items) {
       const lines = this.wrapText(text, this.fontRegular, SIZE_BODY, maxWidth - indent);
       this.ensureSpace(Math.min(lines.length, 3) * SIZE_BODY * 1.4);
@@ -212,7 +220,7 @@ class CVDocument {
     opts: { x: number; maxWidth: number; size: number; color?: ReturnType<typeof rgb> },
   ): void {
     // A little over one space: PDF viewers that swap in a similar font would close the gap.
-    const space = this.fontRegular.widthOfTextAtSize(' ', opts.size) + 1;
+    const space = textWidth(this.fontRegular, ' ', opts.size) + 1;
     const words = runs.flatMap(({ text, font }) =>
       text
         .split(/\s+/)
@@ -234,7 +242,7 @@ class CVDocument {
           font: run.font,
           color: opts.color ?? COLOR_TEXT,
         });
-        x += run.font.widthOfTextAtSize(run.text, opts.size) + space;
+        x += textWidth(run.font, run.text, opts.size) + space;
       }
       this.lastBaselineY = y;
       this.y -= opts.size * 1.4;
@@ -243,7 +251,7 @@ class CVDocument {
     };
 
     for (const word of words) {
-      const width = word.font.widthOfTextAtSize(word.text, opts.size);
+      const width = textWidth(word.font, word.text, opts.size);
       if (line.length > 0 && lineWidth + space + width > opts.maxWidth) flush();
       lineWidth += (line.length > 0 ? space : 0) + width;
       const last = line[line.length - 1];
@@ -268,7 +276,7 @@ class CVDocument {
 
   /** Makes the most recently drawn line of text open `url`. */
   private linkLastLine(text: string, x: number, size: number, font: PDFFont, url: string): void {
-    this.addLink(x, this.lastBaselineY - 2, font.widthOfTextAtSize(text, size), size + 2, url);
+    this.addLink(x, this.lastBaselineY - 2, textWidth(font, text, size), size + 2, url);
   }
 
   spacer(height: number): void {
@@ -329,7 +337,7 @@ class CVDocument {
     const shown = parts.filter((part) => part.text);
     if (shown.length === 0) return;
     const separator = '   ·   ';
-    const width = (text: string) => this.fontRegular.widthOfTextAtSize(text, SIZE_CONTACT);
+    const width = (text: string) => textWidth(this.fontRegular, text, SIZE_CONTACT);
     this.drawLine(shown.map((part) => part.text).join(separator), {
       x: MARGIN,
       size: SIZE_CONTACT,
@@ -406,7 +414,7 @@ class CVDocument {
 
     // Reserve room for the right-aligned text so long lines wrap instead of overlapping it.
     const reserve = (text?: string) =>
-      text ? this.fontRegular.widthOfTextAtSize(text, SIZE_ENTRY_META) + 16 : 0;
+      text ? textWidth(this.fontRegular, text, SIZE_ENTRY_META) + 16 : 0;
 
     this.drawEntryTitle(entry, MARGIN, CONTENT_WIDTH - reserve(entry.dateRange), () => {
       if (entry.dateRange)
@@ -514,7 +522,7 @@ class CVDocument {
   /** Date in white on a rounded rectangle in the accent color. */
   private drawBadge(text: string): void {
     const label = text.toUpperCase();
-    const width = this.fontBold.widthOfTextAtSize(label, SIZE_BADGE) + 9;
+    const width = textWidth(this.fontBold, label, SIZE_BADGE) + 9;
     const height = SIZE_BADGE + 5.5;
     const r = 2.5;
     this.page.drawSvgPath(
@@ -590,7 +598,7 @@ class CVDocument {
     pages.forEach((page, i) => {
       const style = { y: 28, size: SIZE_FOOTER, font: this.fontRegular, color: COLOR_MUTED };
       const number = `Page ${i + 1} of ${pages.length}`;
-      const width = this.fontRegular.widthOfTextAtSize(number, SIZE_FOOTER);
+      const width = textWidth(this.fontRegular, number, SIZE_FOOTER);
       page.drawText(this.ownerName, { x: MARGIN, ...style });
       page.drawText(number, { x: MARGIN + CONTENT_WIDTH - width, ...style });
     });
