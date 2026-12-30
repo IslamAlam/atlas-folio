@@ -150,7 +150,7 @@ if (format === 'rendercv' && rc) {
                   <a class="anchor" id="summary"></a>
                   <div class="card mt-3 p-3">
                     <h2 class="card-title font-weight-medium">Professional Summary</h2>
-                    <p class="card-text font-weight-light">{rc.summary}</p>
+                    <p class="cv-text">{rc.summary}</p>
                   </div>
                 </>
               )}
@@ -247,7 +247,7 @@ if (format === 'rendercv' && rc) {
 
               {skills.length > 0 && (
                 <CVSection title="Skills" id="skills">
-                  <div class="card-text font-weight-light">
+                  <div class="cv-text">
                     {skills.map((e) => (
                       <div class="skill-item">
                         <strong>{e.label}:</strong>{' '}{e.details}
@@ -259,7 +259,7 @@ if (format === 'rendercv' && rc) {
 
               {languages.length > 0 && (
                 <CVSection title="Languages" id="languages">
-                  <div class="card-text font-weight-light">
+                  <div class="cv-text">
                     {languages.map((e) => (
                       <div class="skill-item">
                         <strong>{e.label}:</strong>{' '}{e.details}
@@ -271,7 +271,7 @@ if (format === 'rendercv' && rc) {
 
               {interests.length > 0 && (
                 <CVSection title="Interests" id="interests">
-                  <div class="card-text font-weight-light">
+                  <div class="cv-text">
                     {interests.map((e) => (
                       <div class="skill-item">
                         <strong>{e.label}:</strong>{' '}{e.details}
@@ -394,7 +394,7 @@ if (format === 'rendercv' && rc) {
 
               {jr?.skills && jr.skills.length > 0 && (
                 <CVSection title="Skills" id="skills">
-                  <div class="card-text font-weight-light">
+                  <div class="cv-text">
                     {jr.skills.map((e) => (
                       <div class="skill-item">
                         <strong>{e.name}:</strong>{' '}{e.keywords?.join(', ')}
@@ -406,7 +406,7 @@ if (format === 'rendercv' && rc) {
 
               {jr?.languages && jr.languages.length > 0 && (
                 <CVSection title="Languages" id="languages">
-                  <div class="card-text font-weight-light">
+                  <div class="cv-text">
                     {jr.languages.map((e) => (
                       <div class="skill-item">
                         <strong>{e.language}:</strong>{' '}{e.fluency}
@@ -418,7 +418,7 @@ if (format === 'rendercv' && rc) {
 
               {jr?.interests && jr.interests.length > 0 && (
                 <CVSection title="Interests" id="interests">
-                  <div class="card-text font-weight-light">
+                  <div class="cv-text">
                     {jr.interests.map((e) => (
                       <div class="skill-item">
                         <strong>{e.name}:</strong>{' '}{e.keywords?.join(', ')}
@@ -509,6 +509,15 @@ if (format === 'rendercv' && rc) {
   .cv-pdf-btn:disabled {
     opacity: 0.5;
     cursor: wait;
+  }
+
+  /* Running text in the cards: full-strength color and regular weight, so it stays
+     readable on the tinted card background */
+  .cv-text {
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--global-text-color);
   }
 
   /* Memberships — compact pills instead of the dated-entry list layout */

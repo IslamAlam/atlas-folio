@@ -17,9 +17,9 @@ export interface SocialLink {
   generatesPdf?: boolean;
   /**
    * True for the small subset shown in space-constrained surfaces (the
-   * identity sidebar). The homepage/Contact page still show the full set —
-   * this doesn't hide anything, it just flags which ones are also
-   * appropriate for a 5-6-icon row.
+   * identity sidebar on inner pages). The homepage sidebar and the Contact
+   * page still show the full set — this doesn't hide anything, it just
+   * flags which ones are also appropriate for a 5-6-icon row.
    */
   primary?: boolean;
 }

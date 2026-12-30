@@ -245,3 +245,26 @@ test('footer year follows the current date, also after in-site navigation', asyn
   await expect(page).toHaveURL(/\/cv\/$/);
   await expect(footer).toContainText('© Copyright 2031');
 });
+
+// ── Readability ───────────────────────────────────────────────────────────────
+
+test('homepage shows each contact link once', async ({ page }) => {
+  await page.goto('/');
+  const hrefs = await page
+    .locator('main .social-link, .identity-rail .social-link')
+    .evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+  expect(hrefs.length).toBeGreaterThan(0);
+  expect(new Set(hrefs).size).toBe(hrefs.length);
+});
+
+test('lists in posts have markers', async ({ page }) => {
+  await page.goto('/blog/');
+  await page.locator('main a.post-title').first().click();
+  const styles = await page.locator('#post-content').evaluate((post) =>
+    ['ul', 'ol'].map((tag) => {
+      const list = post.appendChild(document.createElement(tag));
+      return getComputedStyle(list).listStyleType;
+    }),
+  );
+  expect(styles).toEqual(['disc', 'decimal']);
+});
