@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.16.2](https://github.com/IslamAlam/atlas-folio/compare/v1.16.1...v1.16.2) (2026-12-30)
+
+
+### Miscellaneous
+
+* **deps:** Bump tar ([4668fe0](https://github.com/IslamAlam/atlas-folio/commit/4668fe07f9299a4152b657b56cb3932d16a6be43))
+* **deps:** Bump tar from 8.1.12 to 8.2.3 in the security-npm group across 1 directory ([5249656](https://github.com/IslamAlam/atlas-folio/commit/52496565d982cc7e178464e3958f6773010fe761))
+
 ## [1.16.1](https://github.com/IslamAlam/atlas-folio/compare/v1.16.0...v1.16.1) (2026-12-30)
 
 
