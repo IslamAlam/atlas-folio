@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.16.1](https://github.com/IslamAlam/atlas-folio/compare/v1.16.0...v1.16.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* readable CV text, list markers in posts, one contact row on home ([8daba9a](https://github.com/IslamAlam/atlas-folio/commit/8daba9afc80ddd4caa41785c9e62fa0dd1bf9e6f))
+* readable CV text, list markers in posts, one contact row on home ([5054b9f](https://github.com/IslamAlam/atlas-folio/commit/5054b9f67b1336f42d9c7035e57a2b694ba633a8))
+
 ## [1.16.0](https://github.com/IslamAlam/atlas-folio/compare/v1.15.0...v1.16.0) (2026-12-30)
 
 
