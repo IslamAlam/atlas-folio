@@ -1073,7 +1073,7 @@ footer: {
 
 The footer starts with `© Copyright <year> <your name>.`, followed by `site.footer.text`. The year updates itself in the browser, so it stays right without a new deploy. Change "Hosted by" in `text` if you deploy somewhere else.
 
-When `'sticky'`, the footer is a slim bar with smaller text. It keeps its own space at the end of the page, so it never covers the last lines, and the back-to-top button sits above it.
+When `'sticky'`, the footer is a slim bar with smaller text. It stays still when the page bounces past its end, and the page reserves room for it, so it never covers the last lines, and the back-to-top button sits above it.
 
 ---
 

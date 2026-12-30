@@ -255,6 +255,8 @@ test('footer stays on screen and never covers the end of the page', async ({ pag
     await page.goto('/publications/');
     const footer = page.locator('#site-footer');
     await expect(footer).toBeInViewport({ ratio: 1 });
+    // `sticky` would move with the page during the macOS/iOS overscroll bounce
+    await expect(footer).toHaveCSS('position', 'fixed');
     // Late images and badges can still make the page longer, so scroll again until it settles.
     // Allow under 1px for scroll positions that round.
     await expect

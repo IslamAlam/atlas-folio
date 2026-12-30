@@ -1468,7 +1468,14 @@ html[data-theme='dark'] .d2h-file-wrapper {
 /* ─── Sticky footer: room for the always-visible bar ─────────────────────── */
 
 body[data-footer-position='sticky'] {
-  --footer-height: 2.5rem; /* one line, for the sidebar's height */
+  --footer-height: 2.25rem; /* one line; Footer.astro replaces it with the measured height */
+  padding-bottom: var(--footer-height);
+}
+
+@media (max-width: 767.98px) {
+  body[data-footer-position='sticky'] {
+    --footer-height: 2.75rem; /* two lines */
+  }
 }
 
 /* Keep links reached with the keyboard from stopping behind the bar */
