@@ -1,8 +1,8 @@
 ---
 /**
- * Persistent identity sidebar — photo, name, affiliation, bio, and a
- * primary subset of social icons, shown identically on every page via
- * Base.astro.
+ * Persistent identity sidebar — photo, name, affiliation, bio and social
+ * icons, rendered on every page via Base.astro. The homepage shows every
+ * configured link here; other pages show the primary subset.
  *
  * All content is sourced from site.ts (single source of truth) — nothing
  * here is hardcoded, so editing site.ts is the only thing needed to update
@@ -20,8 +20,9 @@
  */
 import { site } from '@config/site';
 import { withBase } from '@utils/base';
-import { getSocialLinks } from '@utils/socialLinks';
 import { Icon } from 'astro-icon/components';
+
+import SocialLinks from './SocialLinks.astro';
 
 interface Props {
   isHome?: boolean;
@@ -30,27 +31,6 @@ interface Props {
 const { isHome = false } = Astro.props;
 
 const avatarUrl = withBase(site.author.avatar);
-const primaryLinks = getSocialLinks().filter((l) => l.primary);
-
-// The Contact page collects every follow/contact link in one place — surface
-// it as an extra icon right after ORCID rather than folding it into
-// getSocialLinks() (it isn't an external social profile, just an internal
-// page link).
-const contactLink = {
-  href: withBase('/contact/'),
-  label: 'Contact',
-  icon: 'fa-solid:address-card',
-  text: `Contact ${site.author.name}`,
-};
-const orcidIndex = primaryLinks.findIndex((l) => l.icon === 'academicons:orcid');
-const socialItems =
-  orcidIndex === -1
-    ? [...primaryLinks, contactLink]
-    : [
-        ...primaryLinks.slice(0, orcidIndex + 1),
-        contactLink,
-        ...primaryLinks.slice(orcidIndex + 1),
-      ];
 ---
 
 <aside class:list={['identity-rail', { 'is-home': isHome }]} aria-label="About the author">
@@ -85,25 +65,9 @@ const socialItems =
 
     {site.description && <p class="identity-bio">{site.description}</p>}
 
-    {socialItems.length > 0 && (
-      <div class="identity-social">
-        {socialItems.map((link) => {
-          const isExternal = !link.href.startsWith('mailto:') && !link.href.startsWith('/');
-          return (
-            <a
-              href={link.href}
-              aria-label={link.label}
-              title={link.label}
-              target={isExternal ? '_blank' : undefined}
-              rel={isExternal ? 'noopener noreferrer' : undefined}
-              class="identity-social-link"
-            >
-              <Icon name={link.icon} width={18} height={18} />
-            </a>
-          );
-        })}
-      </div>
-    )}
+    <div class="identity-social">
+      <SocialLinks primaryOnly={!isHome} />
+    </div>
 
     <slot />
   </div>
@@ -181,19 +145,7 @@ const socialItems =
   }
 
   .identity-social {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
     margin-top: 1rem;
-  }
-
-  .identity-social-link {
-    color: var(--global-text-color);
-    transition: color 0.15s;
-  }
-
-  .identity-social-link:hover {
-    color: var(--global-theme-color);
   }
 
   /* ── ≥1280px: full rail ─────────────────────────────────────────── */

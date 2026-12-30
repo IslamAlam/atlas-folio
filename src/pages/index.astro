@@ -1,5 +1,4 @@
 ---
-import SocialLinks from '@components/SocialLinks.astro';
 import { site } from '@config/site';
 import Base from '@layouts/Base.astro';
 import { withBase } from '@utils/base';
@@ -75,15 +74,6 @@ const renderedAnnouncements = await Promise.all(
       <p class="full-story-link">
         <a href={`${site.base}/about/`}>{site.author.fullStoryText} &rarr;</a>
       </p>
-
-      <!-- Social icons -->
-      {site.socials && (
-        <div class="social mt-6">
-          <div class="contact-icons">
-            <SocialLinks />
-          </div>
-        </div>
-      )}
 
       <!-- Announcements / News -->
       {site.announcements.enabled && allAnnouncements.length > 0 && (

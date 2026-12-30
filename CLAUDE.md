@@ -83,7 +83,7 @@ yarn format         # Prettier
   link (`getSocialLinks()`), built from `site.socials`. Returns both a short `label` (for the
   compact icon row) and a full descriptive `text` (e.g. "Follow Albert Einstein on GitHub", for the
   Contact page's accessible list). Add a new platform once here — both `SocialLinks.astro` (icon
-  row, used in navbar/homepage) and `contact.astro` (descriptive list) pick it up automatically.
+  row in the sidebar: full set on the homepage, primary links elsewhere) and `contact.astro` (descriptive list) pick it up automatically.
   Don't duplicate link-building logic elsewhere.
 
 ### BibTeX
