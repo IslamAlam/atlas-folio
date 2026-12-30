@@ -246,6 +246,30 @@ test('footer year follows the current date, also after in-site navigation', asyn
   await expect(footer).toContainText('© Copyright 2031');
 });
 
+test('footer stays on screen and never covers the end of the page', async ({ page }) => {
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 375, height: 700 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/publications/');
+    const footer = page.locator('#site-footer');
+    await expect(footer).toBeInViewport({ ratio: 1 });
+    // Late images and badges can still make the page longer, so scroll again until it settles.
+    // Allow under 1px for scroll positions that round.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });
+          const box = (id: string) => document.getElementById(id)!.getBoundingClientRect();
+          return box('site-footer').top - box('main-content').bottom;
+        }),
+      )
+      .toBeGreaterThan(-1);
+    await expect(footer).toBeInViewport({ ratio: 1 });
+  }
+});
+
 // ── Readability ───────────────────────────────────────────────────────────────
 
 test('homepage shows each contact link once', async ({ page }) => {

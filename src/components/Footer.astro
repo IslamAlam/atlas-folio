@@ -8,18 +8,10 @@ const lastUpdated = new Date().toLocaleDateString('en-US', {
   month: 'long',
   day: 'numeric',
 });
-
-const isSticky = site.footer.position === 'sticky';
-const footerStyle = [
-  'background-color: var(--global-footer-bg-color);',
-  'color: var(--global-footer-text-color);',
-  'padding: 1rem 0;',
-  isSticky ? 'position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;' : 'margin-top: auto;',
-].join(' ');
 ---
 
-<footer id="site-footer" style={footerStyle}>
-  <div class="page-container text-center text-sm">
+<footer id="site-footer">
+  <div class="page-container text-center">
     <p>
       &copy; Copyright <span data-current-year>{year}</span>
       {site.author.name}. {site.footer.text && <span set:html={site.footer.text} />}
@@ -48,6 +40,32 @@ const footerStyle = [
 </script>
 
 <style>
+  #site-footer {
+    margin-top: auto;
+    padding: 1rem 0;
+    background-color: var(--global-footer-bg-color);
+    color: var(--global-footer-text-color);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  /* Always on screen, as in al-folio: a slim bar. `position: sticky` (not fixed) keeps its
+     space in the page, so it never covers the end of the content, however many lines it takes. */
+  :global(body[data-footer-position='sticky']) #site-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 30; /* below the navbar and its menus */
+    padding: 0.5rem 0;
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 767.98px) {
+    :global(body[data-footer-position='sticky']) #site-footer {
+      padding: 0.35rem 0;
+      font-size: 0.7rem;
+    }
+  }
+
   footer :global(a) {
     color: var(--global-footer-link-color);
   }
