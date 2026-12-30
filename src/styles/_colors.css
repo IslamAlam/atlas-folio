@@ -56,7 +56,9 @@
   --global-dropdown-hover-text: var(--color-white);
   --global-footer-bg-color: var(--color-grey-dark);
   --global-footer-text-color: var(--color-grey-light);
-  --global-footer-link-color: var(--color-white);
+  /* The theme color, lightened to stay readable on the dark footer. Derived, so it follows every
+     palette and site.theme.color (e2e/smoke.spec.ts checks the contrast). */
+  --global-footer-link-color: color-mix(in srgb, var(--global-theme-color) 60%, white);
   --global-distill-app-color: var(--color-grey);
   --global-divider-color: rgba(0, 0, 0, 0.1);
   --global-card-bg-color: #f8f9fa;
@@ -101,7 +103,9 @@ html[data-theme='dark'] {
   --global-dropdown-hover-text: var(--global-text-color);
   --global-footer-bg-color: var(--color-grey-light);
   --global-footer-text-color: var(--color-grey-dark);
-  --global-footer-link-color: var(--color-black);
+  /* The dark-mode footer is light: keep the hue of the theme color, at a fixed dark lightness.
+     Mixing with black instead turns it nearly grey, too close to the text around it. */
+  --global-footer-link-color: oklch(from var(--global-theme-color) 0.45 0.12 h);
   --global-distill-app-color: var(--color-grey-light);
   --global-divider-color: #424246;
   --global-card-bg-color: var(--color-grey-900);

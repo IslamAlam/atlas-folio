@@ -1465,10 +1465,22 @@ html[data-theme='dark'] .d2h-file-wrapper {
   background-color: var(--d2h-bg-color);
 }
 
-/* ─── Sticky footer: add body padding so content isn't hidden behind it ───── */
+/* ─── Sticky footer: room for the always-visible bar ─────────────────────── */
 
 body[data-footer-position='sticky'] {
-  padding-bottom: 60px; /* approx footer height */
+  --footer-height: 2.25rem; /* one line; Footer.astro replaces it with the measured height */
+  padding-bottom: var(--footer-height);
+}
+
+@media (max-width: 767.98px) {
+  body[data-footer-position='sticky'] {
+    --footer-height: 2.75rem; /* two lines */
+  }
+}
+
+/* Keep links reached with the keyboard from stopping behind the bar */
+html:has(> body[data-footer-position='sticky']) {
+  scroll-padding-bottom: 4rem;
 }
 
 /* ─── medium-zoom — ensure overlay sits above all fixed UI (navbar, progress bar, ninja-keys) ── */
@@ -1492,7 +1504,7 @@ body[data-footer-position='sticky'] {
   border-radius: 50%;
   border: none;
   cursor: pointer;
-  z-index: 200; /* above sticky footer (z-index: 100) */
+  z-index: 200; /* above the sticky footer */
   display: none;
   align-items: center;
   justify-content: center;
@@ -1507,11 +1519,6 @@ body[data-footer-position='sticky'] {
 
 #back-to-top:hover {
   opacity: 0.8;
-}
-
-/* Lift the button above the sticky footer */
-body[data-footer-position='sticky'] #back-to-top {
-  bottom: 70px;
 }
 
 /* ─── Focus styles (keyboard navigation) ────────────────────────────────── */

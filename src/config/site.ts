@@ -185,11 +185,11 @@ export const site = {
     impressum: undefined as string | undefined,
     /**
      * Footer display mode:
-     * 'sticky'  — always visible at the bottom of the viewport (al-folio default)
+     * 'sticky'  — slim bar, always visible at the bottom of the viewport (as in al-folio)
      * 'normal'  — sits at the natural bottom of page content (only visible when scrolled down)
      * 'hidden'  — footer is not rendered at all
      */
-    position: 'normal' as 'sticky' | 'normal' | 'hidden',
+    position: 'sticky' as 'sticky' | 'normal' | 'hidden',
   },
 
   // ─── CV page ───────────────────────────────────────────────────────────────

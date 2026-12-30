@@ -8,18 +8,10 @@ const lastUpdated = new Date().toLocaleDateString('en-US', {
   month: 'long',
   day: 'numeric',
 });
-
-const isSticky = site.footer.position === 'sticky';
-const footerStyle = [
-  'background-color: var(--global-footer-bg-color);',
-  'color: var(--global-footer-text-color);',
-  'padding: 1rem 0;',
-  isSticky ? 'position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;' : 'margin-top: auto;',
-].join(' ');
 ---
 
-<footer id="site-footer" style={footerStyle}>
-  <div class="page-container text-center text-sm">
+<footer id="site-footer">
+  <div class="page-container text-center">
     <p>
       &copy; Copyright <span data-current-year>{year}</span>
       {site.author.name}. {site.footer.text && <span set:html={site.footer.text} />}
@@ -45,9 +37,52 @@ const footerStyle = [
   };
   updateYear();
   document.addEventListener('astro:page-load', updateYear);
+
+  // The always-visible footer is out of the page flow, so tell the page how much room it needs.
+  // Its height changes when the text wraps.
+  const resizeObserver = new ResizeObserver(([entry]) => {
+    const height = Math.ceil(entry.target.getBoundingClientRect().height);
+    if (height > 0) document.body.style.setProperty('--footer-height', `${height}px`);
+  });
+  const watchFooter = () => {
+    resizeObserver.disconnect();
+    const footer = document.querySelector('body[data-footer-position="sticky"] #site-footer');
+    if (footer) resizeObserver.observe(footer);
+  };
+  watchFooter();
+  document.addEventListener('astro:after-swap', watchFooter);
 </script>
 
 <style>
+  #site-footer {
+    margin-top: auto;
+    padding: 1rem 0;
+    background-color: var(--global-footer-bg-color);
+    color: var(--global-footer-text-color);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  /* Always on screen, as in al-folio: a slim bar. It has to be `fixed`: a `sticky` bar moves with
+     the page when it bounces past its end (macOS, iOS). global.css reserves its space with
+     `--footer-height`, which the script above keeps equal to the real height. */
+  :global(body[data-footer-position='sticky']) #site-footer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30; /* below the navbar and its menus */
+    padding: 0.5rem 0;
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 767.98px) {
+    :global(body[data-footer-position='sticky']) #site-footer {
+      padding: 0.35rem 0;
+      font-size: 0.7rem;
+    }
+  }
+
   footer :global(a) {
     color: var(--global-footer-link-color);
   }
