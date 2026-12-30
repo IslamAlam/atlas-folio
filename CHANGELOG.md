@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.17.0](https://github.com/IslamAlam/atlas-folio/compare/v1.16.2...v1.17.0) (2026-12-30)
+
+
+### Features
+
+* **footer:** keep the footer always visible as a slim bar ([5229bd3](https://github.com/IslamAlam/atlas-folio/commit/5229bd3bfb04fe7b308ac6ccf53f8e025054ee39))
+* **footer:** show footer links in the theme color ([c211510](https://github.com/IslamAlam/atlas-folio/commit/c21151094e1fba3eecb2152557dbfbde0cb593a3))
+
 ## [1.16.2](https://github.com/IslamAlam/atlas-folio/compare/v1.16.1...v1.16.2) (2026-12-30)
 
 
