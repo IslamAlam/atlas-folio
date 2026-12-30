@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.16.0](https://github.com/IslamAlam/atlas-folio/compare/v1.15.0...v1.16.0) (2026-12-30)
+
+
+### Features
+
+* **blog:** move the table of contents into the sidebar ([184ee01](https://github.com/IslamAlam/atlas-folio/commit/184ee01b9f298a6e7030311cb2218d7e778fb093))
+* **blog:** move the table of contents into the sidebar ([cbb06dd](https://github.com/IslamAlam/atlas-folio/commit/cbb06dd01d257c6f00d00261282b4716da9a92ec))
+
+
+### Bug Fixes
+
+* align CV PDF dates, mark the right blog section, refresh screenshots ([324e6c1](https://github.com/IslamAlam/atlas-folio/commit/324e6c1742a46607cabe8c0bbf2be1fb30b007d9))
+* **blog:** mark the right section in the table of contents ([28984ea](https://github.com/IslamAlam/atlas-folio/commit/28984ea69b7ab8aedb637df52603fc3c95f47355))
+* **cv:** keep right-aligned PDF text inside the margin ([cd53472](https://github.com/IslamAlam/atlas-folio/commit/cd534723477fe9417ac4cd0a108f49a4c9cd9930))
+
 ## [1.15.0](https://github.com/IslamAlam/atlas-folio/compare/v1.14.0...v1.15.0) (2026-12-29)
 
 
