@@ -1,0 +1,88 @@
+---
+/**
+ * List of links to the sections of the current page, for the identity sidebar (Base.astro's
+ * `sidebar-extra` slot). Used by the CV page and by blog posts through TOC.astro.
+ *
+ * Pair it with `markCurrentSection()` from `@utils/section-links`. Each use needs its own
+ * `class`, because scripts keep running across View Transitions.
+ */
+interface Props {
+  label: string;
+  links: { label: string; href: string; nested?: boolean }[];
+  class: string;
+}
+
+const { label, links, class: className } = Astro.props;
+---
+
+<nav class:list={['section-links', className]} aria-label={label}>
+  <ul>
+    {links.map((link) => (
+      <li>
+        <a href={link.href} class:list={{ nested: link.nested }}>
+          {link.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  /* The sidebar is a flex column no taller than the window, so a long list shrinks and
+     scrolls on its own while the photo and name stay in place. */
+  .section-links {
+    flex-shrink: 1;
+    min-height: 0;
+    overflow-y: auto;
+    width: 100%;
+    margin-top: 1rem;
+  }
+
+  .section-links ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-left: 2px solid var(--global-divider-color);
+  }
+
+  .section-links a {
+    display: block;
+    padding: 0.3rem 0 0.3rem 0.75rem;
+    font-size: 0.8rem;
+    color: var(--global-text-color-light);
+    text-decoration: none;
+    transition: color 0.15s ease;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .section-links a.nested {
+    padding-left: 1.5rem;
+  }
+
+  .section-links a[aria-current] {
+    margin-left: -2px;
+    border-left: 2px solid var(--global-theme-color);
+    font-weight: 600;
+    color: var(--global-theme-color);
+  }
+
+  .section-links a:hover {
+    color: var(--global-theme-color);
+  }
+
+  /* Too short a window to leave the list useful room: scroll the whole sidebar instead */
+  @media (max-height: 640px) {
+    .section-links {
+      flex-shrink: 0;
+      overflow-y: visible;
+    }
+  }
+
+  /* There is no sidebar on phones */
+  @media (max-width: 767.98px) {
+    .section-links {
+      display: none;
+    }
+  }
+</style>

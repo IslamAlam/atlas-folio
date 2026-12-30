@@ -1,61 +1,98 @@
 ---
+/**
+ * Table of contents of a blog post, built from its h2 and h3 headings. Posts with fewer than
+ * three of them get none.
+ *
+ * `sidebar` goes in Base.astro's `sidebar-extra` slot; `inline` is the collapsed list above
+ * the text on phones, where there is no sidebar. Only one of the two is ever visible.
+ */
 import type { MarkdownHeading } from 'astro';
+
+import SectionLinks from './SectionLinks.astro';
 
 interface Props {
   headings: MarkdownHeading[];
+  variant: 'sidebar' | 'inline';
 }
 
-const { headings } = Astro.props;
+const MIN_HEADINGS = 3;
 
-// Only render h2 and h3
-const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
-if (tocHeadings.length === 0) return;
+const { headings, variant } = Astro.props;
+
+const links = headings
+  .filter((h) => h.depth === 2 || h.depth === 3)
+  .map((h) => ({ label: h.text, href: `#${h.slug}`, nested: h.depth === 3 }));
+if (links.length < MIN_HEADINGS) return;
 ---
 
-<nav
-  aria-label="Table of contents"
-  class="toc sticky top-20"
-  style="font-size: 0.8rem; max-height: calc(100vh - 6rem); overflow-y: auto;"
->
-  <p
-    class="mb-2 font-semibold tracking-wide uppercase"
-    style="font-size: 0.7rem; color: var(--global-text-color-light);"
-  >
-    Table of Contents
-  </p>
-  <ul class="space-y-1" style="list-style: none; padding: 0; margin: 0;">
-    {tocHeadings.map((h) => (
-      <li style={h.depth === 3 ? 'padding-left: 0.75rem;' : ''}>
-        <a
-          href={`#${h.slug}`}
-          class="toc-link block py-0.5 transition-colors"
-          style="text-decoration: none; line-height: 1.4;"
-        >
-          {h.text}
-        </a>
-      </li>
-    ))}
-  </ul>
-</nav>
+{variant === 'sidebar' ? (
+  <SectionLinks class="toc" label="Table of contents" links={links} />
+) : (
+  <details class="toc-inline" data-pagefind-ignore>
+    <summary>Contents</summary>
+    <nav aria-label="Table of contents">
+      <ul>
+        {links.map((link) => (
+          <li>
+            <a href={link.href} class:list={{ nested: link.nested }}>
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </details>
+)}
 
 <script>
   import { markCurrentSection } from '@utils/section-links';
 
   // Headings stop 66px from the top after a click (scroll-margin-top in _typography.css)
-  markCurrentSection('.toc-link', { line: 80 });
+  markCurrentSection('.toc a', { line: 80 });
 </script>
 
 <style>
-  .toc-link {
-    color: var(--global-text-color-light);
+  .toc-inline {
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 6px;
+    font-size: 0.9rem;
   }
 
-  .toc-link[aria-current],
-  .toc-link:hover {
+  .toc-inline summary {
+    padding: 0.65rem 0.9rem;
+    font-weight: 600;
+    color: var(--global-text-color);
+    cursor: pointer;
+  }
+
+  .toc-inline ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 0.9rem 0.5rem;
+  }
+
+  .toc-inline a {
+    display: block;
+    padding: 0.4rem 0;
+    line-height: 1.4;
+    color: var(--global-text-color-light);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .toc-inline a.nested {
+    padding-left: 1rem;
+  }
+
+  .toc-inline a:hover {
     color: var(--global-theme-color);
   }
 
-  .toc-link[aria-current] {
-    font-weight: 600;
+  /* From here up the list is in the sidebar */
+  @media (min-width: 768px), print {
+    .toc-inline {
+      display: none;
+    }
   }
 </style>

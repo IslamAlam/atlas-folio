@@ -95,16 +95,15 @@ Use sparingly — pinned posts always appear above newer content, which can surp
 
 ## Table of Contents
 
-The TOC sidebar is visible on desktop when the post has `h2`/`h3` headings and `toc: true`
-(the default). It auto-highlights the current section as you scroll.
+A post with three or more `h2`/`h3` headings gets a table of contents, unless it sets `toc: false`.
+It sits in the sidebar, under the author's details, and marks the current section as you scroll.
+On phones it is a collapsed "Contents" list above the text.
 
 ```yaml
 ---
 toc: false   # hide the TOC for short or non-structured posts
 ---
 ```
-
-The `TOC.astro` component is only rendered when the Astro build provides at least one heading.
 
 ## Draft Posts
 
@@ -177,7 +176,7 @@ description: Optional      # used in meta tags and listings
 tags: [tag1, tag2]
 categories: [cat1]
 math: false                # enable KaTeX rendering
-toc: true                  # show table of contents sidebar
+toc: true                  # show a table of contents
 relatedPosts: false        # show related posts section
 pinned: false              # pin to top of listing
 hidden: false              # hide from listings (still accessible)

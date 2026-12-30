@@ -39,7 +39,7 @@ passes all props through.
 
 ### `Post.astro`
 
-Blog post layout with reading progress bar, TOC sidebar, related posts, social sharing,
+Blog post layout with reading progress bar, table of contents, related posts, social sharing,
 Giscus comments, and per-post CDN widget injection.
 
 **Props:**
@@ -91,7 +91,8 @@ icons (`getSocialLinks().filter(l => l.primary)`). Sticky on desktop, narrows an
 `site.ts` — nothing is hardcoded here.
 
 No props. `<slot />` renders extra content below the identity block, inside the same sticky rail —
-used by `/cv/` for its section TOC via the `sidebar-extra` named slot (see `Page.astro`).
+used by `/cv/` and blog posts for their section links via the `sidebar-extra` named slot of
+`Base.astro`.
 
 ---
 
@@ -154,12 +155,27 @@ No props.
 
 ### `TOC.astro`
 
-Table of contents sidebar (desktop only). Highlights the active heading as the user
-scrolls.
+Table of contents of a blog post, from its `h2`/`h3` headings. Renders nothing for fewer than
+three of them.
 
 **Props:**
 
 - `headings: MarkdownHeading[]`
+- `variant: 'sidebar' | 'inline'` — `sidebar` goes in the `sidebar-extra` slot and marks the
+  section being read; `inline` is a collapsed "Contents" list for phones, which have no sidebar
+
+---
+
+### `SectionLinks.astro`
+
+List of section links for the identity sidebar, shared by `/cv/` and `TOC.astro`. Scrolls on its
+own when it is taller than the room left under the identity block.
+
+**Props:**
+
+- `label: string` — Accessible name of the list
+- `links: { label: string; href: string; nested?: boolean }[]`
+- `class: string` — Unique per use; pass it to `markCurrentSection()` (`src/utils/section-links.ts`)
 
 ---
 

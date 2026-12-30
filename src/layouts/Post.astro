@@ -138,63 +138,60 @@ const jsonLd = {
     )}
   </Fragment>
 
+  {post.data.toc && (
+    <Fragment slot="sidebar-extra">
+      <TOC headings={headings} variant="sidebar" />
+    </Fragment>
+  )}
+
   <div class="page-container py-8">
-    <div class="flex gap-8">
-      <!-- TOC sidebar (desktop only) -->
+    <!-- Post content -->
+    <article>
+      <!-- Hidden metadata for pagefind structured search -->
+      <span data-pagefind-meta="date" style="display:none">{date.toISOString().slice(0, 10)}</span>
+
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="breadcrumb-nav">
+        <a href={`${site.base}/blog/`} class="breadcrumb-link">← Blog</a>
+      </nav>
+
+      <!-- Header -->
+      <header class="post-header">
+        <h1 class="post-title" style="margin-bottom: 0.75rem;" data-pagefind-weight="10">
+          {title}
+        </h1>
+
+        <PostMeta date={date} tags={tags} categories={categories} readingTime={rt} />
+        {lastmodFormatted && (
+          <p class="post-lastmod" style="font-size: 0.8rem; color: var(--global-text-color-light); margin-top: 0.25rem;">
+            Updated <time datetime={lastmod!.toISOString()}>{lastmodFormatted}</time>
+          </p>
+        )}
+      </header>
+
+      {post.data.toc && <TOC headings={headings} variant="inline" />}
+
+      <!-- Body -->
+      <div class="prose" id="post-content">
+        <slot />
+      </div>
+
+      <!-- Newsletter CTA (shown after post body when feature is enabled) -->
+      {site.features.newsletter && <Newsletter />}
+
+      <!-- Social sharing links -->
       {
-        headings.length > 0 && (
-          <aside class="hidden lg:block w-52 flex-shrink-0">
-            <TOC headings={headings} />
-          </aside>
+        site.features.socialShare && (
+          <SocialShare title={title} url={canonicalURL} description={description} />
         )
       }
 
-      <!-- Post content -->
-      <article class="flex-1 min-w-0">
-        <!-- Hidden metadata for pagefind structured search -->
-        <span data-pagefind-meta="date" style="display:none">{date.toISOString().slice(0, 10)}</span>
+      <!-- Related posts -->
+      {related.length > 0 && <RelatedPosts posts={related} />}
 
-        <!-- Breadcrumb -->
-        <nav aria-label="Breadcrumb" class="breadcrumb-nav">
-          <a href={`${site.base}/blog/`} class="breadcrumb-link">← Blog</a>
-        </nav>
-
-        <!-- Header -->
-        <header class="post-header">
-          <h1 class="post-title" style="margin-bottom: 0.75rem;" data-pagefind-weight="10">
-            {title}
-          </h1>
-
-          <PostMeta date={date} tags={tags} categories={categories} readingTime={rt} />
-          {lastmodFormatted && (
-            <p class="post-lastmod" style="font-size: 0.8rem; color: var(--global-text-color-light); margin-top: 0.25rem;">
-              Updated <time datetime={lastmod!.toISOString()}>{lastmodFormatted}</time>
-            </p>
-          )}
-        </header>
-
-        <!-- Body -->
-        <div class="prose" id="post-content">
-          <slot />
-        </div>
-
-        <!-- Newsletter CTA (shown after post body when feature is enabled) -->
-        {site.features.newsletter && <Newsletter />}
-
-        <!-- Social sharing links -->
-        {
-          site.features.socialShare && (
-            <SocialShare title={title} url={canonicalURL} description={description} />
-          )
-        }
-
-        <!-- Related posts -->
-        {related.length > 0 && <RelatedPosts posts={related} />}
-
-        <!-- Comments -->
-        {site.giscus.enabled && <Giscus />}
-      </article>
-    </div>
+      <!-- Comments -->
+      {site.giscus.enabled && <Giscus />}
+    </article>
   </div>
 </Base>
 

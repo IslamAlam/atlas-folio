@@ -14,7 +14,7 @@
       "description": "Post categories"
     },
     "math": { "type": "boolean", "default": false, "description": "Enable KaTeX math rendering" },
-    "toc": { "type": "boolean", "default": true, "description": "Show table of contents sidebar" },
+    "toc": { "type": "boolean", "default": true, "description": "Show a table of contents when the post has three or more h2/h3 headings" },
     "relatedPosts": {
       "type": "boolean",
       "default": false,
