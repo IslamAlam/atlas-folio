@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.17.1](https://github.com/IslamAlam/atlas-folio/compare/v1.17.0...v1.17.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* meet the Astro theme directory rules ([bcbd760](https://github.com/IslamAlam/atlas-folio/commit/bcbd760e7efe35331c2d720218c82909d4105da2))
+* put Einstein's Google Scholar ID back in the demo ([239caf4](https://github.com/IslamAlam/atlas-folio/commit/239caf409932186ccdf93896f6ca41b8de6a9852))
+* put Einstein's Google Scholar ID back in the demo ([504dbb0](https://github.com/IslamAlam/atlas-folio/commit/504dbb009a906ce8aa594fea41f581836cdbebd9))
+* state Astro 7 everywhere the version is checked ([6ff6f31](https://github.com/IslamAlam/atlas-folio/commit/6ff6f31c497234d01139158e1754ac470b5b4c68)), refs [#111](https://github.com/IslamAlam/atlas-folio/issues/111)
+* take the maintainer's card and real Scholar profile off the demo ([8af3472](https://github.com/IslamAlam/atlas-folio/commit/8af347244971fb4a8f347cf20a87fdd85a12569c)), refs [#111](https://github.com/IslamAlam/atlas-folio/issues/111)
+
 ## [1.17.0](https://github.com/IslamAlam/atlas-folio/compare/v1.16.2...v1.17.0) (2026-12-30)
 
 
