@@ -13,8 +13,9 @@ and content checks for `papers.bib`.
 
 This is a **template repo**: everything under `src/content/`, `src/data/` and `public/assets/` is
 demo content (the Albert Einstein persona from as-folio's demo) and must stay generic. Never add
-a real person's data here. The one exception is maintainer credit: the People card and project for
-atlas-folio's maintainer (Islam Mansour, IslamAlam), which the maintainer asked for. Keep the config-driven architecture (`src/config/site.ts` as the single
+a real person's data here. The one exception is maintainer credit: the atlas-folio project
+and repository card, which link to the maintainer's GitHub (IslamAlam). There is no People card for the
+maintainer: Astro's theme directory doesn't accept real personal details in a demo. Keep the config-driven architecture (`src/config/site.ts` as the single
 source of truth for identity, socials and features) so sites built on the theme change config and
 content, not components.
 
