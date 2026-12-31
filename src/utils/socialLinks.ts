@@ -78,11 +78,9 @@ export function getSocialLinks(): SocialLink[] {
       text: `Follow ${name} on GitLab`,
     });
   }
-  if (s.scholar_userid !== undefined) {
+  if (s.scholar_userid) {
     links.push({
-      href: s.scholar_userid
-        ? `https://scholar.google.com/citations?user=${s.scholar_userid}`
-        : 'https://scholar.google.com/',
+      href: `https://scholar.google.com/citations?user=${s.scholar_userid}`,
       label: 'Google Scholar',
       icon: 'academicons:google-scholar',
       text: `${name} on Google Scholar`,
