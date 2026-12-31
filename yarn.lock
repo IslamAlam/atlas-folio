@@ -4175,7 +4175,7 @@ __metadata:
     world-atlas: "npm:^2.0.2"
     world-countries: "npm:^5.1.0"
   peerDependencies:
-    astro: ">=6.0.0"
+    astro: ">=7.0.0"
   languageName: unknown
   linkType: soft
 

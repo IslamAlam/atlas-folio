@@ -80,7 +80,7 @@ Use `yarn`. Never `npm` or `npx`. Never `yarn add --dev` — use `yarn add -D`.
 
 ### Content Layer API
 
-Use Astro 6 API: `const { Content } = await render(entry)` — not `entry.render()`.
+Use Astro 7 API: `const { Content } = await render(entry)` — not `entry.render()`.
 
 ### CSS
 
