@@ -41,7 +41,7 @@
     "README.md"
   ],
   "peerDependencies": {
-    "astro": ">=6.0.0"
+    "astro": ">=7.0.0"
   },
   "scripts": {
     "setup": "node scripts/setup.ts",

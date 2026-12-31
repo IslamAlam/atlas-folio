@@ -107,8 +107,11 @@ export const site = {
     linkedin_username: undefined as string | undefined,
     github_username: undefined as string | undefined,
     gitlab_username: undefined as string | undefined,
-    /** Google Scholar user ID — the part after user= in your Scholar URL */
-    scholar_userid: 'qc6CJjYAAAAJ',
+    /**
+     * Google Scholar user ID — the part after user= in your Scholar URL.
+     * The demo leaves it empty, so its icon opens Scholar's home page instead of a real profile.
+     */
+    scholar_userid: '' as string | undefined,
     orcid_id: undefined as string | undefined,
     inspire_id: undefined as string | undefined,
     researchgate_username: undefined as string | undefined,

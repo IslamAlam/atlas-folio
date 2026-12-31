@@ -13,8 +13,9 @@ and content checks for `papers.bib`.
 
 This is a **template repo**: everything under `src/content/`, `src/data/` and `public/assets/` is
 demo content (the Albert Einstein persona from as-folio's demo) and must stay generic. Never add
-a real person's data here. The one exception is maintainer credit: the People card and project for
-atlas-folio's maintainer (Islam Mansour, IslamAlam), which the maintainer asked for. Keep the config-driven architecture (`src/config/site.ts` as the single
+a real person's data here. The one exception is maintainer credit: the atlas-folio project
+and repository card, which link to the maintainer's GitHub (IslamAlam). There is no People card for the
+maintainer: Astro's theme directory doesn't accept real personal details in a demo. Keep the config-driven architecture (`src/config/site.ts` as the single
 source of truth for identity, socials and features) so sites built on the theme change config and
 content, not components.
 
@@ -43,12 +44,12 @@ yarn format         # Prettier
 - `src/config/site.ts` — all site settings, typed, JSDoc-documented. Add new config here (with
   JSDoc) when adding features.
 
-### Content Layer (Astro 6)
+### Content Layer (Astro 7)
 
 - `src/content.config.ts` — collection schemas using `glob` loader + Zod
 - Collections: `posts`, `projects`, `people`, `teaching`, `announcements`, `books`, `gallery`
 - Use `z.coerce.string()` for ISBN/OLID fields (YAML parses bare numbers as JS numbers)
-- Use `render(entry)` not `entry.render()` (Astro 6 API)
+- Use `render(entry)` not `entry.render()` (Astro 7 API)
 - Posts support `draft: boolean` (excluded from listings and search index) and `lastmod: date`
   (shown in header, used in JSON-LD `dateModified`)
 
@@ -239,7 +240,7 @@ matching its first commit's tree id with ours, then cherry-picks the difference.
 
 | Issue                                          | Fix                                                                                                                                                                                                                         |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `render()` error                               | Use `const { Content } = await render(entry)` (Astro 6 API)                                                                                                                                                                 |
+| `render()` error                               | Use `const { Content } = await render(entry)` (Astro 7 API)                                                                                                                                                                 |
 | YAML number parsed as string                   | Use `z.coerce.string()` in schema                                                                                                                                                                                           |
 | Dark mode flash                                | Ensure `<script is:inline>` with `localStorage` check is in `<head>` before CSS                                                                                                                                             |
 | Nested `<a>` elements                          | Use `data-href` + JS click handler for clickable cards; inner links stay real `<a>`                                                                                                                                         |
